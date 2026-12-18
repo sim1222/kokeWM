@@ -4,9 +4,11 @@
 
 use std::fmt::Write;
 
-use smithay::input::keyboard::{KeymapFile, Keysym, xkb};
+use smithay::input::keyboard::{KeymapFile, Keysym, SerializedMods, xkb};
 use smithay::reexports::wayland_server::Resource;
-use smithay::reexports::wayland_server::protocol::wl_keyboard::{KeyState, KeymapFormat};
+use smithay::reexports::wayland_server::protocol::wl_keyboard::{
+    KeyState, KeymapFormat, WlKeyboard,
+};
 
 use super::{Delivery, Devices, InputTime, KEY_MAX, SERIAL_COUNTER, State};
 
@@ -27,56 +29,63 @@ impl Devices {
                 ctx.xkb().lock().ok().map(|xkb| xkb.keymap_as_string())
             })
             .ok_or("keyboard unavailable")?;
-        let context = xkb::Context::new(xkb::CONTEXT_NO_FLAGS);
-        let restore = compile(&context, original)?;
         let mods = self.keyboard.modifier_state().serialized;
-        let temporary = compile(&context, layout(symbols))?;
-        for keyboard in &keyboards {
-            // Reserve the restoration fd before changing the client's keymap.
-            let mut sent = false;
-            restore
-                .with_fd(keyboard.version() >= 7, |fd, size| {
-                    if temporary.send(keyboard).is_err() {
-                        return;
-                    }
-                    keyboard.modifiers(serial(), 0, 0, 0, 0);
-                    for code in FIRST_TEXT_KEY..FIRST_TEXT_KEY + symbols.len() as u32 {
-                        let time = InputTime::now().millis();
-                        keyboard.key(serial(), time, code, KeyState::Pressed);
-                        keyboard.key(serial(), time, code, KeyState::Released);
-                    }
-                    keyboard.keymap(KeymapFormat::XkbV1, fd, size as u32);
-                    keyboard.modifiers(
-                        serial(),
-                        mods.depressed,
-                        mods.latched,
-                        mods.locked,
-                        mods.layout_effective,
-                    );
-                    sent = true;
-                })
-                .map_err(|_| "cannot restore keymap")?;
-            if !sent {
-                return Err("cannot send text keymap");
-            }
-        }
-        Ok(())
+        send(&keyboards, symbols, &compile(original)?, mods)
     }
+}
+
+pub(super) fn send<'a>(
+    keyboards: impl IntoIterator<Item = &'a WlKeyboard>,
+    symbols: &[Keysym],
+    original: &xkb::Keymap,
+    mods: SerializedMods,
+) -> Delivery {
+    let restore = KeymapFile::new(original);
+    let temporary = KeymapFile::new(&compile(layout(symbols))?);
+    for keyboard in keyboards {
+        // Reserve the restoration fd before changing the client's keymap.
+        let mut sent = false;
+        restore
+            .with_fd(keyboard.version() >= 7, |fd, size| {
+                if temporary.send(keyboard).is_err() {
+                    return;
+                }
+                keyboard.modifiers(serial(), 0, 0, 0, 0);
+                for code in FIRST_TEXT_KEY..FIRST_TEXT_KEY + symbols.len() as u32 {
+                    let time = InputTime::now().millis();
+                    keyboard.key(serial(), time, code, KeyState::Pressed);
+                    keyboard.key(serial(), time, code, KeyState::Released);
+                }
+                keyboard.keymap(KeymapFormat::XkbV1, fd, size as u32);
+                keyboard.modifiers(
+                    serial(),
+                    mods.depressed,
+                    mods.latched,
+                    mods.locked,
+                    mods.layout_effective,
+                );
+                sent = true;
+            })
+            .map_err(|_| "cannot restore keymap")?;
+        if !sent {
+            return Err("cannot send text keymap");
+        }
+    }
+    Ok(())
 }
 
 fn serial() -> u32 {
     SERIAL_COUNTER.next_serial().into()
 }
 
-fn compile(context: &xkb::Context, source: String) -> Result<KeymapFile, &'static str> {
-    let keymap = xkb::Keymap::new_from_string(
-        context,
+pub(super) fn compile(source: String) -> Result<xkb::Keymap, &'static str> {
+    xkb::Keymap::new_from_string(
+        &xkb::Context::new(xkb::CONTEXT_NO_FLAGS),
         source,
         xkb::KEYMAP_FORMAT_TEXT_V1,
         xkb::KEYMAP_COMPILE_NO_FLAGS,
     )
-    .ok_or("cannot compile keymap")?;
-    Ok(KeymapFile::new(&keymap))
+    .ok_or("cannot compile keymap")
 }
 
 fn layout(symbols: &[Keysym]) -> String {

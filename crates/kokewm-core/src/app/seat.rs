@@ -91,6 +91,9 @@ impl State {
         keyboard.change_repeat_info(rate, delay);
         self.input.set_repeat(settings.repeat);
         let applied = keyboard.set_xkb_config(self, settings.xkb());
+        if applied.is_ok() {
+            self.agent_keymap_changed();
+        }
         self.grab_keyboard_configured(settings, applied.is_ok());
         applied.map_err(|e| {
             tracing::warn!(
@@ -150,6 +153,9 @@ impl State {
             .and_then(|owner| self.surface_of(&owner));
         let keyboard = self.seat.keyboard.clone();
         if keyboard.current_focus() != surface {
+            if let Some(next) = &surface {
+                self.agent_before_user_enter(next);
+            }
             let cleared = surface.is_none();
             keyboard.set_focus(self, surface, SERIAL_COUNTER.next_serial());
             if cleared {

@@ -41,6 +41,21 @@ fn only_canonical_agent_operations_cross_the_relay() {
 }
 
 #[test]
+fn requests_preserve_the_seat_choice_or_its_absence() {
+    for request in [
+        r#"{"desktop":true,"op":"request"}"#,
+        r#"{"op":"request","window":"00000001.1"}"#,
+        r#"{"desktop":true,"op":"request","seat":"separate"}"#,
+        r#"{"op":"request","seat":"existing","window":"00000001.1"}"#,
+    ] {
+        let line = format!("{request}\n");
+        let mut sent = Vec::new();
+        forward_requests(line.as_bytes(), &mut sent).unwrap();
+        assert_eq!(sent, line.as_bytes());
+    }
+}
+
+#[test]
 fn sandbox_options_end_before_agent_arguments_and_only_runtime_paths_are_shared() {
     let argv: Vec<_> = ["sh", "-c", "true", "--share-net", "--bind", "/", "/"]
         .map(OsString::from)
@@ -88,7 +103,7 @@ fn stdio_exchanges_lines_both_ways_and_closes_the_socket_on_exit() {
     let child = Command::new("/bin/sh")
         .args([
             "-c",
-            r#"echo '{"op":"status"}'; read -r reply && test "$reply" = '{"ok":true}'"#,
+            r#"echo '{"op":"status"}'; read -r reply && test "$reply" = '{"ok":true,"seat":"existing"}'"#,
         ])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -98,7 +113,9 @@ fn stdio_exchanges_lines_both_ways_and_closes_the_socket_on_exit() {
     let mut bytes = [0; 16];
     server.read_exact(&mut bytes).unwrap();
     assert_eq!(&bytes, b"{\"op\":\"status\"}\n");
-    server.write_all(b"{\"ok\":true}\n").unwrap();
+    server
+        .write_all(b"{\"ok\":true,\"seat\":\"existing\"}\n")
+        .unwrap();
     assert_eq!(server.read(&mut bytes).unwrap(), 0);
     task.join().unwrap().unwrap();
 }

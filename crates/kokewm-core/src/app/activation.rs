@@ -722,7 +722,12 @@ impl XdgActivationHandler for State {
     /// serial names a press of its client that is still the seat's latest press or key.
     /// Only the user seat can supply an activation serial.
     fn token_created(&mut self, token: XdgActivationToken, data: XdgActivationTokenData) -> bool {
-        if data
+        if data.client_id.as_ref().is_some_and(|id| {
+            self.agent_uses_client(id)
+                && data.serial.as_ref().is_none_or(|(serial, _)| {
+                    !super::client::user_serial(id, &self.display, *serial)
+                })
+        }) || data
             .serial
             .as_ref()
             .is_some_and(|(_, seat)| !self.seat.seat.owns(seat))

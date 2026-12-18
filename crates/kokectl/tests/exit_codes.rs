@@ -109,8 +109,8 @@ fn agent_list_and_offer_use_only_the_dedicated_socket() {
         (
             &["agent", "list"][..],
             json!({"op":"list"}),
-            r#"{"ok":true,"peers":[{"peer":5,"pid":42,"state":"idle"}]}"#,
-            "5\t42\tidle",
+            r#"{"ok":true,"peers":[{"peer":5,"pid":42,"state":"idle","seat":null},{"peer":6,"pid":43,"state":"active","seat":"separate"}]}"#,
+            "PEER\tPID\tSTATE\n5\t42\tidle\n6\t43\tactive\n",
         ),
         (
             &["agent", "offer", "5", "--window", "00000001.1"],
@@ -121,6 +121,32 @@ fn agent_list_and_offer_use_only_the_dedicated_socket() {
         (
             &["agent", "offer", "5", "--desktop"],
             json!({"op":"offer","peer":5,"desktop":true}),
+            r#"{"ok":true}"#,
+            "approval",
+        ),
+        (
+            &[
+                "agent",
+                "offer",
+                "5",
+                "--window",
+                "00000001.1",
+                "--seat",
+                "existing",
+            ],
+            json!({"op":"offer","peer":5,"window":"00000001.1","seat":"existing"}),
+            r#"{"ok":true}"#,
+            "approval",
+        ),
+        (
+            &["agent", "offer", "5", "--desktop", "--seat", "separate"],
+            json!({"op":"offer","peer":5,"desktop":true,"seat":"separate"}),
+            r#"{"ok":true}"#,
+            "approval",
+        ),
+        (
+            &["agent", "offer", "5", "--seat=existing", "--desktop"],
+            json!({"op":"offer","peer":5,"desktop":true,"seat":"existing"}),
             r#"{"ok":true}"#,
             "approval",
         ),
@@ -147,6 +173,26 @@ fn agent_offer_needs_one_peer_and_one_target_and_reports_refusal() {
         &["agent", "offer", "z", "--desktop"],
         &["agent", "offer", "5", "--window", "--desktop"],
         &["agent", "offer", "5", "--desktop", "--window", "00000001.1"],
+        &["agent", "offer", "5", "--seat", "existing"],
+        &["agent", "offer", "5", "--desktop", "--seat"],
+        &[
+            "agent",
+            "offer",
+            "5",
+            "--window",
+            "00000001.1",
+            "--seat",
+            "auto",
+        ],
+        &[
+            "agent",
+            "offer",
+            "5",
+            "--seat",
+            "existing",
+            "--desktop",
+            "--seat=separate",
+        ],
     ] {
         assert_eq!(kokectl(args, &[]).status.code(), Some(2), "{args:?}");
     }
@@ -154,15 +200,18 @@ fn agent_offer_needs_one_peer_and_one_target_and_reports_refusal() {
     let path = dir.path().join("k.sock");
     let fake = FakeKokewm::listen(
         &path.with_added_extension("agent"),
-        Some(r#"{"ok":false,"error":"unknown peer"}"#),
+        Some(r#"{"ok":false,"error":"seat unavailable"}"#),
     );
     let output = kokectl(
-        &["agent", "offer", "7", "--desktop"],
+        &["agent", "offer", "7", "--seat", "separate", "--desktop"],
         &[("KOKEWM_SOCKET", &path)],
     );
     assert_eq!(output.status.code(), Some(1));
-    assert!(stderr(&output).contains("unknown peer"));
-    assert!(fake.request().is_some());
+    assert!(stderr(&output).contains("seat unavailable"));
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&fake.request().unwrap()).unwrap(),
+        serde_json::json!({"op":"offer","peer":7,"desktop":true,"seat":"separate"})
+    );
 }
 
 #[test]
@@ -176,6 +225,8 @@ fn agent_run_requires_a_command_after_the_separator() {
     }
     let help = kokectl(&["help", "agent"], &[]);
     assert!(stdout(&help).contains("agent run -- COMMAND [ARG ...]"));
+    assert!(stdout(&help).contains("agent offer PEER --window WINDOW [--seat existing|separate]"));
+    assert!(stdout(&help).contains("agent offer PEER --desktop [--seat existing|separate]"));
 }
 
 #[test]

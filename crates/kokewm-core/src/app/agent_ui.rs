@@ -101,6 +101,10 @@ pub(crate) struct AgentUi {
 }
 
 impl AgentUi {
+    fn has_regions(&self) -> bool {
+        !self.frames.is_empty() || !self.outputs.is_empty()
+    }
+
     pub(super) fn revision_changed(&mut self) {
         for frames in self.frames.values_mut() {
             frames.pending.clear();
@@ -180,6 +184,10 @@ impl AgentUi {
 }
 
 impl State {
+    pub(crate) fn agent_ui_present(&self) -> bool {
+        self.agent_ui.has_regions()
+    }
+
     pub(super) fn agent_panels(&mut self, id: OutputId) -> Vec<ScanoutShapeElement> {
         if !self.agent_controls() || self.session_locked() {
             self.agent_ui.outputs.clear();
@@ -247,6 +255,9 @@ impl State {
     }
 
     pub(crate) fn agent_panel_at(&self, at: Location) -> bool {
+        if !self.agent_ui_present() {
+            return false;
+        }
         self.agent_controls_at(at).is_some()
             || (!self.session_locked()
                 && self

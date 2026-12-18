@@ -2020,3 +2020,106 @@ fn a_deferred_motion_never_clicks_the_old_deny_button() {
             .any(|ev| matches!(ev, SeatEvent::Button { .. }))
     );
 }
+
+#[test]
+fn native_input_bypasses_interception_without_controls() {
+    let (mut f, mut client, _, _) = two_windows();
+    for connected in [false, true] {
+        if connected {
+            f.state_mut().agent_connect(200).unwrap();
+        }
+        f.state_mut().input.control.interceptions = 0;
+        f.state().input.control.panel_queries.set(0);
+        client.take_seat_events();
+        f.pointer_at(42., 42.);
+        f.pointer_by(1., 2.);
+        f.button(BTN_LEFT, true);
+        f.button(BTN_LEFT, false);
+        f.key_combo(&[KEY_A]);
+        assert_eq!(f.state().input.control.interceptions, 0);
+        assert_eq!(f.state().input.control.panel_queries.get(), 0);
+        assert_eq!(f.state().input.control.physical, Some(Point::new(43., 44.)));
+        f.roundtrip(&mut client).unwrap();
+        assert!(pointer(client.seat_events()).contains(&button(true)));
+        assert_eq!(client.keys(), [(KEY_A, true), (KEY_A, false)]);
+    }
+    agent_request(&mut f, crate::app::agent::Scope::Desktop);
+    f.pointer_by(1., 0.);
+    assert!(f.state().input.control.interceptions > 0);
+    assert!(f.state().input.control.panel_queries.get() > 0);
+}
+
+#[test]
+fn native_input_drains_captured_edges_after_controls_disappear() {
+    use crate::app::agent::{Decision, Scope};
+    let (mut f, mut client, _, _) = two_windows();
+    agent_request(&mut f, Scope::Desktop);
+    let revision = f.state().agent_revision();
+    f.state_mut().agent_decide(revision, Decision::Allow);
+    assert!(f.state().agent_desktop());
+    f.pointer_at(42., 42.);
+    f.pointer_by(1., 2.);
+    assert_eq!(f.state().input.control.physical, Some(Point::new(43., 44.)));
+    f.key(KEY_A, true);
+    f.button(BTN_LEFT, true);
+    f.state_mut().agent_display_failed();
+    let output = f.output_id();
+    assert!(f.state_mut().agent_panels(output).is_empty());
+    assert!(!f.state().agent_controls());
+    assert!(f.state().agent_input_busy());
+    f.roundtrip(&mut client).unwrap();
+    client.take_seat_events();
+    f.key(KEY_A, true);
+    f.button(BTN_LEFT, true);
+    f.key(KEY_A, false);
+    f.button(BTN_LEFT, false);
+    assert!(!f.state().agent_input_busy());
+    f.roundtrip(&mut client).unwrap();
+    assert!(client.keys().is_empty());
+    assert!(
+        !client
+            .seat_events()
+            .iter()
+            .any(|e| matches!(e, SeatEvent::Button { .. }))
+    );
+}
+
+mod native_bench;
+
+#[test]
+fn native_input_reserves_the_pending_pointer_client_during_a_drag() {
+    use crate::app::agent::{Action as AgentAction, Scope};
+    let (mut f, mut agent, _, _) = two_windows();
+    let scope = Scope::Window(window_ids(&f)[0]);
+    let mut user = f.connect().unwrap();
+    f.map_toplevel(&mut user).unwrap();
+    let rect = f.state().windows.rect(front(&f)).unwrap();
+    f.pointer_at(rect.left() + 12., rect.top() + 12.);
+    f.roundtrip(&mut agent).unwrap();
+    agent.take_seat_events();
+    f.state_mut().agent_prepare_existing(5, scope).unwrap();
+    let motion = || AgentAction::Move { x: 12., y: 12. };
+    f.state_mut().agent_deliver(5, scope, motion()).unwrap();
+    f.button(BTN_LEFT, true);
+    assert!(f.state().seat.pointer.is_grabbed());
+    f.pointer_at(40., 40.);
+    assert_ne!(
+        f.state().seat.pointer.current_focus(),
+        f.state().input.pointer_given
+    );
+    assert_eq!(
+        f.state_mut().agent_deliver(5, scope, motion()),
+        Err("user is operating this client")
+    );
+    f.button(BTN_LEFT, false);
+    f.roundtrip(&mut agent).unwrap();
+    let events = agent.take_seat_events();
+    assert_eq!(
+        events
+            .iter()
+            .filter(|e| matches!(e, SeatEvent::PointerEnter { .. }))
+            .count(),
+        2,
+        "{events:?}"
+    );
+}

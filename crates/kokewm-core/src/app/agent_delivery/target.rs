@@ -72,7 +72,11 @@ impl State {
         }
     }
 
-    fn agent_surface(&self, expected: WindowId, surface: &WlSurface) -> Option<Position> {
+    pub(super) fn agent_surface(
+        &self,
+        expected: WindowId,
+        surface: &WlSurface,
+    ) -> Option<Position> {
         if !surface.is_alive() {
             return None;
         }
@@ -138,17 +142,33 @@ impl Devices {
     }
 
     pub(super) fn pointer_target(&self, state: &State) -> Result<Target, &'static str> {
-        let at = state
-            .agent_at(self.scope, self.position.ok_or("move required")?)
-            .ok_or("window not shown")?;
-        if !self.buttons.is_empty() {
+        let held = if !self.buttons.is_empty() {
             let id = self.pointer_window.ok_or("lost pointer window")?;
             let (surface, _) = self
                 .pointer
                 .grab_start_data()
                 .and_then(|grab| grab.focus)
                 .ok_or("lost pointer grab")?;
-            let origin = state
+            Some((id, surface))
+        } else {
+            None
+        };
+        state.agent_pointer_target(self.scope, self.position, held)
+    }
+}
+
+impl State {
+    pub(super) fn agent_pointer_target(
+        &self,
+        scope: Scope,
+        position: Option<Position>,
+        held: Option<(WindowId, WlSurface)>,
+    ) -> Result<Target, &'static str> {
+        let at = self
+            .agent_at(scope, position.ok_or("move required")?)
+            .ok_or("window not shown")?;
+        if let Some((id, surface)) = held {
+            let origin = self
                 .agent_surface(id, &surface)
                 .ok_or("lost pointer target")?;
             return Ok(Target {
@@ -158,17 +178,17 @@ impl Devices {
                 origin,
             });
         }
-        let (id, surface, origin) = match self.scope {
+        let (id, surface, origin) = match scope {
             Scope::Window(id) => {
-                let (surface, origin) = state.surface_under(id, at).ok_or("outside window")?;
+                let (surface, origin) = self.surface_under(id, at).ok_or("outside window")?;
                 (id, surface, origin)
             }
             Scope::Desktop => {
-                if !state
+                if !self
                     .outputs
                     .iter()
                     .any(|(_, output)| output.frame.logical_rect().to_f64().contains_point(at))
-                    || state.agent_panel_at(at)
+                    || self.agent_panel_at(at)
                 {
                     return Err("outside application");
                 }
@@ -176,15 +196,14 @@ impl Devices {
                     target: FocusTarget::Window(id),
                     surface,
                     origin,
-                }) = state.scene_hit(at)
+                }) = self.scene_hit(at)
                 else {
                     return Err("outside application");
                 };
                 (id, surface, origin)
             }
         };
-        state
-            .agent_surface(id, &surface)
+        self.agent_surface(id, &surface)
             .ok_or("ineligible target")?;
         Ok(Target {
             id,

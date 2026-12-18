@@ -476,9 +476,17 @@ kokectl debug toplevels
 kokectl agent offer 5 --window 00000001.1
 ```
 
-全モニターを任せる場合は最後の行を `kokectl agent offer 5 --desktop` に替える。画面上部で接続番号、PID、対象、終了する委任を確認する。許可は `Allow`、切り替えは `End marked grants and switch`、拒否は `Deny`。申請は 30 秒、許可は最長 5 分で切れる。接続を閉じても操作権が戻る。
+全モニターを任せる場合は最後の行を `kokectl agent offer 5 --desktop` に替える。画面上部で接続番号、PID、対象、入力に使う seat、終了する委任を確認する。許可は `Allow`、切り替えは `End marked grants and switch`、拒否は `Deny`。申請は 30 秒、許可は最長 5 分で切れる。接続を閉じても操作権が戻る。
 
-ウィンドウ単位の操作には、アプリが追加の Wayland seat のキーボードとポインターを受け取れることが必要。5 秒以内に準備が整わなければ委任を解除する。Xwayland は対象外。画面共有は別に設定する。対応条件と入力の送り方は[操作権の仕様](design/agent-control.md)と `man kokectl` を参照。
+ウィンドウを 1 つだけ任せると、通常は専用のキーボードとポインターを使う。追加の Wayland seat を認識しないアプリには、次のように既存の seat を指定する。
+
+```sh
+kokectl agent offer 5 --window 00000001.1 --seat existing
+```
+
+同じ Wayland 接続の別の窓をユーザーが操作すると、既存の seat を使うエージェントの入力は止まる。再開するには、ポインターとキーボードのフォーカスをその接続から外す。デスクトップ全体を任せる場合は既存の seat が既定で、専用の seat を使うには `--seat separate` を付ける。
+
+ウィンドウを指定した場合は、許可後 5 秒以内に表示と両デバイスの準備が整わなければ委任を解除する。Xwayland は対象外。画面共有は別に設定する。対応条件と入力の送り方は[操作権の仕様](design/agent-control.md)と `man kokectl` を参照。
 
 ## 画面共有
 

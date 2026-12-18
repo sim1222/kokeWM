@@ -21,7 +21,11 @@ const MAX_LINE: usize = 16 * 1024;
 pub(crate) enum AgentCommand {
     Run(Vec<OsString>),
     List,
-    Offer { peer: u64, window: Option<String> },
+    Offer {
+        peer: u64,
+        window: Option<String>,
+        seat: Option<&'static str>,
+    },
 }
 
 impl AgentCommand {
@@ -35,9 +39,12 @@ impl AgentCommand {
                 return mediate(child, stream);
             }
             Self::List => request["op"] = "list".into(),
-            Self::Offer { peer, window } => {
+            Self::Offer { peer, window, seat } => {
                 request["op"] = "offer".into();
                 request["peer"] = peer.into();
+                if let Some(seat) = seat {
+                    request["seat"] = seat.into();
+                }
                 if let Some(window) = window {
                     request["window"] = window.into();
                 } else {

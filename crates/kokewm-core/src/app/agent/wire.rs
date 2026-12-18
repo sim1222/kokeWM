@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! JSON requests on a single persistent agent connection. Consent is not a wire operation.
-use super::{Action, LEASE_TTL, REQUEST_TTL, Scope, State};
+use super::{Action, LEASE_TTL, REQUEST_TTL, Scope, SeatMode, State};
 use koke_time::Clock;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -14,10 +14,12 @@ enum Command {
         peer: u64,
         window: Option<String>,
         desktop: Option<bool>,
+        seat: Option<SeatMode>,
     },
     Request {
         window: Option<String>,
         desktop: Option<bool>,
+        seat: Option<SeatMode>,
     },
     Release {
         epoch: u64,
@@ -76,6 +78,20 @@ impl State {
         }
     }
 
+    fn agent_seat_mode(&self, peer: u64) -> Option<SeatMode> {
+        self.agent
+            .active
+            .get(&peer)
+            .map(|l| l.grant.seat)
+            .or_else(|| {
+                self.agent
+                    .pending
+                    .as_ref()
+                    .filter(|(g, _)| g.peer == peer)
+                    .map(|(g, _)| g.seat)
+            })
+    }
+
     fn agent_status(&self, peer: u64) -> Value {
         let (state, epoch) = self.agent_state(peer);
         let target = self
@@ -94,7 +110,7 @@ impl State {
                     json!({"window":name})
                 }
             });
-        json!({"ok":true,"target":target,"peer":peer,"state":state,"epoch":epoch,
+        json!({"ok":true,"target":target,"seat":self.agent_seat_mode(peer),"peer":peer,"state":state,"epoch":epoch,
                "request_seconds":REQUEST_TTL.as_secs(),"lease_seconds":LEASE_TTL.as_secs()})
     }
 
@@ -119,7 +135,17 @@ impl State {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn agent_propose(&mut self, peer: u64, scope: Scope) -> Result<(), &'static str> {
+        self.agent_request(peer, scope, None)
+    }
+
+    fn agent_request(
+        &mut self,
+        peer: u64,
+        scope: Scope,
+        seat: Option<SeatMode>,
+    ) -> Result<(), &'static str> {
         if self.agent.no_presentation {
             return Err("presentation feedback unavailable");
         }
@@ -127,7 +153,11 @@ impl State {
             return Err("unavailable target");
         }
         let rev = self.agent.revision;
-        self.agent.request(peer, scope, self.clock.now())?;
+        let seat = seat.unwrap_or_else(|| scope.default_seat());
+        if seat == SeatMode::Existing {
+            self.agent_existing_available(peer, scope)?;
+        }
+        self.agent.request(peer, scope, seat, self.clock.now())?;
         self.agent.outputs = self.outputs.generation();
         self.agent_sync(rev);
         Ok(())
@@ -157,17 +187,22 @@ impl State {
                 peer: recipient,
                 window,
                 desktop,
+                seat,
             } => {
                 if recipient == peer {
                     return Err("select another connection");
                 }
                 let scope = self.agent_scope(window.as_deref(), desktop)?;
-                self.agent_propose(recipient, scope)?;
+                self.agent_request(recipient, scope, seat)?;
                 return Ok(json!({"ok":true}));
             }
-            Command::Request { window, desktop } => {
+            Command::Request {
+                window,
+                desktop,
+                seat,
+            } => {
                 let scope = self.agent_scope(window.as_deref(), desktop)?;
-                self.agent_propose(peer, scope)?;
+                self.agent_request(peer, scope, seat)?;
                 return Ok(self.agent_status(peer));
             }
             Command::Release { epoch } => {

@@ -732,6 +732,7 @@ impl State {
         for out in outs {
             match out {
                 Out::TakeInput => {
+                    self.agent_pause_input();
                     self.end_pointer_grab();
                     self.follow_focus();
                     self.repoint();

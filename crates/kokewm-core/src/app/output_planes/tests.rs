@@ -625,6 +625,30 @@ fn a_capture_composites_the_next_frame_and_its_end_scans_out_again() {
 }
 
 #[test]
+fn an_idle_agent_preserves_direct_scanout_and_the_consent_panel_preempts_it() {
+    use crate::app::agent::{Decision, Scope};
+    let mut rig = Rig::new();
+    let peer = rig.fixture.state_mut().agent_connect(77).unwrap();
+    let (flags, first, _, _) = rig.frame(Capture::None).unwrap();
+    assert!(flags.primary);
+    rig.flip(first);
+    rig.fixture
+        .state_mut()
+        .agent_propose(peer, Scope::Desktop)
+        .unwrap();
+    let (flags, shown, outcome, changed) = rig.frame(Capture::None).unwrap();
+    assert!(!flags.primary && !flags.overlay && !flags.cursor);
+    assert!(changed);
+    assert_eq!(outcome.primary, PrimaryOutcome::Composited);
+    rig.flip(shown);
+    let s = rig.fixture.state_mut();
+    s.agent_decide(s.agent_revision(), Decision::Deny);
+    let (flags, _, outcome, changed) = rig.frame(Capture::None).unwrap();
+    assert!(flags.primary && changed);
+    assert!(matches!(outcome.primary, PrimaryOutcome::Scanout(_)));
+}
+
+#[test]
 fn agent_ui_composites_only_while_the_panel_is_present() {
     use crate::elements::effect::{Radii, RoundedArea, SdfShape};
     use crate::elements::scanout::ScanoutShapeElement;

@@ -100,6 +100,7 @@ impl State {
             return;
         }
         tracing::info!(id = request.id.get(), kind = ?request.kind, "a pick starts");
+        self.agent_pause_input();
         self.screenshots.pick = Some(ScreenshotOp::new(request, answer));
         self.screenshots.selection = Selection::default();
         if self.overview_phase() != OverviewPhase::Inactive {

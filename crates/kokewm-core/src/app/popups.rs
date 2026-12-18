@@ -354,6 +354,7 @@ impl State {
             dismiss(&kind);
             return;
         };
+        self.agent_before_user_enter(kind.wl_surface());
         let mut grab = match self
             .popups
             .manager

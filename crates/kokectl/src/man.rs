@@ -108,8 +108,17 @@ The isolated command cannot list peers, offer control or grant approval.
 .EX
 kokectl agent list
 kokectl agent offer 5 \-\-window 00000001.1
-kokectl agent offer 5 \-\-desktop
+kokectl agent offer 5 \-\-desktop \-\-seat separate
 .EE
+.PP
+Use
+.B \-\-seat existing
+to share the user's input seat or
+.B \-\-seat separate
+to use a separate seat.
+For both offers and JSON requests, kokeWM defaults to the existing seat
+for the desktop and a separate seat for a window.
+It never switches to the other seat automatically.
 .PP
 Write one JSON request per line to stdout, flush, and read one reply from stdin.
 Keep each line within 16384 bytes including the newline.
@@ -119,8 +128,10 @@ Only the user can approve a request.
 Use a window identifier from
 .B debug toplevels
 or request the entire desktop.
+The optional "seat" field accepts "existing" or "separate".
 .EX
 {"op":"request","window":"00000001.1"}
+{"op":"request","window":"00000001.1","seat":"existing"}
 {"op":"request","desktop":true}
 {"op":"status"}
 .EE
@@ -131,7 +142,8 @@ true and
 .B "state"
 equal to "active".
 The "idle" state means there is no current request or grant.
-Check the "target" field before sending input, including after an offer.
+Check "target" and "seat" before sending input, including after an offer.
+The "seat" field is null when idle.
 Use the active reply's numeric epoch for input and release.
 An unsuccessful reply has "ok" false and an "error" string.
 For example, for epoch 1, with Linux input button and key codes and logical coordinates

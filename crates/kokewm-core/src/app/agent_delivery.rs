@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Each grant owns fresh devices. Only idle wl_seat globals are reused, so the
-//! number advertised is bounded by peak concurrency and stale devices go inert.
+//! Each grant owns its input state. Separate seats recycle only idle globals.
+//! Existing-seat routes never install a second focus on the physical handles.
+
+mod existing;
 
 mod target;
 #[cfg(all(test, feature = "testkit"))]
@@ -31,6 +33,8 @@ const MAX_TEXT_CHARS: usize = 247;
 #[derive(Default)]
 pub(crate) struct AgentSeats {
     live: HashMap<u64, Devices>,
+    keymap: Option<std::rc::Rc<str>>,
+    existing: HashMap<u64, existing::Existing>,
     idle: Vec<Seat<State>>,
 }
 
@@ -47,6 +51,28 @@ struct Devices {
 }
 
 impl State {
+    pub(super) fn agent_keymap_changed(&mut self) {
+        self.agent_seats.keymap = None;
+        let mut routes = std::mem::take(&mut self.agent_seats.existing);
+        for route in routes.values_mut() {
+            route.keymap_changed(self);
+        }
+        self.agent_seats.existing = routes;
+    }
+
+    // A mode may keep the next key-up from reaching us. Cancel on entry,
+    // even when no further commands arrive on the agent connection.
+    pub(super) fn agent_pause_input(&mut self) {
+        for route in self.agent_seats.existing.values_mut() {
+            route.clear();
+        }
+        let mut live = std::mem::take(&mut self.agent_seats.live);
+        for devices in live.values_mut() {
+            devices.clear(self);
+        }
+        self.agent_seats.live = live;
+    }
+
     /// Advertise devices before the first event to allow clients time to bind.
     pub(crate) fn agent_prepare(&mut self, peer: u64, scope: Scope) -> Delivery {
         if self.session_locked() || matches!(scope, Scope::Window(id) if !self.agent_eligible(id)) {
@@ -82,6 +108,9 @@ impl State {
 
     /// A seat binding alone is insufficient. Both devices must be live for this client.
     pub(crate) fn agent_devices_ready(&self, peer: u64, window: WindowId) -> bool {
+        if let Some(route) = self.agent_seats.existing.get(&peer) {
+            return route.ready(self, window);
+        }
         let Some(devices) = self.agent_seats.live.get(&peer) else {
             return false;
         };
@@ -96,7 +125,13 @@ impl State {
 
     pub(crate) fn agent_deliver(&mut self, peer: u64, scope: Scope, action: Action) -> Delivery {
         if self.session_locked() || self.mode_owns_keyboard() || self.mode_owns_pointer() {
+            self.agent_pause_input();
             return Err("protected input");
+        }
+        if let Some(mut route) = self.agent_seats.existing.remove(&peer) {
+            let result = route.deliver(self, scope, action);
+            self.agent_seats.existing.insert(peer, route);
+            return result;
         }
         let mut devices = self.agent_seats.live.remove(&peer).ok_or("no agent seat")?;
         let result = if devices.scope == scope {
@@ -109,6 +144,9 @@ impl State {
     }
 
     pub(crate) fn agent_release(&mut self, peer: u64) {
+        if let Some(mut route) = self.agent_seats.existing.remove(&peer) {
+            route.clear();
+        }
         if let Some(mut devices) = self.agent_seats.live.remove(&peer) {
             devices.clear(self);
             devices.seat.remove_pointer();

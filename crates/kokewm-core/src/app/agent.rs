@@ -28,11 +28,28 @@ impl Scope {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum SeatMode {
+    Existing,
+    Separate,
+}
+
+impl Scope {
+    fn default_seat(self) -> SeatMode {
+        match self {
+            Self::Desktop => SeatMode::Existing,
+            Self::Window(_) => SeatMode::Separate,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Grant {
     pub(crate) peer: u64,
     pub(crate) label: String,
     pub(crate) scope: Scope,
+    pub(crate) seat: SeatMode,
     pub(crate) epoch: u64,
 }
 
@@ -104,7 +121,13 @@ impl Control {
         self.allow_from = None;
     }
 
-    fn request(&mut self, peer: u64, scope: Scope, now: MonoTime) -> Result<u64, &'static str> {
+    fn request(
+        &mut self,
+        peer: u64,
+        scope: Scope,
+        seat: SeatMode,
+        now: MonoTime,
+    ) -> Result<u64, &'static str> {
         let pid = *self.peers.get(&peer).ok_or("unknown peer")?;
         if self.quiet_until.is_some_and(|until| now < until)
             || self.pending.is_some()
@@ -122,9 +145,14 @@ impl Control {
         }
         let epoch = u64::from_ne_bytes(bytes) >> 11;
         self.changed();
+        let device = match seat {
+            SeatMode::Existing => "existing seat",
+            SeatMode::Separate => "separate seat",
+        };
         let grant = Grant {
             peer,
-            label: format!("Agent #{peer} · PID {pid}"),
+            seat,
+            label: format!("Agent #{peer} · PID {pid} · {device}"),
             scope,
             epoch,
         };
@@ -254,6 +282,9 @@ impl State {
     }
 
     pub(crate) fn agent_desktop(&self) -> bool {
+        if self.agent.active.is_empty() {
+            return false;
+        }
         self.agent
             .active
             .values()
@@ -261,6 +292,9 @@ impl State {
     }
 
     pub(crate) fn agent_blocked(&self, window: WindowId) -> bool {
+        if self.agent.active.is_empty() {
+            return false;
+        }
         self.agent
             .active
             .values()
@@ -449,7 +483,11 @@ impl State {
                 }
                 self.agent.approve(now);
                 self.agent_sync(rev);
-                if self.agent_prepare(grant.peer, grant.scope).is_err() {
+                let prepared = match grant.seat {
+                    SeatMode::Separate => self.agent_prepare(grant.peer, grant.scope),
+                    SeatMode::Existing => self.agent_prepare_existing(grant.peer, grant.scope),
+                };
+                if prepared.is_err() {
                     self.agent_end_peer(grant.peer, "Agent seat unavailable");
                 } else {
                     self.agent_input_changed();

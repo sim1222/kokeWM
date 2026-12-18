@@ -145,6 +145,7 @@ fn values(value: Value, current: &str, names: &Asked<'_>) -> Vec<String> {
             _ => names.outputs().iter().map(|n| format!("{n}=")).collect(),
         },
         Value::Window => names.windows().to_vec(),
+        Value::Seat => listed("", table::SEATS),
         Value::Effect => names.effects().to_vec(),
         Value::Workspace => names.workspaces().to_vec(),
         Value::Kinds => {

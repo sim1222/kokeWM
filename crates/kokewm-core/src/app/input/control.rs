@@ -6,6 +6,7 @@ use std::collections::HashSet;
 use koke_geom::{GlobalLogical, Point};
 use koke_time::Clock;
 use smithay::input::keyboard::Keycode;
+use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 
 use super::{InputState, Origin, State, physical_mods, run};
 use crate::app::agent::Decision;
@@ -18,6 +19,12 @@ type Button = (OutputId, u64, Decision);
 
 #[derive(Default)]
 pub(super) struct Control {
+    #[cfg(test)]
+    pub(super) interceptions: usize,
+    #[cfg(test)]
+    pub(super) bypass_motion_hooks: bool,
+    #[cfg(test)]
+    pub(super) panel_queries: std::cell::Cell<usize>,
     pub(super) physical: Option<Point<f64, GlobalLogical>>,
     pub(super) synthetic: bool,
     confirm: Option<Button>,
@@ -74,6 +81,14 @@ impl InputState {
 }
 
 impl State {
+    // Smithay can enter this surface on the last button-up without another motion.
+    pub(in crate::app) fn agent_pending_pointer(&self) -> Option<WlSurface> {
+        self.input
+            .pointer_given
+            .clone()
+            .filter(|_| self.seat.pointer.is_grabbed())
+    }
+
     pub(crate) fn agent_input_busy(&self) -> bool {
         let input = &self.input;
         !input.held.is_empty()
@@ -101,7 +116,8 @@ impl State {
     }
 
     pub(in crate::app) fn agent_keys_blocked(&self) -> bool {
-        !self.session_locked()
+        self.agent_controls()
+            && !self.session_locked()
             && (self.agent_desktop()
                 || (self
                     .windows
@@ -132,16 +148,34 @@ impl State {
         (revision == self.agent_revision()).then_some((output, revision, decision))
     }
 
+    pub(super) fn agent_pointer_checks(&self) -> bool {
+        #[cfg(test)]
+        if self.input.control.bypass_motion_hooks {
+            return false;
+        }
+        // A previously presented panel can still shield a client after revocation.
+        self.agent_controls() || self.agent_ui_present()
+    }
+
+    pub(super) fn pointer_over_panel(&self, at: Point<f64, GlobalLogical>) -> bool {
+        #[cfg(test)]
+        {
+            let queries = &self.input.control.panel_queries;
+            queries.set(queries.get() + 1);
+        }
+        self.agent_panel_at(at)
+    }
+
     pub(super) fn pointer_blocked(&self) -> bool {
-        if self.session_locked() {
+        if !self.agent_pointer_checks() || self.session_locked() {
             return false;
         }
         if !self.agent_controls() {
-            return self.agent_panel_at(self.pointer_location());
+            return self.pointer_over_panel(self.pointer_location());
         }
         let at = self.pointer_location();
         self.agent_desktop()
-            || self.agent_panel_at(at)
+            || self.pointer_over_panel(at)
             || (!self.mode_owns_pointer() && matches!(self.hit(at), Some(Hit::Cover)))
     }
 }
@@ -159,6 +193,22 @@ pub(super) fn intercept(
     origin: Origin,
     stage: Stage,
 ) -> bool {
+    let control = &state.input.control;
+    #[cfg(test)]
+    if control.bypass_motion_hooks {
+        return false;
+    }
+    if !state.agent_pointer_checks()
+        && control.keys.is_empty()
+        && control.buttons.is_empty()
+        && !matches!(event, InputEvent::PointerReset | InputEvent::PointerLeft)
+    {
+        return false;
+    }
+    #[cfg(test)]
+    {
+        state.input.control.interceptions += 1;
+    }
     match *event {
         InputEvent::Key {
             code,

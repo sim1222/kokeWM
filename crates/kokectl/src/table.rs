@@ -31,6 +31,7 @@ pub(crate) enum Value {
     TestChange,
     /// A mapped toplevel's identifier (`debug toplevels`').
     Window,
+    Seat,
     /// A workspace's identifier (`workspace list`').
     Workspace,
     /// A heavy effect's name.
@@ -58,6 +59,7 @@ impl Value {
             Self::Number(name) => name,
             Self::TestChange => "NAME=SETTING[,SETTING...]",
             Self::Window => "WINDOW",
+            Self::Seat => "existing|separate",
             Self::Workspace => "WORKSPACE",
             Self::Effect => "EFFECT",
             Self::Kinds => "KIND[,KIND...]",
@@ -125,6 +127,8 @@ const fn flag_of(name: &'static str, value: Value) -> Flag {
 use Word::{Literal as L, OneOf, Value as V};
 
 const SAVE: Flag = flag("--save");
+pub(crate) const SEATS: [&str; 2] = ["existing", "separate"];
+const SEAT: Flag = flag_of("--seat", Value::Seat);
 const ON_OFF: Word = OneOf(&["on", "off"]);
 
 /// Every command, in the order of the synopsis.
@@ -426,9 +430,9 @@ pub(crate) const COMMANDS: &[Spec] = &[
             V(Value::Window),
         ],
         tail: Tail::Nothing,
-        flags: &[],
-        about: "propose window control for PEER, subject to physical approval",
-        example: "agent offer 1 --window 00000001.1",
+        flags: &[SEAT],
+        about: "propose window control for PEER, subject to physical approval (default seat: separate)",
+        example: "agent offer 1 --window 00000001.1 --seat existing",
     },
     Spec {
         words: &[
@@ -438,9 +442,9 @@ pub(crate) const COMMANDS: &[Spec] = &[
             L("--desktop"),
         ],
         tail: Tail::Nothing,
-        flags: &[],
-        about: "propose desktop control for PEER, subject to physical approval",
-        example: "agent offer 1 --desktop",
+        flags: &[SEAT],
+        about: "propose desktop control for PEER, subject to physical approval (default seat: existing)",
+        example: "agent offer 1 --desktop --seat separate",
     },
     Spec {
         words: &[L("agent"), L("run"), L("--"), V(Value::Program)],

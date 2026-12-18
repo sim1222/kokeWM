@@ -14,7 +14,7 @@
 //! window under the pointer after a motion goes to the policy's hover notices
 //! (`app::input::hover`).
 
-use koke_geom::{GlobalLogical, OutputLogical, Point};
+use koke_geom::{GlobalLogical, OutputLogical, Point, Rect};
 use koke_time::Clock;
 use smithay::backend::input::{Axis, AxisSource as SmithayAxisSource, ButtonState, InputTime};
 use smithay::input::pointer::{
@@ -35,7 +35,7 @@ use crate::app::ui::pointer::HitPoint;
 use crate::decor::Part;
 use crate::elements::scene::SceneLayer;
 use crate::geom_bridge::global_point_f64_to_smithay;
-use crate::input::constraint::{ConstraintGate, Motion, RelativeMotion, onto_desktop};
+use crate::input::constraint::{ConstraintGate, Gated, Motion, RelativeMotion, onto_desktop};
 use crate::input::{AxisFrame, AxisSource, GestureEvent, OutputId};
 use crate::wm::WindowId;
 use crate::wm::ops::WmOp;
@@ -71,29 +71,7 @@ pub(super) fn motion(source: Origin, state: &mut State, motion: Motion, time_us:
         desktop: &desktop,
     };
     let mut gated = gate.pass(at, motion);
-    if source == Origin::VirtualPointer {
-        state.input.control.synthetic_motion();
-    } else if let Some(to) = gated.to {
-        let control = &state.input.control;
-        // A physical delta resumes at the physical cursor, never at a remote warp.
-        let physical = match motion {
-            Motion::By(relative)
-                if control.synthetic || control.physical.is_some_and(|p| p != at) =>
-            {
-                let base = control.physical.unwrap_or(Point::new(0., 0.));
-                onto_desktop(
-                    Point::new(base.x() + relative.delta.x(), base.y() + relative.delta.y()),
-                    &desktop,
-                )
-            }
-            _ => Some(to),
-        };
-        if state.agent_controls() && !state.session_locked() {
-            gated.to = physical;
-        }
-        state.input.control.physical = physical;
-        state.input.control.synthetic = false;
-    }
+    track_motion(state, source, at, motion, &desktop, &mut gated);
     if gated.activate
         && let Some(held) = &held
     {
@@ -115,6 +93,43 @@ pub(super) fn motion(source: Origin, state: &mut State, motion: Motion, time_us:
             pointer.frame(state);
         }
         None => {}
+    }
+}
+
+pub(super) fn track_motion(
+    state: &mut State,
+    source: Origin,
+    at: Point<f64, GlobalLogical>,
+    motion: Motion,
+    desktop: &[Rect<f64, GlobalLogical>],
+    gated: &mut Gated,
+) {
+    #[cfg(test)]
+    if state.input.control.bypass_motion_hooks {
+        return;
+    }
+    if source == Origin::VirtualPointer {
+        state.input.control.synthetic_motion();
+    } else if let Some(to) = gated.to {
+        let control = &state.input.control;
+        // A physical delta resumes at the physical cursor, never at a remote warp.
+        let physical = match motion {
+            Motion::By(relative)
+                if control.synthetic || control.physical.is_some_and(|p| p != at) =>
+            {
+                let base = control.physical.unwrap_or(Point::new(0., 0.));
+                onto_desktop(
+                    Point::new(base.x() + relative.delta.x(), base.y() + relative.delta.y()),
+                    desktop,
+                )
+            }
+            _ => Some(to),
+        };
+        if state.agent_controls() && !state.session_locked() {
+            gated.to = physical;
+        }
+        state.input.control.physical = physical;
+        state.input.control.synthetic = false;
     }
 }
 
@@ -237,6 +252,11 @@ fn dispatch_motion(
         hit.pointer_focus()
             .map(|(surface, origin)| (surface.clone(), global_point_f64_to_smithay(origin)))
     });
+    if let Some((surface, _)) = &focus
+        && state.input.pointer_given.as_ref() != Some(surface)
+    {
+        state.agent_before_user_enter(surface);
+    }
     state.input.pointer_given = focus.as_ref().map(|(surface, _)| surface.clone());
     state.input.decoration_given = decoration_given(state, hit.as_ref(), at);
     let pointer = state.seat.pointer.clone();
@@ -581,7 +601,10 @@ impl State {
     /// What `at` on the desktop is on: the first layer of the scene's order with something
     /// there.
     pub(crate) fn hit(&self, at: Point<f64, GlobalLogical>) -> Option<Hit<WlSurface>> {
-        if !self.session_locked() && (self.agent_desktop() || self.agent_panel_at(at)) {
+        if !self.agent_pointer_checks() {
+            return self.scene_hit(at);
+        }
+        if !self.session_locked() && (self.agent_desktop() || self.pointer_over_panel(at)) {
             return Some(Hit::Cover);
         }
         let hit = self.scene_hit(at)?;

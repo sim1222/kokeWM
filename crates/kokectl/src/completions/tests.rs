@@ -79,6 +79,12 @@ fn values_come_from_kokewm_and_words_from_the_table() {
     assert_eq!(complete("output DP-2 scale "), Vec::<String>::new());
     assert_eq!(complete("debug ui "), ["0000002a.7", "0000002a.8"]);
     assert_eq!(complete("effects reset e"), ["expo"]);
+    assert_eq!(complete("agent offer 5 --window 0000002a.7 "), ["--seat"]);
+    assert_eq!(
+        complete("agent offer 5 --desktop --seat "),
+        ["existing", "separate"]
+    );
+    assert!(complete("agent offer 5 --desktop --seat existing ").is_empty());
     assert_eq!(complete("completions "), ["bash", "zsh", "fish"]);
     assert_eq!(complete("help de"), ["debug"]);
 }

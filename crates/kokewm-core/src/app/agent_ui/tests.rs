@@ -88,6 +88,7 @@ fn grant(peer: u64, scope: Scope) -> Grant {
         peer,
         scope,
         epoch: 1,
+        seat: crate::app::agent::SeatMode::Separate,
         label: format!("Agent #{peer} · PID 142"),
     }
 }
@@ -279,4 +280,22 @@ fn a_moving_window_changes_hits_only_when_the_new_frame_is_shown() {
     assert!(!frames.show(FrameId(2)));
     assert!(!frames.screen.as_ref().unwrap().contains(at));
     assert!(frames.screen.as_ref().unwrap().contains(next));
+}
+
+#[test]
+fn idle_client_needs_no_panel_lookup_before_or_after_a_prompt() {
+    let mut f = crate::testkit::fixture::Fixture::two_outputs().unwrap();
+    let ids = f.output_ids();
+    let s = f.state_mut();
+    let peer = s.agent_connect(44).unwrap();
+    assert!(!s.agent_ui.has_regions());
+    s.agent_propose(peer, Scope::Desktop).unwrap();
+    s.scene_for(ids[0]);
+    assert!(s.agent_ui.has_regions());
+    s.agent_decide(s.agent_revision(), Decision::Deny);
+    // The old panel must still shield the window while it may be on screen.
+    assert!(s.agent_ui.has_regions());
+    s.scene_for(ids[0]);
+    assert!(!s.agent_ui.has_regions());
+    assert!(!s.agent_panel_at(Point::new(20., 20.)));
 }

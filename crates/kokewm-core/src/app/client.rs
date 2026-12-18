@@ -231,6 +231,17 @@ pub(crate) fn note_user_action(surface: &WlSurface, action: UserAction, serial: 
     }
 }
 
+pub(super) fn user_serial(id: &ClientId, display: &DisplayHandle, serial: Serial) -> bool {
+    display
+        .backend_handle()
+        .get_client_data(id.clone())
+        .ok()
+        .is_some_and(|data| {
+            data.downcast_ref::<ClientState>()
+                .is_some_and(|state| state.user_serials().knows(serial))
+        })
+}
+
 /// Whether `serial` numbers an input event the client of `surface` got, the latest of its
 /// kind ([`UserAction`]): what a request on a user action (a popup's grab) must name.
 pub(crate) fn got_user_action(surface: &WlSurface, serial: Serial) -> bool {

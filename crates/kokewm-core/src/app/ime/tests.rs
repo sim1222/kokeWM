@@ -815,3 +815,44 @@ fn a_text_input_enters_a_layer_launcher_with_the_exclusive_keyboard() {
         "the window's text input is not enabled"
     );
 }
+
+#[test]
+fn agent_grant_deactivates_the_input_method_and_rejects_late_text() {
+    use crate::app::agent::{Decision, Scope};
+    let (mut f, mut client, top) = one_window();
+    let ti = text_input(&mut f, &mut client);
+    let im = FakeInputMethod::create(&mut f, IM);
+    requests(
+        &mut f,
+        &mut client,
+        ti,
+        &[TextInputRequest::Enable, TextInputRequest::Commit],
+    );
+    client.take_text_input_events(ti);
+    im.take();
+
+    let output = f.output_id();
+    let window = the_window(&f, 0);
+    let state = f.state_mut();
+    let peer = state.agent_connect(80).unwrap();
+    state.agent_propose(peer, Scope::Window(window)).unwrap();
+    assert!(!state.agent_panels(output).is_empty());
+    let frame = crate::output::FrameId(1);
+    state.agent_submitted(output, frame);
+    state.agent_shown(output, frame);
+    state.agent_decide(state.agent_revision(), Decision::Allow);
+    assert!(state.agent_blocked(window));
+    assert_eq!(
+        im.take(),
+        [InputMethodEvent::Deactivate, InputMethodEvent::Done]
+    );
+    im.commit(
+        &mut f,
+        vec![InputMethodRequest::CommitString(Ok(text("late")))],
+    );
+    f.roundtrip(&mut client).unwrap();
+    assert_eq!(
+        client.take_text_input_events(ti),
+        [TextInputEvent::Leave(Some(ClientSurface::Toplevel(top)))]
+    );
+}

@@ -6,6 +6,8 @@
 //! opaque region, damaged when it comes, changes or goes, so that the scene under it is drawn
 //! and encoded again there, and the shape is then drawn over what the encode wrote.
 
+use std::rc::Rc;
+
 use smithay::backend::renderer::element::{Element, Id, RenderElement};
 use smithay::backend::renderer::utils::CommitCounter;
 use smithay::utils::user_data::UserDataMap;
@@ -41,8 +43,14 @@ pub(crate) trait ScanoutOps {
 pub(crate) struct ScanoutShapeElement {
     id: Id,
     commit: CommitCounter,
-    shape: SdfShape,
+    draw: Draw,
     reach: Rectangle<i32, Physical>,
+}
+
+#[derive(Debug, Clone)]
+enum Draw {
+    Shape(SdfShape),
+    Group(Rc<[SdfShape]>),
 }
 
 impl ScanoutShapeElement {
@@ -52,7 +60,22 @@ impl ScanoutShapeElement {
             id,
             commit,
             reach: shape.reach()?,
-            shape,
+            draw: Draw::Shape(shape),
+        })
+    }
+
+    /// An immutable group, painted back to front. Track one damage rectangle for a
+    /// complete panel instead of tracking each stroke of its text independently.
+    pub(crate) fn group(shapes: Vec<SdfShape>) -> Option<Self> {
+        let mut reach = shapes.first()?.reach()?;
+        for shape in &shapes[1..] {
+            reach = reach.merge(shape.reach()?);
+        }
+        Some(Self {
+            id: Id::new(),
+            commit: CommitCounter::default(),
+            reach,
+            draw: Draw::Group(shapes.into()),
         })
     }
 }
@@ -85,6 +108,20 @@ impl<R: EffectRenderer> RenderElement<R> for ScanoutShapeElement {
         _opaque_regions: &[Rectangle<i32, Physical>],
         _cache: Option<&UserDataMap>,
     ) -> Result<(), R::Error> {
-        R::effects(frame).draw_on_scanout(&self.shape, dst, damage)
+        match &self.draw {
+            Draw::Shape(shape) => R::effects(frame).draw_on_scanout(shape, dst, damage),
+            Draw::Group(shapes) => {
+                for shape in shapes.iter() {
+                    let Some(reach) = shape.reach() else { continue };
+                    if damage
+                        .iter()
+                        .any(|r| reach.overlaps(Rectangle::new(r.loc + dst.loc, r.size)))
+                    {
+                        R::effects(frame).draw_on_scanout(shape, dst, damage)?;
+                    }
+                }
+                Ok(())
+            }
+        }
     }
 }

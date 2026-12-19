@@ -274,6 +274,13 @@ where
     }
     elements.extend(
         scene
+            .scanout_panels
+            .iter()
+            .cloned()
+            .map(OutputElement::Scanout),
+    );
+    elements.extend(
+        scene
             .scanout_shapes
             .iter()
             .filter_map(|shape| scanout_shape_element(shape, out))
@@ -1120,6 +1127,7 @@ mod tests {
         let picture = pixels(8, 8);
         let scene = SceneSnapshot {
             indicator: None,
+            scanout_panels: Vec::new(),
             scanout_shapes: Vec::new(),
             annotations: None,
             cursor_decoration: None,
@@ -1399,6 +1407,7 @@ mod tests {
         let cursor = pixels(4, 4);
         let scene = SceneSnapshot {
             indicator: None,
+            scanout_panels: Vec::new(),
             scanout_shapes: Vec::new(),
             annotations: None,
             cursor_decoration: None,
@@ -1788,6 +1797,7 @@ mod tests {
         let picture = pixels(4, 4);
         let scene = SceneSnapshot {
             indicator: None,
+            scanout_panels: Vec::new(),
             scanout_shapes: Vec::new(),
             annotations: None,
             cursor_decoration: None,
@@ -1858,6 +1868,7 @@ mod tests {
         };
         let scene = SceneSnapshot {
             indicator: None,
+            scanout_panels: Vec::new(),
             scanout_shapes: Vec::new(),
             annotations: None,
             cursor_decoration: None,

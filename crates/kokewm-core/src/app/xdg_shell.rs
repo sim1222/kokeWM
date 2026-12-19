@@ -98,18 +98,22 @@ impl XdgShellHandler for State {
         self.client_minimize(surface.wl_surface());
     }
 
-    fn move_request(&mut self, surface: ToplevelSurface, _seat: WlSeat, serial: Serial) {
-        self.client_interactive(&surface, serial, Interaction::Move);
+    fn move_request(&mut self, surface: ToplevelSurface, seat: WlSeat, serial: Serial) {
+        if self.seat.seat.owns(&seat) {
+            self.client_interactive(&surface, serial, Interaction::Move);
+        }
     }
 
     fn resize_request(
         &mut self,
         surface: ToplevelSurface,
-        _seat: WlSeat,
+        seat: WlSeat,
         serial: Serial,
         edges: ResizeEdge,
     ) {
-        if let Some(edges) = resize_edges(edges) {
+        if self.seat.seat.owns(&seat)
+            && let Some(edges) = resize_edges(edges)
+        {
             self.client_interactive(&surface, serial, Interaction::Resize(edges));
         }
     }

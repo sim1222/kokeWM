@@ -27,7 +27,7 @@ use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::SERIAL_COUNTER;
 
-use super::{State, micros};
+use super::{Origin, State, micros};
 use crate::app::client::{self, UserAction};
 use crate::app::decoration::part_cursor;
 use crate::app::focus::{FocusTarget, Hit};
@@ -48,6 +48,7 @@ mod warp_tests;
 
 /// The pointer is at `at` on `output`.
 pub(super) fn motion_absolute(
+    source: Origin,
     state: &mut State,
     output: OutputId,
     at: Point<f64, OutputLogical>,
@@ -59,11 +60,11 @@ pub(super) fn motion_absolute(
     };
     let origin = frame.origin().to_f64();
     let to = Point::new(origin.x() + at.x(), origin.y() + at.y());
-    motion(state, Motion::To(to), time_us);
+    motion(source, state, Motion::To(to), time_us);
 }
 
 /// The pointer moved (see the module documentation).
-pub(super) fn motion(state: &mut State, motion: Motion, time_us: u64) {
+pub(super) fn motion(source: Origin, state: &mut State, motion: Motion, time_us: u64) {
     let at = state.pointer_location();
     let held = state.settle_constraint(at);
     let desktop = state.desktop();
@@ -71,13 +72,38 @@ pub(super) fn motion(state: &mut State, motion: Motion, time_us: u64) {
         constraint: held.as_ref().map(|held| &held.constraint),
         desktop: &desktop,
     };
-    let gated = gate.pass(at, motion);
+    let mut gated = gate.pass(at, motion);
+    if source == Origin::VirtualPointer {
+        state.input.control.synthetic_motion();
+    } else if let Some(to) = gated.to {
+        let control = &state.input.control;
+        // A physical delta resumes at the physical cursor, never at a remote warp.
+        let physical = match motion {
+            Motion::By(relative)
+                if control.synthetic || control.physical.is_some_and(|p| p != at) =>
+            {
+                let base = control.physical.unwrap_or(Point::new(0., 0.));
+                onto_desktop(
+                    Point::new(base.x() + relative.delta.x(), base.y() + relative.delta.y()),
+                    &desktop,
+                )
+            }
+            _ => Some(to),
+        };
+        if state.agent_controls() && !state.session_locked() {
+            gated.to = physical;
+        }
+        state.input.control.physical = physical;
+        state.input.control.synthetic = false;
+    }
     if gated.activate
         && let Some(held) = &held
     {
         state.activate_constraint(&held.surface);
     }
-    if let Some(relative) = gated.relative {
+    if let Some(relative) = gated.relative
+        && !state.pointer_blocked()
+    {
         relative_motion(state, at, relative, time_us);
     }
     match gated.to {
@@ -629,6 +655,12 @@ impl State {
         if self.pointer_constrained() {
             return;
         }
+        if self.agent_desktop()
+            || (self.agent_controls() && matches!(self.hit(at), Some(Hit::Cover)))
+        {
+            return;
+        }
+        self.input.control.synthetic_motion();
         let under = move_to(self, at, micros(self.clock.now()));
         self.hover_looked(under);
     }
@@ -636,6 +668,21 @@ impl State {
     /// What `at` on the desktop is on: the first layer of the scene's order with something
     /// there.
     pub(crate) fn hit(&self, at: Point<f64, GlobalLogical>) -> Option<Hit<WlSurface>> {
+        if !self.session_locked() && (self.agent_desktop() || self.agent_panel_at(at)) {
+            return Some(Hit::Cover);
+        }
+        let hit = self.scene_hit(at)?;
+        if matches!(&hit, Hit::Decoration(id, _) | Hit::Surface{target:FocusTarget::Window(id),..} if self.agent_blocked(*id))
+        {
+            return Some(Hit::Cover);
+        }
+        Some(hit)
+    }
+
+    pub(in crate::app) fn scene_hit(
+        &self,
+        at: Point<f64, GlobalLogical>,
+    ) -> Option<Hit<WlSurface>> {
         // An overview mode or a pick owns the pointer (`app::overview`, `app::screenshot`);
         // the lock goes first.
         if self.mode_owns_pointer() && !self.session_locked() {

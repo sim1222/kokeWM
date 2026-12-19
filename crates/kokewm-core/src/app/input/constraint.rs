@@ -87,7 +87,7 @@ impl State {
             };
             Some((kind, found.is_active(), found.region().cloned()))
         })?;
-        if self.keyboard_owner() != Some(target) {
+        if self.keyboard_owner() != Some(target) || self.agent_controls() {
             if active {
                 with_pointer_constraint(&surface, &pointer, |found| {
                     if let Some(found) = found {

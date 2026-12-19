@@ -170,7 +170,7 @@ impl InputPopup {
 }
 
 /// What the compositor does with the input methods clients create.
-pub(crate) trait InputMethodHandler {
+pub(crate) trait InputMethodHandler: super::UserSeat {
     /// A client created `input_method` on the seat.
     fn new_input_method(&mut self, input_method: InputMethod);
 
@@ -227,6 +227,7 @@ pub(crate) struct Manager {
 /// An input method's data.
 #[derive(Debug)]
 pub(crate) struct InputMethodData {
+    active: bool,
     id: InputMethodId,
     next: Arc<AtomicU64>,
 }
@@ -282,17 +283,22 @@ where
         data_init: &mut DataInit<'_, D>,
     ) {
         match request {
-            // kokeWM has one seat: every input method is on it.
-            zwp_input_method_manager_v2::Request::GetInputMethod { input_method, .. } => {
+            zwp_input_method_manager_v2::Request::GetInputMethod { input_method, seat } => {
+                let active = state.user_seat(&seat);
                 let id = InputMethodId(self.next.fetch_add(1, Ordering::Relaxed));
                 let resource = data_init.init(
                     input_method,
                     InputMethodData {
+                        active,
                         id,
                         next: self.next.clone(),
                     },
                 );
-                state.new_input_method(InputMethod { id, resource });
+                if active {
+                    state.new_input_method(InputMethod { id, resource });
+                } else {
+                    resource.unavailable();
+                }
             }
             zwp_input_method_manager_v2::Request::Destroy => {}
             _ => unreachable!("zwp_input_method_manager_v2 has no other request"),
@@ -338,10 +344,17 @@ where
             zwp_input_method_v2::Request::GrabKeyboard { keyboard } => {
                 let id = KeyboardGrabId(self.next.fetch_add(1, Ordering::Relaxed));
                 let grab = data_init.init(keyboard, KeyboardGrabData { id });
-                state.new_keyboard_grab(self.id, KeyboardGrab { id, resource: grab });
+                if self.active {
+                    state.new_keyboard_grab(self.id, KeyboardGrab { id, resource: grab });
+                }
                 return;
             }
             zwp_input_method_v2::Request::GetInputPopupSurface { id, surface } => {
+                if !self.active {
+                    let key = InputPopupId(self.next.fetch_add(1, Ordering::Relaxed));
+                    data_init.init(id, InputPopupData { id: key });
+                    return;
+                }
                 if compositor::give_role(&surface, INPUT_POPUP_ROLE).is_err()
                     && compositor::get_role(&surface) != Some(INPUT_POPUP_ROLE)
                 {
@@ -365,11 +378,15 @@ where
             zwp_input_method_v2::Request::Destroy => return,
             _ => unreachable!("zwp_input_method_v2 has no other request"),
         };
-        state.input_method_request(self.id, request);
+        if self.active {
+            state.input_method_request(self.id, request);
+        }
     }
 
     fn destroyed(&self, state: &mut D, _client: ClientId, _resource: &ZwpInputMethodV2) {
-        state.input_method_gone(self.id);
+        if self.active {
+            state.input_method_gone(self.id);
+        }
     }
 }
 

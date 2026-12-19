@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The sockets clients connect to (W11#1): the Wayland display's listening socket, with the
 //! timer that resumes accepting after a failed accept, and kokeWM's IPC socket of the same
-//! name.
+//! name. With KOKEWM_AGENT_CONTROL=1 a separate listener serves agent connections.
 //!
 //! - They listen together or not at all ([`ClientSockets::listen`]).
 //! - [`ClientSockets::close`] removes every source they put in the loop. Their callbacks hold
@@ -23,6 +23,7 @@ use koke_ipc::{Request, Response};
 use smithay::reexports::wayland_server::{BindError, ListeningSocket};
 
 use super::clients::admit_waiting;
+use crate::app::agent_transport::AgentServer;
 use crate::app::deferred::AppData;
 use crate::app::entry::{LaunchError, LaunchErrorKind};
 use crate::app::ipc::IpcServer;
@@ -67,6 +68,7 @@ pub(crate) struct ClientSockets {
     name: String,
     accepting: Rc<Accepting>,
     ipc: IpcServer,
+    agents: Option<AgentServer>,
 }
 
 /// The loop's registrations of the listening socket's source and of the timer that resumes
@@ -129,10 +131,24 @@ impl ClientSockets {
             handle.remove(listener);
             LaunchErrorKind::Ipc(e)
         })?;
+        let agents = if std::env::var_os("KOKEWM_AGENT_CONTROL").as_deref() == Some(OsStr::new("1"))
+        {
+            match AgentServer::listen(handle, ipc.path()) {
+                Ok(server) => Some(server),
+                Err(e) => {
+                    ipc.close(handle);
+                    handle.remove(listener);
+                    return Err(LaunchErrorKind::Ipc(e).into());
+                }
+            }
+        } else {
+            None
+        };
         Ok(Self {
             name,
             accepting,
             ipc,
+            agents,
         })
     }
 
@@ -150,6 +166,9 @@ impl ClientSockets {
     /// holds the Wayland socket's lock (`<name>.lock`): until the IPC socket is removed, the
     /// lock keeps another kokeWM of the same name from binding at its path.
     pub(crate) fn close<D>(self, handle: &LoopHandle<'static, D>) {
+        if let Some(agents) = self.agents {
+            agents.close(handle);
+        }
         self.ipc.close(handle);
         if let Some(token) = self.accepting.listener.take() {
             handle.remove(token);
@@ -248,6 +267,36 @@ mod tests {
     fn runtime_dir() -> PathBuf {
         assert!(alone_now(), "only a test run alone has its own directories");
         PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR").expect("the test's runtime directory"))
+    }
+
+    #[test]
+    fn agent_listener_requires_explicit_opt_in_and_closes_with_ipc() {
+        for enabled in ["0", "true", "1"] {
+            let (_dir, vars) = own_dirs();
+            let mut vars: Vec<(&str, &OsStr)> =
+                vars.iter().map(|(k, v)| (*k, v.as_os_str())).collect();
+            vars.push(("KOKEWM_AGENT_CONTROL", OsStr::new(enabled)));
+            run_alone_with(
+                module_path!(),
+                "agent_listener_requires_explicit_opt_in_and_closes_with_ipc",
+                &vars,
+                || {
+                    let event_loop = EventLoop::try_new().unwrap();
+                    let handle = event_loop.handle();
+                    let sockets = listen(&handle, Some(NAME)).unwrap();
+                    let path = sockets.ipc_path().with_added_extension("agent");
+                    assert_eq!(
+                        path.exists(),
+                        std::env::var("KOKEWM_AGENT_CONTROL").unwrap() == "1"
+                    );
+                    sockets.close(&handle);
+                    assert!(!path.exists());
+                },
+            );
+            if alone_now() {
+                break;
+            }
+        }
     }
 
     #[test]

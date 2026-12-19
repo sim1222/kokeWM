@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The seat: one keyboard and one pointer, added when the state is made and never removed
+//! The user seat has one keyboard and one pointer, added when the state is made and never removed
 //! (m2-plan 3.8: the keyboard comes before any input method's global, and Smithay's input
 //! method panics on a seat without one). The keyboard reads keys with kokeWM's own xkb
 //! keymap (the configuration's `[input.keyboard]`), whatever the device's or the nested
@@ -34,7 +34,7 @@ use crate::input::device::Leds;
 use crate::input::repeat::RepeatInfo;
 use crate::wm::WindowId;
 
-/// The name of kokeWM's one seat.
+/// The name of the user's seat.
 const SEAT_NAME: &str = "seat0";
 
 /// The keyboard layout cannot be compiled.
@@ -116,13 +116,16 @@ impl State {
         &self,
         grab: Option<&PopupGrabFocus<WlSurface>>,
     ) -> Option<FocusTarget<WlSurface>> {
+        if self.agent_desktop() && !self.session_locked() {
+            return None;
+        }
         effective::<WlSurface>(
             &self.lock_focus(),
             self.mode_owns_keyboard(),
             &self.exclusive_layers(),
             grab,
             self.layer_focus().as_ref(),
-            self.windows.focus(),
+            self.windows.focus().filter(|&id| !self.agent_blocked(id)),
         )
     }
 
@@ -202,6 +205,15 @@ impl State {
     }
 }
 
+impl crate::protocols::UserSeat for State {
+    fn user_seat(
+        &self,
+        seat: &smithay::reexports::wayland_server::protocol::wl_seat::WlSeat,
+    ) -> bool {
+        self.seat.seat.owns(seat)
+    }
+}
+
 impl SeatHandler for State {
     type KeyboardFocus = WlSurface;
     type PointerFocus = WlSurface;
@@ -214,6 +226,9 @@ impl SeatHandler for State {
     /// The client with the keyboard is offered the clipboard's and the primary selection,
     /// and its text inputs follow the keyboard.
     fn focus_changed(&mut self, seat: &Seat<Self>, focused: Option<&WlSurface>) {
+        if seat != &self.seat.seat {
+            return;
+        }
         let client = focused.and_then(Resource::client);
         set_data_device_focus(&self.display, seat, client.clone());
         set_primary_focus(&self.display, seat, client);
@@ -221,13 +236,18 @@ impl SeatHandler for State {
     }
 
     /// The client under the pointer asked for a cursor (`app::cursor`).
-    fn cursor_image(&mut self, _seat: &Seat<Self>, image: CursorImageStatus) {
-        self.cursor_requested(image);
+    fn cursor_image(&mut self, seat: &Seat<Self>, image: CursorImageStatus) {
+        if seat == &self.seat.seat {
+            self.cursor_requested(image);
+        }
     }
 
     /// The keyboard's lock state changed (a lock key, a new keymap): the keyboards' LEDs
     /// follow (an LED the keymap does not have is out).
-    fn led_state_changed(&mut self, _seat: &Seat<Self>, leds: LedState) {
+    fn led_state_changed(&mut self, seat: &Seat<Self>, leds: LedState) {
+        if seat != &self.seat.seat {
+            return;
+        }
         self.seat.leds = Leds {
             caps: leds.caps.unwrap_or(false),
             num: leds.num.unwrap_or(false),

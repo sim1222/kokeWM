@@ -59,6 +59,7 @@ impl PointerWarpHandler for State {
         {
             return;
         }
+        self.input.control.synthetic_motion();
         let under = dispatch_motion(self, at, micros(self.clock.now()), Some(hit));
         self.hover_looked(under);
     }

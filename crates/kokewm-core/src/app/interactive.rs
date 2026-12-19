@@ -217,7 +217,7 @@ impl State {
         interaction: Interaction,
         button: u32,
     ) -> bool {
-        if self.interactive.drag.is_some() {
+        if self.agent_blocked(id) || self.interactive.drag.is_some() {
             return false;
         }
         let (Some(start), Some(window)) = (

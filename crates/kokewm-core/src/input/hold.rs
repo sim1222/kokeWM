@@ -13,19 +13,35 @@ use super::{InputEvent, KeySource};
 /// How many events are held at most.
 pub(crate) const HOLD_CAPACITY: usize = 64;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Origin {
+    Backend,
+    VirtualPointer,
+}
+
 /// Holds input events in order, [`HOLD_CAPACITY`] at most. A pointer motion that follows a
 /// held motion of the same kind (a device's, a relative one that does not move the pointer,
 /// an absolute one on the same output) joins it instead of taking a place.
 #[derive(Debug, Default)]
 pub(crate) struct HoldQueue {
-    events: VecDeque<InputEvent>,
+    events: VecDeque<(InputEvent, Origin)>,
 }
 
 impl HoldQueue {
     /// Holds `ev`. A full queue gives it back: the caller then lets the held events go
     /// (`drain`) and handles `ev` after them.
-    pub(crate) fn push(&mut self, ev: InputEvent) -> Result<(), InputEvent> {
-        let ev = match (self.events.back_mut(), ev) {
+    #[cfg(test)]
+    fn push(&mut self, ev: InputEvent) -> Result<(), InputEvent> {
+        self.push_from(ev, Origin::Backend)
+    }
+
+    pub(crate) fn push_from(&mut self, ev: InputEvent, origin: Origin) -> Result<(), InputEvent> {
+        let last = self
+            .events
+            .back_mut()
+            .filter(|(_, from)| *from == origin)
+            .map(|(ev, _)| ev);
+        let ev = match (last, ev) {
             (
                 Some(InputEvent::PointerMotion {
                     delta,
@@ -70,21 +86,29 @@ impl HoldQueue {
         if self.events.len() == HOLD_CAPACITY {
             return Err(ev);
         }
-        self.events.push_back(ev);
+        self.events.push_back((ev, origin));
         Ok(())
     }
 
     /// Lets the held events go, in order.
-    pub(crate) fn drain(&mut self) -> impl Iterator<Item = InputEvent> + '_ {
+    pub(crate) fn drain(&mut self) -> impl Iterator<Item = (InputEvent, Origin)> + '_ {
         self.events.drain(..)
     }
 
     /// Lets the first held event go.
-    pub(crate) fn pop(&mut self) -> Option<InputEvent> {
+    pub(crate) fn pop(&mut self) -> Option<(InputEvent, Origin)> {
         self.events.pop_front()
     }
 
-    #[cfg_attr(not(test), expect(dead_code, reason = "read by the tests"))]
+    pub(crate) fn pointer_motion_pending(&self) -> bool {
+        self.events.iter().any(|(event, _)| {
+            matches!(
+                event,
+                InputEvent::PointerMotion { .. } | InputEvent::PointerMotionAbsolute { .. }
+            )
+        })
+    }
+
     pub(crate) fn is_empty(&self) -> bool {
         self.events.is_empty()
     }
@@ -93,7 +117,7 @@ impl HoldQueue {
     /// now) with the held presses and releases, in order.
     pub(crate) fn keys_down(&self, down: impl IntoIterator<Item = Keycode>) -> Vec<Keycode> {
         let mut down = Vec::from_iter(down);
-        for event in &self.events {
+        for (event, _) in &self.events {
             match event {
                 InputEvent::Key {
                     code,
@@ -170,7 +194,7 @@ mod tests {
             queue.push(ev).expect("room");
         }
 
-        let held: Vec<InputEvent> = queue.drain().collect();
+        let held: Vec<InputEvent> = queue.drain().map(|(event, _)| event).collect();
 
         assert_eq!(held, [key(50, true), button, key(38, true), key(50, false)]);
         assert!(queue.is_empty());
@@ -182,9 +206,22 @@ mod tests {
         queue.push(key(50, true)).expect("room");
         queue.push(key(38, true)).expect("room");
 
-        assert_eq!(queue.pop(), Some(key(50, true)));
-        assert_eq!(queue.pop(), Some(key(38, true)));
+        assert_eq!(queue.pop(), Some((key(50, true), super::Origin::Backend)));
+        assert_eq!(queue.pop(), Some((key(38, true), super::Origin::Backend)));
         assert_eq!(queue.pop(), None);
+    }
+
+    #[test]
+    fn a_virtual_motion_cannot_merge_with_a_physical_one() {
+        let mut queue = HoldQueue::default();
+        let first = motion(20., 2., 1);
+        let second = motion(1., 1., 2);
+        queue
+            .push_from(first.clone(), super::Origin::VirtualPointer)
+            .unwrap();
+        queue.push(second.clone()).unwrap();
+        assert_eq!(queue.pop(), Some((first, super::Origin::VirtualPointer)));
+        assert_eq!(queue.pop(), Some((second, super::Origin::Backend)));
     }
 
     #[test]
@@ -202,7 +239,7 @@ mod tests {
             queue.push(ev).expect("room");
         }
 
-        let held: Vec<InputEvent> = queue.drain().collect();
+        let held: Vec<InputEvent> = queue.drain().map(|(event, _)| event).collect();
 
         assert_eq!(
             held,
@@ -244,7 +281,7 @@ mod tests {
             queue.push(ev).expect("room");
         }
 
-        let held: Vec<InputEvent> = queue.drain().collect();
+        let held: Vec<InputEvent> = queue.drain().map(|(event, _)| event).collect();
 
         assert_eq!(
             held,

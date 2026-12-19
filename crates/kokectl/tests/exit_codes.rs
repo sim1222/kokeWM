@@ -103,6 +103,97 @@ fn against_fake(args: &[&str], answer: Option<&'static str>) -> (Output, Option<
 }
 
 #[test]
+fn agent_list_and_offer_use_only_the_dedicated_socket() {
+    use serde_json::json;
+    for (args, request, reply, expected) in [
+        (
+            &["agent", "list"][..],
+            json!({"op":"list"}),
+            r#"{"ok":true,"peers":[{"peer":5,"pid":42,"state":"idle"}]}"#,
+            "5\t42\tidle",
+        ),
+        (
+            &["agent", "offer", "5", "--window", "00000001.1"],
+            json!({"op":"offer","peer":5,"window":"00000001.1"}),
+            r#"{"ok":true}"#,
+            "approval",
+        ),
+        (
+            &["agent", "offer", "5", "--desktop"],
+            json!({"op":"offer","peer":5,"desktop":true}),
+            r#"{"ok":true}"#,
+            "approval",
+        ),
+    ] {
+        let dir = private_dir();
+        let path = dir.path().join("k.sock");
+        let fake = FakeKokewm::listen(&path.with_added_extension("agent"), Some(reply));
+        let output = kokectl(args, &[("KOKEWM_SOCKET", &path)]);
+        assert!(output.status.success(), "{output:?}");
+        assert!(stdout(&output).contains(expected), "{output:?}");
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&fake.request().unwrap()).unwrap(),
+            request
+        );
+    }
+}
+
+#[test]
+fn agent_offer_needs_one_peer_and_one_target_and_reports_refusal() {
+    for args in [
+        &["agent", "offer", "5"][..],
+        &["agent", "offer", "0", "--desktop"],
+        &["agent", "offer", "5", "--window"],
+        &["agent", "offer", "z", "--desktop"],
+        &["agent", "offer", "5", "--window", "--desktop"],
+        &["agent", "offer", "5", "--desktop", "--window", "00000001.1"],
+    ] {
+        assert_eq!(kokectl(args, &[]).status.code(), Some(2), "{args:?}");
+    }
+    let dir = private_dir();
+    let path = dir.path().join("k.sock");
+    let fake = FakeKokewm::listen(
+        &path.with_added_extension("agent"),
+        Some(r#"{"ok":false,"error":"unknown peer"}"#),
+    );
+    let output = kokectl(
+        &["agent", "offer", "7", "--desktop"],
+        &[("KOKEWM_SOCKET", &path)],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    assert!(stderr(&output).contains("unknown peer"));
+    assert!(fake.request().is_some());
+}
+
+#[test]
+fn agent_run_requires_a_command_after_the_separator() {
+    for args in [
+        &["agent", "run", "--"][..],
+        &["agent", "run", "true"],
+        &["agent", "run", "--", ""],
+    ] {
+        assert_eq!(kokectl(args, &[]).status.code(), Some(2));
+    }
+    let help = kokectl(&["help", "agent"], &[]);
+    assert!(stdout(&help).contains("agent run -- COMMAND [ARG ...]"));
+}
+
+#[test]
+fn agent_run_never_uses_regular_ipc_or_runs_the_command_without_a_transport() {
+    let dir = private_dir();
+    let path = dir.path().join("k.sock");
+    let ipc = UnixListener::bind(&path).unwrap();
+    ipc.set_nonblocking(true).unwrap();
+    let output = kokectl(
+        &["agent", "run", "--", "true", "--help"],
+        &[("KOKEWM_SOCKET", &path)],
+    );
+    assert_eq!(output.status.code(), Some(3), "{output:?}");
+    assert!(stderr(&output).contains("k.sock.agent"));
+    assert_eq!(ipc.accept().unwrap_err().kind(), ErrorKind::WouldBlock);
+}
+
+#[test]
 fn help_exits_0_with_the_synopsis() {
     let output = kokectl(&["help"], &[]);
     assert_eq!(output.status.code(), Some(0));

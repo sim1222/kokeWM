@@ -15,6 +15,8 @@ it and answer, and prints the answer for people.
 .B events
 instead streams kokeWM's events as JSON lines, without a timeout, until it is interrupted
 or kokeWM ends the stream.
+.B agent run
+uses a separate socket and keeps it open for the isolated command.
 No command tells the titles of windows.
 .SH COMMANDS
 .TP
@@ -108,6 +110,18 @@ the heavy effects: their trial markers and what the GPU time budget sent back to
 \fBeffects\fR \fBreset\fR [\fIEFFECT\fR]
 take EFFECT (every effect, and every user shader, if none) out of its quarantine and its budget's revert
 .TP
+\fBagent\fR \fBlist\fR
+list connected agents by peer number, process ID and state
+.TP
+\fBagent\fR \fBoffer\fR \fIPEER\fR \fB\-\-window\fR \fIWINDOW\fR
+propose window control for PEER, subject to physical approval
+.TP
+\fBagent\fR \fBoffer\fR \fIPEER\fR \fB\-\-desktop\fR
+propose desktop control for PEER, subject to physical approval
+.TP
+\fBagent\fR \fBrun\fR \fB\-\-\fR \fICOMMAND\fR [\fIARG\fR ...]
+run COMMAND in a bubblewrap sandbox with agent JSON requests on stdout and replies on stdin
+.TP
 \fBversion\fR
 the versions of kokeWM and kokectl
 .TP
@@ -147,6 +161,81 @@ line with the
 .B seq
 of its last chunk.
 kokeWM may add fields and events; a reader ignores those it does not know.
+.SH AGENT CONTROL
+Start kokeWM with
+.B KOKEWM_AGENT_CONTROL=1
+to enable a dedicated socket at the IPC path with
+.B .agent
+appended.
+.B kokectl agent run \-\- COMMAND
+requires
+.I /usr/bin/bwrap
+and permission to create isolated user, PID, IPC and network namespaces.
+There is no fallback if sandbox setup fails.
+The command runs in a private /tmp with a clean environment, read\-only
+/usr/bin and runtime libraries, and no host terminal, home, Wayland or IPC socket.
+Its standard error is discarded.
+Pass a script as an argument to an installed interpreter, for example
+.BR "python3 \-c" .
+This example checks that the agent can get its status and exits silently on success.
+.EX
+kokectl agent run \-\- python3 \-c '
+import json
+print(json.dumps({"op":"status"}), flush=True)
+raise SystemExit(0 if json.loads(input())["ok"] else 1)'
+.EE
+.PP
+The compositor identifies the connecting process (kokectl) by its PID.
+Other programs running as the same user can connect directly.
+A PID does not prove sandbox isolation.
+.PP
+.B kokectl agent list
+shows the peer numbers, process IDs and states of other connections.
+.B kokectl agent offer
+proposes control for an existing peer.
+An offer still requires physical approval.
+The isolated command cannot list peers, offer control or grant approval.
+.EX
+kokectl agent list
+kokectl agent offer 5 \-\-window 00000001.1
+kokectl agent offer 5 \-\-desktop
+.EE
+.PP
+Write one JSON request per line to stdout, flush, and read one reply from stdin.
+Keep each line within 16384 bytes including the newline.
+Malformed JSON, excessive output, or disconnect ends the connection and
+withdraws its requests and control.
+Only the user can approve a request.
+Use a window identifier from
+.B debug toplevels
+or request the entire desktop.
+.EX
+{"op":"request","window":"00000001.1"}
+{"op":"request","desktop":true}
+{"op":"status"}
+.EE
+After requesting control, poll status while pending or presenting.
+Control is ready when the reply has
+.B "ok"
+true and
+.B "state"
+equal to "active".
+The "idle" state means there is no current request or grant.
+Check the "target" field before sending input, including after an offer.
+Use the active reply's numeric epoch for input and release.
+An unsuccessful reply has "ok" false and an "error" string.
+For example, for epoch 1, with Linux input button and key codes and logical coordinates
+relative to the window or global for the desktop, the operations are
+.EX
+{"op":"move","epoch":1,"x":40,"y":30}
+{"op":"button","epoch":1,"button":272,"pressed":true}
+{"op":"button","epoch":1,"button":272,"pressed":false}
+{"op":"scroll","epoch":1,"x":0,"y":10}
+{"op":"key","epoch":1,"code":30,"pressed":true}
+{"op":"key","epoch":1,"code":30,"pressed":false}
+{"op":"text","epoch":1,"text":"hello"}
+{"op":"release","epoch":1}
+.EE
 .SH ENVIRONMENT
 .TP
 .B KOKEWM_SOCKET
@@ -165,6 +254,7 @@ Done.
 .B 1
 kokeWM refused the request (or the subscription) and said why,
 or a window screenshot failed or could not be written.
+Also returned if the sandbox, relay or isolated command fails.
 .TP
 .B 2
 The arguments are no command.

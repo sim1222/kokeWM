@@ -80,7 +80,7 @@ impl TextInput {
 }
 
 /// What the compositor does with the text inputs clients create.
-pub(crate) trait TextInputHandler {
+pub(crate) trait TextInputHandler: super::UserSeat {
     /// A client created `text_input` on the seat.
     fn new_text_input(&mut self, text_input: TextInput);
 
@@ -114,6 +114,7 @@ pub(crate) struct Manager {
 /// A text input's data.
 #[derive(Debug)]
 pub(crate) struct TextInputData {
+    active: bool,
     id: TextInputId,
 }
 
@@ -152,10 +153,13 @@ where
         data_init: &mut DataInit<'_, D>,
     ) {
         match request {
-            // kokeWM has one seat: every text input is on it.
-            zwp_text_input_manager_v3::Request::GetTextInput { id, .. } => {
+            zwp_text_input_manager_v3::Request::GetTextInput { id, seat } => {
+                let active = state.user_seat(&seat);
                 let key = TextInputId(self.next.fetch_add(1, Ordering::Relaxed));
-                let resource = data_init.init(id, TextInputData { id: key });
+                let resource = data_init.init(id, TextInputData { id: key, active });
+                if !active {
+                    return;
+                }
                 state.new_text_input(TextInput {
                     id: key,
                     client: client.id(),
@@ -181,6 +185,9 @@ where
         _handle: &DisplayHandle,
         _data_init: &mut DataInit<'_, D>,
     ) {
+        if !self.active {
+            return;
+        }
         let request = match request {
             zwp_text_input_v3::Request::Enable => TextInputRequest::Enable,
             zwp_text_input_v3::Request::Disable => TextInputRequest::Disable,
@@ -224,6 +231,8 @@ where
     }
 
     fn destroyed(&self, state: &mut D, _client: ClientId, _resource: &ZwpTextInputV3) {
-        state.text_input_gone(self.id);
+        if self.active {
+            state.text_input_gone(self.id);
+        }
     }
 }

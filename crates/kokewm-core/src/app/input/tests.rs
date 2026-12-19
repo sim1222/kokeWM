@@ -1642,3 +1642,381 @@ fn remote_and_physical_keys_share_unlocked_binding_modifiers() {
         assert!(!app.keys().iter().any(|(key, _)| *key == KEY_Q));
     }
 }
+
+#[test]
+fn agent_reclaim_requires_physical_modifiers_even_under_inhibit_and_policy_wait() {
+    const F12: u32 = 88;
+    let (mut f, mut app, _, top) = two_windows();
+    agent_request(&mut f, crate::app::agent::Scope::Desktop);
+    app.inhibit_shortcuts(top).unwrap();
+    f.roundtrip(&mut app).unwrap();
+    let mut remote = f.connect().unwrap();
+    remote.start_virtual_keyboard().unwrap();
+    remote.virtual_key(KEY_LEFTMETA, true).unwrap();
+    f.roundtrip(&mut remote).unwrap();
+    f.key_combo(&[KEY_LEFTSHIFT, F12]);
+    assert!(f.state().agent_panel().pending.is_some());
+    f.roundtrip(&mut app).unwrap();
+    assert!(app.keys().contains(&(F12, true)));
+    app.take_seat_events();
+
+    remote.virtual_key(KEY_LEFTCTRL, true).unwrap();
+    f.roundtrip(&mut remote).unwrap();
+    let awaited = f.state_mut().policy.pretend_awaiting();
+    f.key_combo(&[KEY_LEFTMETA, KEY_LEFTSHIFT, F12]);
+    assert!(f.state().agent_panel().pending.is_none());
+    f.state_mut().policy.pretend_answered(awaited);
+    super::release_held(f.state_mut());
+    f.roundtrip(&mut app).unwrap();
+    assert!(!app.keys().iter().any(|&(key, _)| key == F12));
+    f.disconnect(remote).unwrap();
+    assert!(!f.state().agent_input_busy());
+}
+
+#[test]
+fn agent_busy_includes_queued_input_and_each_button_source() {
+    use wayland_client::protocol::wl_pointer::ButtonState::Pressed;
+    let mut f = Fixture::new().unwrap();
+    let mut remote = f.connect().unwrap();
+    let p = remote.virtual_pointer(None).unwrap();
+    let awaited = f.state_mut().policy.pretend_awaiting();
+    f.key(KEY_A, true);
+    assert!(f.state().agent_input_busy());
+    f.key(KEY_A, false);
+    assert!(f.state().agent_input_busy());
+    f.state_mut().policy.pretend_answered(awaited);
+    super::release_held(f.state_mut());
+    assert!(!f.state().agent_input_busy());
+    f.button(BTN_LEFT, true);
+    p.button(0, BTN_LEFT, Pressed);
+    f.roundtrip(&mut remote).unwrap();
+    f.button(BTN_LEFT, false);
+    assert!(f.state().agent_input_busy());
+    f.disconnect(remote).unwrap();
+    assert!(!f.state().agent_input_busy());
+}
+
+#[test]
+fn agent_ui_coordinates_ignore_virtual_motion_even_when_the_policy_queues_it() {
+    let mut f = Fixture::new().unwrap();
+    let mut remote = f.connect().unwrap();
+    let p = remote.virtual_pointer(None).unwrap();
+    f.pointer_at(55., 66.);
+    let awaited = f.state_mut().policy.pretend_awaiting();
+    p.motion_absolute(0, 300, 30, 1280, 800);
+    p.motion(0, 90., 0.);
+    f.roundtrip(&mut remote).unwrap();
+    f.pointer_by(1., 2.);
+    f.state_mut().policy.pretend_answered(awaited);
+    super::release_held(f.state_mut());
+    assert_eq!(f.state().pointer_location(), Point::new(391., 32.));
+    assert_eq!(f.state().input.control.physical, Some(Point::new(56., 68.)));
+    assert!(!f.state().physical_pointer_here());
+    f.pointer_at(10., 20.);
+    assert!(f.state().physical_pointer_here());
+}
+
+fn show_controls(f: &mut Fixture) {
+    let id = f.output_id();
+    let state = f.state_mut();
+    assert!(!state.agent_panels(id).is_empty());
+    let frame = crate::output::FrameId(state.agent_revision());
+    state.agent_submitted(id, frame);
+    state.agent_shown(id, frame);
+    assert!(state.agent_visible(id));
+}
+
+fn agent_request(f: &mut Fixture, scope: crate::app::agent::Scope) {
+    let peer = f.state_mut().agent_connect(200).unwrap();
+    f.state_mut().agent_propose(peer, scope).unwrap();
+    show_controls(f);
+}
+
+#[test]
+fn agent_window_input_is_covered_without_clickthrough_or_changing_the_stack() {
+    let (mut f, mut app, _, _) = two_windows();
+    let top = front(&f);
+    f.pointer_at(41., 40.);
+    agent_request(&mut f, crate::app::agent::Scope::Window(top));
+    let rev = f.state().agent_revision();
+    f.state_mut()
+        .agent_decide(rev, crate::app::agent::Decision::Allow);
+    assert!(f.state().agent_blocked(top));
+    assert!(f.state().seat.keyboard.current_focus().is_none());
+    assert!(f.state().seat.pointer.current_focus().is_none());
+    f.roundtrip(&mut app).unwrap();
+    app.take_seat_events();
+    f.click(42., 42.);
+    f.key_combo(&[KEY_A]);
+    let mut remote = f.connect().unwrap();
+    remote.start_virtual_keyboard().unwrap();
+    remote.virtual_key(KEY_B, true).unwrap();
+    remote.virtual_key(KEY_B, false).unwrap();
+    let p = remote.virtual_pointer(None).unwrap();
+    use wayland_client::protocol::wl_pointer::ButtonState::{Pressed, Released};
+    p.button(0, BTN_LEFT, Pressed);
+    p.button(0, BTN_LEFT, Released);
+    f.roundtrip(&mut remote).unwrap();
+    f.roundtrip(&mut app).unwrap();
+    assert!(pointer(app.seat_events()).is_empty());
+    assert!(app.keys().is_empty());
+    assert_eq!(front(&f), top);
+    f.click(10., 10.);
+    f.key_combo(&[KEY_A]);
+    f.roundtrip(&mut app).unwrap();
+    assert_ne!(front(&f), top);
+    assert!(pointer(app.seat_events()).contains(&button(true)));
+    assert_eq!(app.keys(), [(KEY_A, true), (KEY_A, false)]);
+}
+
+#[test]
+fn agent_consent_needs_a_physical_click_and_take_consumes_both_edges() {
+    use crate::app::agent::{Decision, Scope};
+    use wayland_client::protocol::wl_pointer::ButtonState::{Pressed, Released};
+    let (mut f, mut app, _, _) = two_windows();
+    agent_request(&mut f, Scope::Desktop);
+    assert_eq!(
+        f.state().agent_button_at(Point::new(700., 90.)).unwrap().1,
+        Decision::Allow
+    );
+    let _clock = after_consent_delay(&f);
+    f.pointer_at(100., 100.);
+    let mut remote = f.connect().unwrap();
+    let p = remote.virtual_pointer(None).unwrap();
+    p.motion_absolute(0, 700, 90, 1280, 800);
+    p.button(0, BTN_LEFT, Pressed);
+    p.button(0, BTN_LEFT, Released);
+    f.roundtrip(&mut remote).unwrap();
+    f.button(BTN_LEFT, true);
+    f.button(BTN_LEFT, false);
+    assert!(!f.state().agent_desktop());
+    f.pointer_by(1., 2.);
+    assert_eq!(f.state().pointer_location(), Point::new(101., 102.));
+    f.pointer_at(700., 90.);
+    f.button(BTN_LEFT, true);
+    assert!(!f.state().agent_desktop());
+    f.button(BTN_LEFT, false);
+    assert!(f.state().agent_desktop());
+    let output = f.output_id();
+    assert!(!f.state_mut().agent_panels(output).is_empty());
+    f.click(850., 30.);
+    assert!(
+        f.state().agent_desktop(),
+        "the new panel is not yet visible"
+    );
+    show_controls(&mut f);
+    f.roundtrip(&mut app).unwrap();
+    app.take_seat_events();
+    f.key(KEY_A, true);
+    f.button(BTN_RIGHT, true);
+    f.pointer_at(850., 30.);
+    f.button(BTN_LEFT, true);
+    assert!(!f.state().agent_desktop());
+    f.pointer_at(42., 42.);
+    f.button(BTN_LEFT, false);
+    f.button(BTN_RIGHT, false);
+    f.key(KEY_A, false);
+    f.roundtrip(&mut app).unwrap();
+    assert!(
+        !app.seat_events()
+            .iter()
+            .any(|e| matches!(e, SeatEvent::Button { .. } | SeatEvent::Key { .. }))
+    );
+    assert!(
+        !app.seat_events()
+            .iter()
+            .any(|e| matches!(e,SeatEvent::KeyboardEnter{keys,..} if !keys.is_empty()))
+    );
+    assert!(!f.state().agent_input_busy());
+}
+
+#[test]
+fn agent_desktop_reclaim_during_a_policy_wait_does_not_replay_keys_or_resets() {
+    use crate::app::agent::Scope;
+    let (mut f, mut app, _, _) = two_windows();
+    agent_request(&mut f, Scope::Desktop);
+    let _clock = after_consent_delay(&f);
+    f.click(700., 90.);
+    assert!(f.state().agent_desktop());
+    f.roundtrip(&mut app).unwrap();
+    app.take_seat_events();
+    f.key_combo(&[
+        KEY_LEFTMETA,
+        KEY_LEFTSHIFT,
+        crate::testkit::input_codes::KEY_ESC,
+    ]);
+    assert_eq!(f.backend().programs, [vec![String::from("swaylock")]]);
+    f.key_combo(&[KEY_LEFTCTRL, KEY_LEFTALT, KEY_F1]);
+    assert_eq!(f.backend().vt_switches, [1]);
+    f.inject(InputEvent::KeyboardReset {
+        held: vec![code(KEY_A)],
+    });
+    let awaited = f.state_mut().policy.pretend_awaiting();
+    f.key(KEY_B, true);
+    f.key_combo(&[KEY_LEFTMETA, KEY_LEFTSHIFT, 88]);
+    assert!(!f.state().agent_desktop());
+    f.key(KEY_A, false);
+    f.key(KEY_B, false);
+    f.state_mut().policy.pretend_answered(awaited);
+    super::release_held(f.state_mut());
+    f.roundtrip(&mut app).unwrap();
+    assert!(
+        !app.seat_events()
+            .iter()
+            .any(|e| matches!(e,SeatEvent::KeyboardEnter{keys,..} if !keys.is_empty()))
+    );
+    assert!(app.keys().is_empty());
+    assert!(!f.state().agent_input_busy());
+}
+
+#[test]
+fn agent_reclaim_only_overrides_custom_shortcuts_while_controls_are_present() {
+    let mut f = Fixture::new().unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    write_config(
+        dir.path(),
+        "[bindings]\n\"Mod+Shift+F12\" = { spawn = [\"custom\"] }\n",
+    );
+    f.state_mut()
+        .start_config(Some(dir.path().to_owned()), ModContext::Tty);
+    let chord = [KEY_LEFTMETA, KEY_LEFTSHIFT, 88];
+    f.key_combo(&chord);
+    assert_eq!(f.backend().programs, [vec![String::from("custom")]]);
+    agent_request(&mut f, crate::app::agent::Scope::Desktop);
+    f.key_combo(&chord);
+    assert!(f.state().agent_panel().pending.is_none());
+    assert_eq!(f.backend().programs.len(), 1);
+    assert!(f.state().agent_panel().notice.is_some());
+    f.key_combo(&chord);
+    assert_eq!(f.backend().programs.len(), 2);
+}
+
+#[test]
+fn agent_prompt_cannot_take_a_click_queued_for_a_client() {
+    use crate::app::agent::Scope;
+    let (mut f, mut app, _, _) = two_windows();
+    f.pointer_at(40., 40.);
+    let awaited = f.state_mut().policy.pretend_awaiting();
+    f.button(BTN_LEFT, true);
+    f.button(BTN_LEFT, false);
+    agent_request(&mut f, Scope::Desktop);
+    f.pointer_at(700., 90.);
+    f.button(BTN_LEFT, true);
+    f.button(BTN_LEFT, false);
+    assert!(!f.state().agent_desktop());
+    f.state_mut().policy.pretend_answered(awaited);
+    super::release_held(f.state_mut());
+    assert!(!f.state().agent_desktop());
+    assert!(!f.state().agent_input_busy());
+    f.roundtrip(&mut app).unwrap();
+    let buttons: Vec<_> = pointer(app.seat_events())
+        .into_iter()
+        .filter(|ev| matches!(ev, SeatEvent::Button { .. }))
+        .collect();
+    assert_eq!(
+        buttons,
+        [button(true), button(false)],
+        "only the first click at its original location"
+    );
+    f.click(440., 90.);
+    assert!(f.state().agent_panel().pending.is_none());
+}
+
+#[test]
+fn agent_window_cannot_be_moved_or_resized_with_a_siblings_press() {
+    use crate::app::agent::{Decision, Scope};
+    use crate::testkit::client::ResizeEdge;
+
+    let (mut f, mut app, back, top) = two_windows();
+    let id = front(&f);
+    agent_request(&mut f, Scope::Window(id));
+    let rev = f.state().agent_revision();
+    f.state_mut().agent_decide(rev, Decision::Allow);
+    assert!(f.state().agent_blocked(id));
+
+    f.pointer_at(10., 10.);
+    f.button(BTN_LEFT, true);
+    f.roundtrip(&mut app).unwrap();
+    app.request_move(top).unwrap();
+    app.request_resize(top, ResizeEdge::BottomRight).unwrap();
+    f.roundtrip(&mut app).unwrap();
+    assert!(!f.state().interactive.is_active());
+    app.request_move(back).unwrap();
+    f.roundtrip(&mut app).unwrap();
+    assert!(f.state().interactive.is_active());
+    f.button(BTN_LEFT, false);
+}
+
+fn after_consent_delay(f: &Fixture) -> crate::app::clock::pinned::Pin {
+    use koke_time::Clock;
+    crate::app::clock::pinned::Pin::at(
+        f.state()
+            .clock
+            .now()
+            .checked_add(std::time::Duration::from_secs(1))
+            .unwrap(),
+    )
+}
+
+#[test]
+fn an_early_press_cannot_approve_and_denial_survives_reconnection() {
+    use crate::app::agent::Scope;
+    let mut f = Fixture::new().unwrap();
+    let pin = crate::app::clock::pinned::Pin::at(koke_time::MonoTime::ORIGIN);
+    agent_request(&mut f, Scope::Desktop);
+    f.pointer_at(700., 90.);
+    f.button(BTN_LEFT, true);
+    pin.set(koke_time::MonoTime::from_since_origin(
+        std::time::Duration::from_secs(1),
+    ));
+    f.button(BTN_LEFT, false);
+    assert!(!f.state().agent_desktop());
+    f.click(440., 90.);
+    assert!(f.state().agent_panel().pending.is_none());
+    let s = f.state_mut();
+    let peer = s.agent_connect(99).unwrap();
+    assert!(s.agent_propose(peer, Scope::Desktop).is_err());
+    pin.set(koke_time::MonoTime::from_since_origin(
+        std::time::Duration::from_secs(4),
+    ));
+    s.agent_propose(peer, Scope::Desktop).unwrap();
+}
+
+#[test]
+fn a_deferred_motion_never_clicks_the_old_deny_button() {
+    let (mut f, mut app, _, _) = two_windows();
+    agent_request(&mut f, crate::app::agent::Scope::Desktop);
+    f.pointer_at(440., 90.);
+    let awaited = f.state_mut().policy.pretend_awaiting();
+    f.key(KEY_A, true);
+    f.key(KEY_A, false);
+    f.click(40., 40.);
+    assert!(f.state().agent_panel().pending.is_some());
+    f.state_mut().policy.pretend_answered(awaited);
+    super::release_held(f.state_mut());
+    f.roundtrip(&mut app).unwrap();
+    assert!(f.state().agent_panel().pending.is_some());
+    let buttons: Vec<_> = pointer(app.seat_events())
+        .into_iter()
+        .filter(|ev| matches!(ev, SeatEvent::Button { .. }))
+        .collect();
+    assert_eq!(buttons, [button(true), button(false)]);
+
+    app.take_seat_events();
+    f.pointer_at(440., 90.);
+    f.button(BTN_LEFT, true);
+    let awaited = f.state_mut().policy.pretend_awaiting();
+    f.key(KEY_A, true);
+    f.key(KEY_A, false);
+    f.pointer_at(40., 40.);
+    f.button(BTN_LEFT, false);
+    f.state_mut().policy.pretend_answered(awaited);
+    super::release_held(f.state_mut());
+    f.roundtrip(&mut app).unwrap();
+    assert!(f.state().agent_panel().pending.is_some());
+    assert!(
+        !app.seat_events()
+            .iter()
+            .any(|ev| matches!(ev, SeatEvent::Button { .. }))
+    );
+}

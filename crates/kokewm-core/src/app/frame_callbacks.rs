@@ -501,6 +501,9 @@ impl State {
     /// submitted drew (`State::adopt_input_clips`). True if a barrier waits for that frame:
     /// the caller asks its clock for it (`ClockEvent::FrameRequested`).
     pub(crate) fn output_redrawn(&mut self, id: OutputId, redraw: Redraw) -> bool {
+        if let Redraw::Submitted(frame) = redraw {
+            self.agent_submitted(id, frame);
+        }
         self.pace_pointer_surfaces();
         self.pace_lock_surfaces();
         self.pace_layer_surfaces();

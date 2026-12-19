@@ -63,6 +63,14 @@ enum Read {
 }
 
 impl State {
+    pub(in crate::app) fn remote_keys_down(&self) -> bool {
+        self.ime
+            .virtual_keyboards
+            .0
+            .values()
+            .any(|keyboard| !keyboard.read.is_empty())
+    }
+
     pub(in crate::app) fn forget_remote_presses(&mut self) {
         for keyboard in self
             .ime
@@ -101,7 +109,9 @@ impl State {
             Some(code) => Read::Seat(code),
             None => {
                 self.user_activity();
-                keyboard.inject_text_keysyms(self, &[keysym]);
+                if !self.agent_keys_blocked() {
+                    keyboard.inject_text_keysyms(self, &[keysym]);
+                }
                 Read::Typed
             }
         }
@@ -194,6 +204,7 @@ impl VirtualKeyboardHandler for State {
 
     fn virtual_keyboard_gone(&mut self, id: VirtualKeyboardId) {
         if let Some(keyboard) = self.ime.virtual_keyboards.0.remove(&id) {
+            self.input.control_keyboard_gone(id.raw());
             if keyboard.input_method {
                 input::release_virtual_keys(self, id.raw());
             } else {

@@ -291,6 +291,7 @@ impl State {
             return self.frames_dropped(id);
         };
         self.drawn_roots.shown(id, frame, true);
+        self.agent_shown(id, frame);
         for in_flight in self.presentation.take_through(id, frame) {
             if in_flight.frame == frame {
                 in_flight.presented(&output, shown);
@@ -318,6 +319,7 @@ impl State {
             return self.frames_dropped(id);
         };
         self.drawn_roots.shown(id, frame, false);
+        self.agent_shown(id, frame);
         if let Some(in_flight) = self.presentation.take_one(id, frame) {
             in_flight.presented(&output, shown);
         }

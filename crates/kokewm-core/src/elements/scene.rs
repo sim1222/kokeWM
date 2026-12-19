@@ -97,6 +97,8 @@ pub(crate) struct SceneSnapshot {
     /// While anything captures: the capture indicator's badge, in front of the cursor and
     /// everything else, on the output's scanout alone (m6-plan 4.6).
     pub(crate) indicator: Option<SceneIndicator>,
+    /// Trusted controls on this output's scanout, front to back, under the capture badge.
+    pub(crate) scanout_panels: Vec<ScanoutShapeElement>,
     /// While a pick is open (m6-plan 4.6): its cover's shapes, front to back, under the
     /// capture indicator's badge and in front of everything else, on the output's scanout
     /// alone (no capture shows them: CP-M6-4's J-4586).

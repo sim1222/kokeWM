@@ -358,6 +358,7 @@ impl SessionLockHandler for State {
     }
 
     fn lock(&mut self, confirmation: SessionLocker) {
+        self.agent_display_failed();
         self.settle_lock();
         let hidden = self.lock.hides_desktop();
         if !hidden {

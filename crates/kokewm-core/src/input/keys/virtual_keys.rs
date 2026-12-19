@@ -53,6 +53,10 @@ pub(super) struct VirtualKeys {
 }
 
 impl VirtualKeys {
+    pub(super) fn is_empty(&self) -> bool {
+        self.pressed.is_empty()
+    }
+
     /// Where `keyboard`'s press of `code` goes, the seat holding the key as `seat` says.
     pub(super) fn press(&mut self, keyboard: u64, code: Keycode, seat: SeatKey) -> VirtualRoute {
         if self.pressed.iter().any(|press| press.code == code) {

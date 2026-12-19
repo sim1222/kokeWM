@@ -269,6 +269,9 @@ impl NestedApp {
         });
         let output_id = state.add_output(render_state.output().clone(), frame, NESTED_HEAD);
         let mut runtime = Runtime::new(display, state, vk, census);
+        if !host_presents {
+            runtime.state_mut().agent_no_presentation();
+        }
         runtime.state_mut().set_font_dir(cfg.font_dir.clone());
         runtime.start_config(&handle, |app| &mut app.runtime, &cfg.dirs, mods)?;
         runtime.state_mut().start_effects(session_trials(cfg));
@@ -865,6 +868,8 @@ impl NestedApp {
                         state.frame_discarded_one(self.output_id, forgotten);
                     }
                 } else {
+                    // A commit alone cannot confirm that a consent prompt was visible.
+                    state.agent_display_failed();
                     state.frame_shown(self.output_id, frame.id, Shown::committed(now));
                 }
                 (PresentResultKind::Committed, StatsOutcome::Submitted)

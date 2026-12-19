@@ -137,7 +137,13 @@ impl State {
     /// it). While the screen is locked, nothing has the focus for them.
     pub(super) fn text_input_focus(&mut self, surface: Option<&WlSurface>) {
         let focus = surface
-            .filter(|_| !self.session_locked())
+            .filter(|_| !self.session_locked() && !self.agent_desktop())
+            .filter(|surface| {
+                let root = super::windows::root_surface(surface);
+                self.window_of(&root)
+                    .or_else(|| self.popup_window_of(&root))
+                    .is_none_or(|id| !self.agent_blocked(id))
+            })
             .and_then(|surface| {
                 Some(Focused {
                     client: surface.client()?.id(),

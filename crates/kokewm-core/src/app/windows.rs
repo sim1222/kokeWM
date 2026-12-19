@@ -179,6 +179,7 @@ impl State {
             self.close_animated(id);
         }
         self.dismiss_popups(surface);
+        self.agent_window_gone(id);
         self.hand_dialogs_up(id, self.windows.parent(id).filter(|_| mapped));
         if let Some(record) = self.windows.remove(id) {
             for (_, entry) in self.outputs.iter() {
@@ -328,6 +329,7 @@ impl State {
                     self.forget_shared_window(id);
                     self.decoration_mapped(id, &toplevel);
                 }
+                self.agent_window_gone(id);
                 let _known = self.windows.unmap(id);
                 // A pick of it that awaits the policy's answer is as refused, as when it goes (a
                 // client's activation of it still waits for its next mapping).
@@ -708,6 +710,7 @@ impl State {
         snapshot.declared = declared;
         snapshot.cursor = self.scene_cursor(id);
         snapshot.indicator = self.scene_indicator(id);
+        snapshot.scanout_panels = self.agent_panels(id);
         snapshot.scanout_shapes = self.screenshot_cover(id);
         snapshot.cursor_decoration = self.scene_cursor_decoration_at(id, target);
         snapshot.captures = self.capture_plan(id, &snapshot);

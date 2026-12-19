@@ -225,6 +225,18 @@ impl OutputPlanes {
         now: MonoTime,
     ) -> PlaneFlags {
         use koke_color::{OutputColor, ScanoutTarget as Target};
+        let with_controls;
+        let output = if scene.scanout_panels.is_empty() {
+            output
+        } else {
+            // A client-provided hardware cursor could obscure the consent dialog.
+            with_controls = OutputFacts {
+                indicator: true,
+                cursor_plane: None,
+                ..output.clone()
+            };
+            &with_controls
+        };
         let target = match (output.depth, *color) {
             (Depth::Bits10, OutputColor::Sdr) if output.encode.code_values_pass_through => {
                 Target::Sdr10

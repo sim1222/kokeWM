@@ -719,9 +719,16 @@ impl XdgActivationHandler for State {
     }
 
     /// Notes when `token` was made, whether its client holds the keyboard and whether its
-    /// serial names a press of its client that is still the seat's latest press or key;
-    /// every token is valid until its deadline.
+    /// serial names a press of its client that is still the seat's latest press or key.
+    /// Only the user seat can supply an activation serial.
     fn token_created(&mut self, token: XdgActivationToken, data: XdgActivationTokenData) -> bool {
+        if data
+            .serial
+            .as_ref()
+            .is_some_and(|(_, seat)| !self.seat.seat.owns(seat))
+        {
+            return false;
+        }
         let now = self.activation_now();
         self.forget_expired_tokens(now);
         self.forget_destroyed_token_surfaces();

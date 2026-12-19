@@ -49,7 +49,7 @@ impl VirtualKeyboardId {
 }
 
 /// What the compositor does with the virtual keyboards clients create.
-pub(crate) trait VirtualKeyboardHandler {
+pub(crate) trait VirtualKeyboardHandler: super::UserSeat {
     /// `client` created virtual keyboard `id` on the seat.
     fn new_virtual_keyboard(&mut self, id: VirtualKeyboardId, client: &Client);
 
@@ -97,6 +97,7 @@ pub(crate) struct Manager {
 /// A virtual keyboard's data.
 #[derive(Debug)]
 pub(crate) struct VirtualKeyboardData {
+    active: bool,
     id: VirtualKeyboardId,
     /// It gave a keymap (its keys are an error before).
     has_keymap: AtomicBool,
@@ -141,17 +142,20 @@ where
         data_init: &mut DataInit<'_, D>,
     ) {
         match request {
-            // kokeWM has one seat: every virtual keyboard is on it.
-            zwp_virtual_keyboard_manager_v1::Request::CreateVirtualKeyboard { id, .. } => {
+            zwp_virtual_keyboard_manager_v1::Request::CreateVirtualKeyboard { id, seat } => {
+                let active = state.user_seat(&seat);
                 let key = VirtualKeyboardId(self.next.fetch_add(1, Ordering::Relaxed));
                 data_init.init(
                     id,
                     VirtualKeyboardData {
+                        active,
                         id: key,
                         has_keymap: AtomicBool::new(false),
                     },
                 );
-                state.new_virtual_keyboard(key, client);
+                if active {
+                    state.new_virtual_keyboard(key, client);
+                }
             }
             _ => unreachable!("zwp_virtual_keyboard_manager_v1 has no other request"),
         }
@@ -171,6 +175,9 @@ where
         _handle: &DisplayHandle,
         _data_init: &mut DataInit<'_, D>,
     ) {
+        if !self.active {
+            return;
+        }
         match request {
             zwp_virtual_keyboard_v1::Request::Keymap { format, fd, size } => {
                 self.has_keymap.store(true, Ordering::Relaxed);
@@ -203,7 +210,9 @@ where
     }
 
     fn destroyed(&self, state: &mut D, _client: ClientId, _resource: &ZwpVirtualKeyboardV1) {
-        state.virtual_keyboard_gone(self.id);
+        if self.active {
+            state.virtual_keyboard_gone(self.id);
+        }
     }
 }
 

@@ -3,6 +3,10 @@
 
 pub(crate) mod actions;
 mod activation;
+mod agent;
+mod agent_delivery;
+mod agent_transport;
+mod agent_ui;
 mod arrange;
 mod capture;
 mod census_curve;
@@ -200,6 +204,9 @@ pub struct State {
     globals: Globals,
     /// The seat and its keyboard and pointer.
     seat: AppSeat,
+    agent: agent::Control,
+    agent_seats: agent_delivery::AgentSeats,
+    agent_ui: agent_ui::AgentUi,
     /// The pointer's cursor (`app::cursor`).
     cursor: cursor::PointerCursor,
     /// The drag between clients in progress (`app::dnd`).
@@ -374,6 +381,9 @@ impl State {
             census,
             globals,
             seat,
+            agent: agent::Control::default(),
+            agent_seats: agent_delivery::AgentSeats::default(),
+            agent_ui: agent_ui::AgentUi::default(),
             cursor,
             drag: None,
             drop_taken: false,

@@ -80,6 +80,10 @@ impl WaylandDndGrabHandler for State {
         type_: GrabType,
     ) {
         let pointer = self.seat.pointer.clone();
+        if seat != self.seat.seat {
+            source.cancel();
+            return;
+        }
         let start = match type_ {
             GrabType::Pointer => pointer.grab_start_data(),
             GrabType::Touch => None,

@@ -128,8 +128,8 @@ impl IpcServer {
                 Generic::new(listening, Interest::READ, Mode::Edge),
                 move |_, listening, _| {
                     for _ in 0..ACCEPT_BUDGET {
-                        match listening.listener.accept() {
-                            Ok((stream, _)) => admit(stream, uid, &connections, answer),
+                        match listening.accept() {
+                            Ok(stream) => admit(stream, uid, &connections, answer),
                             Err(e) if e.kind() == ErrorKind::WouldBlock => {
                                 return Ok(PostAction::Continue);
                             }
@@ -169,12 +169,18 @@ impl IpcServer {
 /// The listening socket, which removes its path when dropped, unless another socket
 /// replaced it there.
 #[derive(Debug)]
-struct Listening {
+pub(super) struct Listening {
     listener: UnixListener,
     path: PathBuf,
     /// The socket file's device and inode, which tell it from one that replaced it.
     dev: u64,
     ino: u64,
+}
+
+impl Listening {
+    pub(super) fn accept(&self) -> io::Result<UnixStream> {
+        self.listener.accept().map(|(stream, _)| stream)
+    }
 }
 
 impl AsFd for Listening {
@@ -202,7 +208,7 @@ impl Drop for Listening {
 
 /// A non-blocking socket listening at `path`, which takes over a socket nobody listens on
 /// any more (left by a kokeWM that ended without removing it).
-fn bind(path: &Path) -> Result<Listening, IpcSetupError> {
+pub(super) fn bind(path: &Path) -> Result<Listening, IpcSetupError> {
     let bind_error = |source| IpcSetupError::Bind {
         path: path.into(),
         source,

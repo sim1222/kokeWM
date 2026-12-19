@@ -45,6 +45,8 @@ pub(crate) enum Value {
     PacingSetting,
     /// The first words of a command (for `help`).
     Topic,
+    Program,
+    Argument,
 }
 
 impl Value {
@@ -61,7 +63,8 @@ impl Value {
             Self::Kinds => "KIND[,KIND...]",
             Self::File => "FILE|-",
             Self::PacingSetting => "SETTING",
-            Self::Topic => "COMMAND",
+            Self::Topic | Self::Program => "COMMAND",
+            Self::Argument => "ARG",
         }
     }
 }
@@ -408,6 +411,45 @@ pub(crate) const COMMANDS: &[Spec] = &[
         example: "effects reset zap",
     },
     Spec {
+        words: &[L("agent"), L("list")],
+        tail: Tail::Nothing,
+        flags: &[],
+        about: "list connected agents by peer number, process ID and state",
+        example: "agent list",
+    },
+    Spec {
+        words: &[
+            L("agent"),
+            L("offer"),
+            V(Value::Number("PEER")),
+            L("--window"),
+            V(Value::Window),
+        ],
+        tail: Tail::Nothing,
+        flags: &[],
+        about: "propose window control for PEER, subject to physical approval",
+        example: "agent offer 1 --window 00000001.1",
+    },
+    Spec {
+        words: &[
+            L("agent"),
+            L("offer"),
+            V(Value::Number("PEER")),
+            L("--desktop"),
+        ],
+        tail: Tail::Nothing,
+        flags: &[],
+        about: "propose desktop control for PEER, subject to physical approval",
+        example: "agent offer 1 --desktop",
+    },
+    Spec {
+        words: &[L("agent"), L("run"), L("--"), V(Value::Program)],
+        tail: Tail::Repeated(Value::Argument),
+        flags: &[],
+        about: "run COMMAND in a bubblewrap sandbox with agent JSON requests on stdout and replies on stdin",
+        example: "agent run -- sh -c true",
+    },
+    Spec {
         words: &[L("version")],
         tail: Tail::Nothing,
         flags: &[],
@@ -543,7 +585,7 @@ impl Spec {
                 Tail::Optional(_) => seen.tail == 0,
                 Tail::Repeated(_) => true,
             };
-            if !fits || arg.starts_with("--") {
+            if !fits || (arg.starts_with("--") && self.tail != Tail::Repeated(Value::Argument)) {
                 return None;
             }
             seen.tail += 1;

@@ -166,7 +166,7 @@ fn values(value: Value, current: &str, names: &Asked<'_>) -> Vec<String> {
             ],
         ),
         Value::Topic => first_words().into_iter().map(Into::into).collect(),
-        Value::File => Vec::new(),
+        Value::File | Value::Program | Value::Argument => Vec::new(),
     }
 }
 

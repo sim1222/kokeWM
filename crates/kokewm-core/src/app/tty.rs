@@ -863,6 +863,7 @@ impl<C: ScanoutChain + 'static, K: KmsSession + ConnectorColors + 'static, V: Vt
     /// session is active again. A flip queued before stays watched (its event still comes).
     /// The outputs, the heads and what the app wants of them stay as they are.
     fn pause(&mut self) {
+        self.runtime.state_mut().agent_display_failed();
         self.kms.pause();
         self.kms_order.paused();
         for (_, h) in self.heads.iter_mut() {

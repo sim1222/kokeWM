@@ -96,7 +96,7 @@ pub(crate) struct SurfaceRect {
 /// What a taskbar asks of a toplevel through its handle.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum ToplevelRequest {
-    /// `activate` (the seat is not said: kokeWM has one).
+    /// Activate on the user seat.
     Activate,
     Close,
     SetMinimized(bool),
@@ -115,7 +115,7 @@ pub(crate) enum ToplevelRequest {
 }
 
 /// What the compositor does with wlr-foreign-toplevel's managers and handles.
-pub(crate) trait ForeignToplevelHandler {
+pub(crate) trait ForeignToplevelHandler: super::UserSeat {
     /// A client bound `manager`: it is to be told every toplevel.
     fn toplevel_manager_bound(&mut self, manager: ToplevelManager);
 
@@ -368,6 +368,7 @@ where
         }
         let request = match request {
             R::Destroy => return,
+            R::Activate { seat } if !state.user_seat(&seat) => return,
             R::Activate { .. } => ToplevelRequest::Activate,
             R::Close => ToplevelRequest::Close,
             R::SetMinimized => ToplevelRequest::SetMinimized(true),

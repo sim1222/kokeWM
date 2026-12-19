@@ -609,3 +609,23 @@ fn text_goes_between_the_input_method_and_the_text_input() {
         ]
     );
 }
+
+#[test]
+fn agent_consent_can_deactivate_an_idle_ime_grab() {
+    use crate::app::agent::{Decision, Scope};
+    let mut t = Typing::new();
+    t.grab();
+    let id = t.fixture.output_id();
+    let s = t.fixture.state_mut();
+    assert!(s.input_method_grabs_keys());
+    let peer = s.agent_connect(43).unwrap();
+    let window = s.windows.world().stack[0];
+    s.agent_propose(peer, Scope::Window(window)).unwrap();
+    let frame = crate::output::FrameId(1);
+    assert!(!s.agent_panels(id).is_empty());
+    s.agent_submitted(id, frame);
+    s.agent_shown(id, frame);
+    s.agent_decide(s.agent_revision(), Decision::Allow);
+    assert!(s.agent_blocked(window));
+    assert!(!s.input_method_grabs_keys());
+}

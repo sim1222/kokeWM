@@ -61,7 +61,7 @@ impl IdleNotification {
 }
 
 /// What the compositor does with the notifications clients ask for.
-pub(crate) trait IdleNotifyHandler {
+pub(crate) trait IdleNotifyHandler: super::UserSeat {
     /// A client wants to know when the seat has been idle for `timeout`, by `kind`.
     fn new_idle_notification(
         &mut self,
@@ -134,18 +134,21 @@ where
         _handle: &DisplayHandle,
         data_init: &mut DataInit<'_, D>,
     ) {
-        let (id, timeout, kind) = match request {
-            ext_idle_notifier_v1::Request::GetIdleNotification { id, timeout, .. } => {
-                (id, timeout, IdleKind::Inhibitable)
+        let (id, timeout, kind, seat) = match request {
+            ext_idle_notifier_v1::Request::GetIdleNotification { id, timeout, seat } => {
+                (id, timeout, IdleKind::Inhibitable, seat)
             }
-            ext_idle_notifier_v1::Request::GetInputIdleNotification { id, timeout, .. } => {
-                (id, timeout, IdleKind::InputOnly)
+            ext_idle_notifier_v1::Request::GetInputIdleNotification { id, timeout, seat } => {
+                (id, timeout, IdleKind::InputOnly, seat)
             }
             ext_idle_notifier_v1::Request::Destroy => return,
             _ => unreachable!("ext_idle_notifier_v1 has no other request"),
         };
         let key = IdleNotificationId(self.next.fetch_add(1, Ordering::Relaxed));
         let resource = data_init.init(id, NotificationData { id: key });
+        if !state.user_seat(&seat) {
+            return;
+        }
         state.new_idle_notification(
             IdleNotification { id: key, resource },
             Duration::from_millis(u64::from(timeout)),

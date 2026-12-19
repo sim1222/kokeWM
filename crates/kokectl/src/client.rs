@@ -85,6 +85,15 @@ pub(crate) fn subscribe(
     )
 }
 
+/// Connects to the dedicated agent socket, bounded even with a full listen backlog.
+pub(crate) fn agent(path: &Path, timeout: Duration) -> anyhow::Result<UnixStream> {
+    within(
+        timeout,
+        |path| connect(&path),
+        &path.with_added_extension("agent"),
+    )
+}
+
 /// Runs `talk` with `path` on a thread of its own, giving up once it has taken `timeout`:
 /// std cannot bound the connect, which waits for as long as the backlog of a kokeWM that does
 /// not accept stays full. A thread still waiting ends with the process.

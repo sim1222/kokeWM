@@ -13,7 +13,7 @@ use smithay::wayland::virtual_pointer::{
     VirtualPointerBackend, VirtualPointerDevice, VirtualPointerHandler,
 };
 
-use super::{State, handle, micros};
+use super::{Origin, State, handle_from, micros};
 use crate::app::census_keys::VIRTUAL_POINTERS;
 use crate::input::constraint::onto_desktop;
 use crate::input::{AxisFrame, InputEvent, OutputId};
@@ -92,6 +92,14 @@ impl VirtualPointerHandler for State {
         let pointers = &self.input.virtual_pointers;
         let input = match event {
             BackendEvent::DeviceAdded { device } => {
+                // The wl_seat resource may already be gone at disconnect. Keep the
+                // admitted devices until Smithay sends their final releases.
+                if device
+                    .wl_seat()
+                    .is_some_and(|seat| !self.seat.seat.owns(seat))
+                {
+                    return;
+                }
                 let target = Target::new(self, &device);
                 let pointers = &mut self.input.virtual_pointers;
                 pointers.next += 1;
@@ -111,6 +119,10 @@ impl VirtualPointerHandler for State {
                 return;
             }
             BackendEvent::PointerMotion { event } => {
+                let device = event.device();
+                if !pointers.live.iter().any(|p| p.device == device) {
+                    return;
+                }
                 let delta = Point::new(event.delta_x(), event.delta_y());
                 InputEvent::PointerMotion {
                     delta,
@@ -143,10 +155,14 @@ impl VirtualPointerHandler for State {
                 }
             }
             BackendEvent::PointerAxis { event } => {
+                let device = event.device();
+                if !pointers.live.iter().any(|p| p.device == device) {
+                    return;
+                }
                 InputEvent::PointerAxis(AxisFrame::from_event(&event, time_us))
             }
             _ => return,
         };
-        handle(self, input);
+        handle_from(self, input, Origin::VirtualPointer);
     }
 }

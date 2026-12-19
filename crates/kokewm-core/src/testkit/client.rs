@@ -2255,7 +2255,8 @@ impl Dispatch<WlRegistry, ()> for Events {
             "xdg_toplevel_icon_manager_v1" => {
                 events.icon_manager = Some(registry.bind(name, 1, qh, ()));
             }
-            "wl_seat" => {
+            // Keep serials and requests on the seat that owns our input devices.
+            "wl_seat" if events.seat.is_none() => {
                 events.seat = Some(registry.bind(name, version.min(events.seat_version), qh, ()))
             }
             "wl_data_device_manager" => {

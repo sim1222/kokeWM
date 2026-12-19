@@ -93,6 +93,14 @@ pub(crate) struct KeyRouter {
 }
 
 impl KeyRouter {
+    pub(crate) fn virtual_keys_down(&self) -> bool {
+        !self.virtual_keys.is_empty()
+    }
+
+    pub(crate) fn reclaim_mods(&self) -> Mods {
+        emergency::reclaim_mods(self.table.mod_key())
+    }
+
     /// A router without bindings, whose emergency combinations use `mod_key`, with the
     /// default repeat.
     pub(crate) fn new(mod_key: ModKey) -> Self {

@@ -68,6 +68,7 @@
 //! The policy hears of the window under the pointer when it changes (`hover`).
 
 mod constraint;
+mod control;
 mod gestures;
 mod hover;
 mod pointer;
@@ -96,7 +97,7 @@ use super::screenshot::Abort;
 use crate::input::binding::{Action, EmergencyAction, ModKey, Mods};
 use crate::input::constraint::{Motion, RelativeMotion};
 use crate::input::exit::{ExitConfirm, ExitPress};
-use crate::input::hold::HoldQueue;
+use crate::input::hold::{HoldQueue, Origin};
 use crate::input::keys::{KeyRoute, KeyRouter, RouteContext, VirtualRoute};
 use crate::input::repeat::RepeatInfo;
 use crate::input::table::BindingTable;
@@ -106,6 +107,7 @@ use crate::input::{InputEvent, KeyInput, KeySource};
 /// exit binding's first press, what the loop carries out next, the pointer's held
 /// buttons, and what the policy was told of the window under the pointer.
 pub(super) struct InputState {
+    control: control::Control,
     gesture: Option<gestures::Stream>,
     router: KeyRouter,
     /// Dispatched holds, excluding IME handback. Smithay merges equal keys across sources.
@@ -146,6 +148,7 @@ impl Default for InputState {
     /// Without bindings, Mod being Super.
     fn default() -> Self {
         Self {
+            control: Default::default(),
             gesture: None,
             router: KeyRouter::new(ModKey::Super),
             keys: Vec::new(),
@@ -208,20 +211,33 @@ impl InputState {
 /// Handles `event`: see the module documentation. What it asks of the backend waits in
 /// [`State::take_actions`].
 pub(crate) fn handle(state: &mut State, event: InputEvent) {
+    handle_from(state, event, Origin::Backend);
+}
+
+fn handle_from(state: &mut State, event: InputEvent, origin: Origin) {
     state.idle_input(&event);
     state.redraw_input();
     state.end_drag_without_source();
-    release_held(state);
-    hold_or_dispatch(state, event);
+    if !control::intercept(state, &event, origin, control::Stage::Arrival) {
+        release_held(state);
+        hold_or_dispatch(state, event, origin);
+    }
     state.settle_pointer();
     state.settle_live_cursors();
 }
 
 /// Holds `event` while an answer of the policy is awaited (`State::input_waits`), unless it
 /// presses an emergency combination or is a reset; else hands it on.
-fn hold_or_dispatch(state: &mut State, event: InputEvent) {
-    if !state.input_waits() {
-        dispatch(state, event);
+fn hold_or_dispatch(state: &mut State, event: InputEvent, origin: Origin) {
+    if !state.input_waits()
+        || (state.agent_controls()
+            && state.input.held.is_empty()
+            && matches!(
+                event,
+                InputEvent::PointerMotion { .. } | InputEvent::PointerMotionAbsolute { .. }
+            ))
+    {
+        dispatch(state, event, origin);
         return;
     }
     // The input held before a reset goes on first, where it was made, then the reset lets its
@@ -231,7 +247,7 @@ fn hold_or_dispatch(state: &mut State, event: InputEvent) {
         InputEvent::KeyboardReset { .. } | InputEvent::PointerReset
     ) {
         let_held_go(state);
-        dispatch(state, event);
+        dispatch(state, event, origin);
         return;
     }
     if let InputEvent::Key {
@@ -256,11 +272,11 @@ fn hold_or_dispatch(state: &mut State, event: InputEvent) {
     ) {
         state.activation_input_went_down();
     }
-    if let Err(event) = state.input.held.push(event) {
+    if let Err(event) = state.input.held.push_from(event, origin) {
         tracing::warn!("too much input waits for the policy's answer; letting it go");
-        let held: Vec<InputEvent> = state.input.held.drain().collect();
-        for event in held.into_iter().chain([event]) {
-            dispatch(state, event);
+        let held: Vec<_> = state.input.held.drain().collect();
+        for (event, origin) in held.into_iter().chain([(event, origin)]) {
+            dispatch(state, event, origin);
         }
     }
 }
@@ -269,9 +285,9 @@ fn hold_or_dispatch(state: &mut State, event: InputEvent) {
 /// does this first; the loop does it once the policy answered (M2 stage 6, W2).
 pub(crate) fn release_held(state: &mut State) {
     while !state.input_waits()
-        && let Some(event) = state.input.held.pop()
+        && let Some((event, origin)) = state.input.held.pop()
     {
-        dispatch(state, event);
+        dispatch(state, event, origin);
     }
 }
 
@@ -280,8 +296,8 @@ pub(crate) fn release_held(state: &mut State) {
 /// was made, before the change, ahead of the answer it waited for. A binding it sets off
 /// runs then.
 pub(super) fn let_held_go(state: &mut State) {
-    while let Some(event) = state.input.held.pop() {
-        dispatch(state, event);
+    while let Some((event, origin)) = state.input.held.pop() {
+        dispatch(state, event, origin);
     }
 }
 
@@ -299,6 +315,7 @@ pub(super) fn release_keys(state: &mut State) {
 pub(super) fn release_remote_keys(state: &mut State, keyboard: Option<u64>) {
     if keyboard.is_none() {
         state.forget_remote_presses();
+        state.input.control.forget_remote_keys();
     }
     let time_us = micros(state.clock.now());
     for (source, code) in state.input.keys.clone() {
@@ -387,7 +404,12 @@ impl State {
 /// waits for the policy's answer, if they do: those held once the held input goes on (CP-M2-1
 /// N2), as the seat's keymap gives the keys down then (`Mods::held_by`).
 fn emergency_mods(state: &mut State, code: Keycode) -> Option<Mods> {
-    let down = state.input.held.keys_down(state.input.physical_keys());
+    let down = state.input.held.keys_down(
+        state
+            .input
+            .physical_keys()
+            .chain(state.input.control.physical_keys()),
+    );
     let mods = physical_mods(state, &down)?;
     state.input.router.emergency(code, mods).map(|_| mods)
 }
@@ -407,7 +429,10 @@ pub(super) fn cancel_gesture(state: &mut State) {
     gestures::cancel(state);
 }
 
-fn dispatch(state: &mut State, event: InputEvent) {
+fn dispatch(state: &mut State, event: InputEvent, origin: Origin) {
+    if control::intercept(state, &event, origin, control::Stage::Dispatch) {
+        return;
+    }
     if matches!(event, InputEvent::PointerReset | InputEvent::PointerLeft) {
         gestures::cancel(state);
     }
@@ -447,6 +472,7 @@ fn dispatch(state: &mut State, event: InputEvent) {
             unaccel,
             time_us,
         } => pointer::motion(
+            origin,
             state,
             Motion::By(RelativeMotion { delta, unaccel }),
             time_us,
@@ -456,6 +482,7 @@ fn dispatch(state: &mut State, event: InputEvent) {
             unaccel,
             time_us,
         } => pointer::motion(
+            origin,
             state,
             Motion::Relative(RelativeMotion { delta, unaccel }),
             time_us,
@@ -464,7 +491,7 @@ fn dispatch(state: &mut State, event: InputEvent) {
             output,
             at,
             time_us,
-        } => pointer::motion_absolute(state, output, at, time_us),
+        } => pointer::motion_absolute(origin, state, output, at, time_us),
         InputEvent::Gesture(event) => gestures::handle(state, None, event),
         InputEvent::DeviceGesture(device, event) => gestures::handle(state, Some(device), event),
         InputEvent::PointerButton {
@@ -721,6 +748,13 @@ fn reset_keyboard(state: &mut State, held: &[Keycode]) {
         key(state, KeyboardSource::MAIN, code, false, time_us, None);
     }
     for &code in held {
+        if state.input.control.withheld(code) {
+            continue;
+        }
+        if state.agent_keys_blocked() && !state.input.physical_keys().any(|k| k == code) {
+            state.input.control.withhold(code);
+            continue;
+        }
         key(state, KeyboardSource::MAIN, code, true, time_us, None);
     }
 }

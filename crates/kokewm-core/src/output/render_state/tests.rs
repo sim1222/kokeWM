@@ -901,6 +901,7 @@ fn overlays_cover_the_windows_and_the_cursor_covers_them() {
     let pixels: Rc<[u8]> = vec![255; 4 * 4 * 4].into();
     let snapshot = SceneSnapshot {
         indicator: None,
+        scanout_panels: Vec::new(),
         scanout_shapes: Vec::new(),
         annotations: None,
         cursor_decoration: None,

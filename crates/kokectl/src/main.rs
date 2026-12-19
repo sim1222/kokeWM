@@ -7,6 +7,7 @@
 //! | `table` | every command's words, values, flags and what it does: the synopsis, the man page and the completions are made from it |
 //! | `cli` | the arguments as a command |
 //! | `client` | one exchange with kokeWM within a timeout, a conversation of them on one connection, or a subscription's connection |
+//! | `agent` | peer listings, offers and an isolated command's filtered JSON exchange on the agent socket |
 //! | `print` | kokeWM's answers for people |
 //! | `events` | the event stream relayed as JSON lines, a snapshot's chunks joined |
 //! | `ui_pages` | `debug ui WINDOW`'s text form asked for page by page and joined |
@@ -14,10 +15,11 @@
 //! | `completions` | the shells' scripts, and what completes the word being typed |
 //! | `man` (tests) | the man page, `data/man/kokectl.1` |
 //!
-//! Exit codes: 0 done, 1 kokeWM refused, or a screenshot failed or could not be written, 2
+//! Exit codes: 0 done, 1 kokeWM refused or the screenshot or agent command failed, 2
 //! usage error, 3 kokeWM cannot be reached (no socket, no answer, an answer kokectl does not
 //! understand, or the end of an event stream).
 
+mod agent;
 mod cli;
 mod client;
 mod completions;
@@ -80,6 +82,26 @@ fn main() -> ExitCode {
 /// answer, or relays its events, or copies a window's screenshot.
 fn run(command: Command) -> Outcome {
     let request = match command {
+        Command::Agent(command) => {
+            let path = match socket() {
+                Ok(path) => path,
+                Err(outcome) => return outcome,
+            };
+            let stream = match client::agent(&path, TIMEOUT) {
+                Ok(stream) => stream,
+                Err(e) => {
+                    eprintln!("kokectl: {e:#}");
+                    return Outcome::Unreachable;
+                }
+            };
+            return match command.execute(stream) {
+                Ok(()) => Outcome::Done,
+                Err(e) => {
+                    eprintln!("kokectl: {e:#}");
+                    Outcome::Refused
+                }
+            };
+        }
         Command::Help(topic) => {
             let topic: Vec<&str> = topic.iter().map(String::as_str).collect();
             println!("{}", table::usage(&table::topic(&topic)));

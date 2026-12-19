@@ -98,6 +98,18 @@ pub(crate) fn find(code: Keycode, mods: Mods, m: ModKey) -> Option<EmergencyActi
         .map(|c| c.action)
 }
 
+/// Reclaim runs before the policy queue, even if another source holds F12.
+pub(crate) fn reclaim_code(code: Keycode) -> bool {
+    code.raw() == EVDEV_F12 + XKB_OFFSET
+}
+
+pub(crate) fn reclaim_mods(m: ModKey) -> Mods {
+    Mods {
+        ctrl: false,
+        ..Held::ModCtrlShift.mods(m)
+    }
+}
+
 /// The combinations as bindings write them, by keysym and by keycode: the keys a binding
 /// table refuses to bind.
 pub(crate) fn reserved(m: ModKey) -> impl Iterator<Item = BindingSpec> {

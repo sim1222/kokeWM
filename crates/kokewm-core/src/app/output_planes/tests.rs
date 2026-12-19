@@ -624,6 +624,56 @@ fn a_capture_composites_the_next_frame_and_its_end_scans_out_again() {
     assert_eq!(rig.holds(), [HoldState::Queued(again)]);
 }
 
+#[test]
+fn agent_ui_composites_only_while_the_panel_is_present() {
+    use crate::elements::effect::{Radii, RoundedArea, SdfShape};
+    use crate::elements::scanout::ScanoutShapeElement;
+    use smithay::backend::renderer::Color32F;
+
+    let mut rig = Rig::with_planes(FakePlanes {
+        primary: true,
+        overlays: 1,
+        cursor: true,
+    });
+    rig.fixture
+        .state_mut()
+        .use_cursor_images(Box::new(FakeCursorTheme::with(&["default"])), 24);
+    rig.fixture.pointer_at(10.0, 10.0);
+    rig.settle();
+    rig.show_cursor = true;
+    let (flags, first, _, _) = rig.frame(Capture::None).unwrap();
+    assert!(flags.cursor && flags.primary);
+    rig.flip(first);
+    let panel = ScanoutShapeElement::group(vec![SdfShape::Fill {
+        area: RoundedArea {
+            rect: Rect::from_edges(2., 2., 50., 20.).unwrap(),
+            radii: Radii::SQUARE,
+        },
+        color: Color32F::new(0., 0.5, 0.5, 1.),
+    }])
+    .unwrap();
+    let (flags, shown, outcome, _) = rig
+        .frame_with(Capture::None, |scene| {
+            scene.scanout_panels.push(panel);
+        })
+        .unwrap();
+    assert!(!flags.primary && !flags.overlay && !flags.cursor);
+    assert_eq!(outcome.primary, PrimaryOutcome::Composited);
+    assert!(
+        rig.renderer
+            .frames()
+            .last()
+            .unwrap()
+            .ops
+            .iter()
+            .any(|op| matches!(op, RecordedOp::Scanout { .. }))
+    );
+    rig.flip(shown);
+    let (flags, _, outcome, _) = rig.frame(Capture::None).unwrap();
+    assert!(flags.primary);
+    assert!(matches!(outcome.primary, PrimaryOutcome::Scanout(_)));
+}
+
 /// H-E7 and H-E8 through the planes: an abandoned flip leaves the held buffer unknown until
 /// the next flip retires it, and a turn-off retires every hold (the census back at 0).
 #[test]

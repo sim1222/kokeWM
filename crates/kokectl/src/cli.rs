@@ -8,6 +8,7 @@ use koke_ipc::event::EventKind;
 use koke_ipc::reply::Mode;
 use koke_ipc::{FlickerMitigationMode, OutputSelector, OutputTestChange, Request, VrrMode};
 
+use crate::agent::AgentCommand;
 use crate::completions::Shell;
 use crate::shot::ShotOutput;
 use crate::table;
@@ -15,6 +16,7 @@ use crate::table;
 /// What the arguments ask for.
 #[derive(Debug, PartialEq)]
 pub(crate) enum Command {
+    Agent(AgentCommand),
     /// Print the synopsis of the commands that start with these words (every command for
     /// none).
     Help(Vec<String>),
@@ -29,7 +31,10 @@ pub(crate) enum Command {
     Complete(Vec<String>),
     /// Ask for this window's screenshot (`Request::ScreenshotWindow`), wait for it, and copy
     /// it to `to`.
-    ScreenshotWindow { request: Request, to: ShotOutput },
+    ScreenshotWindow {
+        request: Request,
+        to: ShotOutput,
+    },
 }
 
 /// The arguments are not a command.
@@ -44,6 +49,14 @@ impl fmt::Display for UsageError {
 
 /// The command of `args` (without the program name).
 pub(crate) fn parse(args: &[OsString]) -> Result<Command, UsageError> {
+    if let [agent, run, separator, command, ..] = args
+        && agent == "agent"
+        && run == "run"
+        && separator == "--"
+        && !command.is_empty()
+    {
+        return Ok(Command::Agent(AgentCommand::Run(args[3..].to_vec())));
+    }
     let words = args
         .iter()
         .map(|arg| {
@@ -63,6 +76,26 @@ pub(crate) fn parse(args: &[OsString]) -> Result<Command, UsageError> {
                 )));
             }
             return Ok(Command::Help(own(topic)));
+        }
+        ["agent", "list"] => return Ok(Command::Agent(AgentCommand::List)),
+        ["agent", "offer", peer, target @ ..] => {
+            let peer = peer
+                .parse::<u64>()
+                .ok()
+                .filter(|&n| n != 0)
+                .ok_or_else(|| UsageError("agent offer needs a positive peer number".into()))?;
+            let window = match target {
+                ["--desktop"] => None,
+                ["--window", id] if !id.is_empty() && !id.starts_with('-') => {
+                    Some((*id).to_owned())
+                }
+                _ => {
+                    return Err(UsageError(
+                        "agent offer needs --window WINDOW or --desktop".into(),
+                    ));
+                }
+            };
+            return Ok(Command::Agent(AgentCommand::Offer { peer, window }));
         }
         ["events", flags @ ..] => return Ok(Command::Events(event_kinds(flags)?)),
         ["screenshot", "window", flags @ ..] => return screenshot_window(flags),
@@ -853,7 +886,7 @@ mod tests {
                 Ok(Command::ScreenshotWindow { request, .. }) => {
                     assert_eq!(command_of(&request), Some(spec.synopsis()));
                 }
-                Ok(Command::Completions(_) | Command::Help(_)) => {}
+                Ok(Command::Completions(_) | Command::Help(_) | Command::Agent(_)) => {}
                 other => panic!("{}: {other:?}", spec.example),
             }
         }

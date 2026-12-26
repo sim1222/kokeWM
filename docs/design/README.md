@@ -32,6 +32,11 @@
 - [エージェントの操作 API とリモート入力の検討経緯](remote-input-and-agent-plan.md) — wayvnc での操作は[実装済み](../daily-use.md#wayvnc-から操作する)。
 - [HDR 出力のカーソル](../adr/0009-hdr-output-cursor.md) — 白の明るさと輪郭を実機で確認してから承認する。
 - Glass テーマでは、ウィンドウを `Drawn::Under` で描画すると枠のグラデーションが消える。修正時は GPU テストを先に追加する。旧判断ログの J-12546 を参照。
+- `kokectl` から C# ポリシーにメッセージを送る機能 — 2026-12-24 に後回しにした。結果を返さず、タイマーも付けず、イベントを 1 種類だけ契約に加える小さな形を案とする。定期実行は systemd timer から `kokectl` を呼べば代用できる。
+- 夜間の色温度調整 — `wlr-gamma-control` を公開していないため、wlsunset などは使えない。HDR と直接スキャンアウトを考えると、kokeWM の色変換に組み込む案が有力。
+- カスタムモード — EDID にない解像度やリフレッシュレートの指定。2026-12-24 に、今は不要と判断した。実装するなら、確認がなければ元のモードに戻す仕組みが要る。output-management からの要求も適用しない([ADR-030](../adr/0030-shell-protocols.md) の決定 21)。
+
+2026-12-24 に加えた機能の多くは、実機や実際のアプリでの確認を待っている。確認する項目は [ADR-035](../adr/0035-small-window-protocols-and-tier-7.md) から [ADR-044](../adr/0044-drm-lease-for-vr-headsets.md) の「未確認」にある。スリープとロックは [ADR-024](../adr/0024-portal-and-dbus-faces.md) の決定 12 と 20 を、実際の logind とモニターで確かめる。
 
 [旧判断ログの付録](open-items.md)には、実機での検証待ちや保留にした案も残っている。判断番号は[原文から検索できる](judgment-log.md)。
 
@@ -58,4 +63,5 @@
 
 - [プレーン割り当てと VRR](m5a-tables.md)、[カラーマネジメントと YUV](m5b-tables.md)、[出力構成の変更案](m6-output-change.md)
 - TTY テストの手順は [S9](m5a-s9.md)、[S10](m5b-s10.md)、[S11](m6-s11.md) を参照。
+- GPU テストには、変更がなくても失敗するものがある。[一覧と原因](gpu-test-failures.md)を参照。
 - [M6 の完了条件とテスト](m6-plan.md)はテストコードが直接読み取る。[照合方法](m6-conditions.md)も参照。

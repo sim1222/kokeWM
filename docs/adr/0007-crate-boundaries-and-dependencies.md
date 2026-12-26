@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # ADR-007 crate の分割と依存関係
 
-承認済み。2026-09-29 に承認し、2026-10-08 に実装と照合した。D-Bus と PipeWire の分離および依存規則は 2026-11-20 に確定した。J-8259 に対応する。
+承認済み。2026-09-29 に承認し、2026-10-08 に実装と照合した。D-Bus と PipeWire の分離および依存規則は 2026-11-20 に確定した。J-8259 に対応する。決定 5 の `reis`、`wayland-protocols-plasma`、`wayland-scanner` は 2026-12-24 に追加した。
 
 ## 決定
 
@@ -53,6 +53,12 @@
 - `koke-ui` は taffy 0.12.1 の `parse` を無効にする。`koke-text` は cosmic-text 0.19.0 を使う。レイアウトのコストとフォントのフォールバック順に依存するため、更新時は [ADR-031](0031-ui-tree-and-text.md) の条件を確認する。
 - `koke-dbus` は zbus 5.14.0 を async-io で動かす。`koke-pipewire` は pipewire 0.10.0 を使い、libspa は `pipewire::spa` 経由で参照する。
 - SVG アイコンは `kokewm-core` で resvg 0.47.0 を使って描画する。デフォルト feature は無効にする。
+
+次の 3 つは 2026-12-24 に `kokewm-core` の依存に加えた。
+
+- `reis` 0.7.1 はリモート操作と入力の持ち出しに使う([ADR-042](0042-remote-desktop-and-input-capture.md))。デフォルト feature は無効にする。使うのは `ei` モジュールだけ。
+- `wayland-protocols-plasma` 0.3.12 からは KDE の blur だけを使う([ADR-040](0040-client-background-blur.md))。`blur.xml` は LGPL-2.1-or-later なので、本文を[ライセンスのバンドル](../../data/licenses/README.md)に含める。
+- `wayland-scanner` 0.31.11 は、バインディングを提供する crate がないプロトコルの XML からコードを生成する。対象は `xdg-session-management-v1`([ADR-038](0038-session-restore.md))。
 
 ### 6. 公開 API とエラー型を限定する
 

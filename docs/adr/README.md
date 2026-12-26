@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # アーキテクチャ決定記録
 
-各 ADR には、設計を選んだ理由と採用しなかった案を記録する。現在の構成は[アーキテクチャ](../architecture.md)、J 番号は[判断ログ](../design/judgment-log.md)を参照。
+各 ADR には、設計を選んだ理由と採用しなかった案を記録しています。現在の構成は[アーキテクチャ](../architecture.md)、J 番号は[判断ログ](../design/judgment-log.md)を参照してください。
 
 ## 一覧
 
-決定の一部を変更した場合は、各 ADR に対象の決定番号と適用範囲を記載する。
+決定の一部を変更した場合は、各 ADR に対象の決定番号と適用範囲を記載します。
 
 | 番号 | テーマ | ステータス |
 |---|---|---|
@@ -16,7 +16,7 @@
 | [ADR-005](0005-resource-census.md) | リソースの追跡とリーク検出 | 承認済み |
 | [ADR-006](0006-time-model.md) | フレームの時刻とシミュレーションの進め方 | 承認済み |
 | [ADR-007](0007-crate-boundaries-and-dependencies.md) | crate の分割と依存関係 | 承認済み |
-| [ADR-008](0008-connector-color-state-and-hdr-switch.md) | コネクタの色設定と HDR の切り替え | 承認済み |
+| [ADR-008](0008-connector-color-state-and-hdr-switch.md) | コネクタの色設定と HDR の切り替え | 承認済み。決定 7 に 2026-12-25 付で追加した内容は実機での確認待ち |
 | [ADR-009](0009-hdr-output-cursor.md) | HDR 出力のカーソル | 提案。実機での確認待ち |
 | [ADR-010](0010-capture-scheduling.md) | 画面とウィンドウのキャプチャ周期 | 承認済み |
 | [ADR-011](0011-damage-history.md) | 再描画領域の履歴とバッファの再利用 | 承認済み |
@@ -25,14 +25,14 @@
 | [ADR-014](0014-gpu-resource-ownership-and-unsafe-boundary.md) | GPU リソースの所有権と unsafe の境界 | 承認済み |
 | [ADR-015](0015-external-dmabuf-sync.md) | 外部 DMA-BUF との同期 | 承認済み |
 | [ADR-016](0016-tty-backend.md) | TTY バックエンドとセッション管理 | 一部置き換え済み。決定 3 は [ADR-019](0019-outputs-hotplug-and-frame-clock.md)、決定 8 の終了処理は [ADR-017](0017-input-and-key-ownership.md) |
-| [ADR-017](0017-input-and-key-ownership.md) | 入力の振り分け、キーの所有権、IME | 承認済み |
+| [ADR-017](0017-input-and-key-ownership.md) | 入力の振り分け、キーの所有権、IME | 承認済み。2026-12-24 の追加は実機での確認待ち |
 | [ADR-018](0018-policy-contract.md) | ポリシーとの通信と応答期限 | 承認済み |
-| [ADR-019](0019-outputs-hotplug-and-frame-clock.md) | 出力構成、ホットプラグ、フレームクロック | 承認済み |
-| [ADR-020](0020-processes-config-and-ipc.md) | プロセス管理、設定、IPC | 一部置き換え済み。決定 1 は [ADR-026](0026-supervised-instance-end-and-exit.md) |
+| [ADR-019](0019-outputs-hotplug-and-frame-clock.md) | 出力構成、ホットプラグ、フレームクロック | 承認済み。2026-12-24 の追加は実機での確認待ち |
+| [ADR-020](0020-processes-config-and-ipc.md) | プロセス管理、設定、IPC | 一部置き換え済み。決定 1 は [ADR-026](0026-supervised-instance-end-and-exit.md)。決定 13〜16 は実機での確認待ち |
 | [ADR-021](0021-device-loss-recovery.md) | GPU のデバイスロストからの復旧 | 承認済み |
 | [ADR-022](0022-policy-contract-v2.md) | ポリシー契約 v2 とバージョン間の互換性 | 一部置き換え済み。Tier 4 以降、決定 8 の一部は [ADR-032](0032-csharp-effects-and-shaders.md) の決定 2 |
 | [ADR-023](0023-csharp-policy-source-and-hot-reload.md) | C# ポリシーのビルドとホットリロード | 承認済み |
-| [ADR-024](0024-portal-and-dbus-faces.md) | ポータルと D-Bus インターフェース | 承認済み |
+| [ADR-024](0024-portal-and-dbus-faces.md) | ポータルと D-Bus インターフェース | 承認済み。2026-12-24 の追加は実機での確認待ち |
 | [ADR-025](0025-smithay-bump-per-milestone.md) | マイルストーン開始時の Smithay 更新 | 承認済み |
 | [ADR-026](0026-supervised-instance-end-and-exit.md) | 子プロセスの監視と終了処理 | 承認済み |
 | [ADR-027](0027-effects-and-fx.md) | エフェクトの状態管理と描画 | 一部置き換え済み。Tier 4 以降、決定 8〜10 の一部は [ADR-032](0032-csharp-effects-and-shaders.md) の決定 14・15 |
@@ -45,25 +45,27 @@
 | [ADR-034](0034-agent-seats-names-and-switch.md) | エージェントの seat、名前、有効化の設定 | 提案。実際のアプリでの確認待ち |
 | [ADR-035](0035-small-window-protocols-and-tier-7.md) | 単色バッファ、ダイアログ、ウィンドウのタグ、ベルと Tier 7 | 提案。対応アプリでの確認待ち |
 | [ADR-037](0037-global-shortcuts-portal.md) | アプリのグローバルショートカット | 提案。実際のアプリでの確認待ち |
-| [ADR-038](0038-session-restore.md) | アプリの再起動後のウィンドウの復元 | 提案。実際のセッションでの確認待ち |
+| [ADR-038](0038-session-restore.md) | アプリの再起動後にウィンドウを元の場所へ戻す | 提案。実際のセッションでの確認待ち |
 | [ADR-039](0039-toplevel-drag.md) | ドラッグに付いたウィンドウの移動 | 提案。実機での確認待ち |
 | [ADR-040](0040-client-background-blur.md) | アプリが求める背景のぼかし | 提案。実機での確認待ち |
-| [ADR-041](0041-output-mirroring.md) | 出力のミラーリング | 提案 |
+| [ADR-041](0041-output-mirroring.md) | 出力のミラーリング | 提案。実機での確認待ち |
 | [ADR-042](0042-remote-desktop-and-input-capture.md) | リモート操作と入力の持ち出し | 提案。実際のアプリでの確認待ち |
 | [ADR-043](0043-drawing-tablets.md) | ペンタブレットの入力 | 提案。実機とアプリでの確認待ち |
 | [ADR-044](0044-drm-lease-for-vr-headsets.md) | VR ヘッドセットと DRM リース | 提案。実機での確認待ち |
 
+ADR-036 は欠番です。アプリごとの systemd scope に割り当てましたが、2026-12-24 に実装しないと決めました。理由は [ADR-020](0020-processes-config-and-ipc.md) の「検討した代替案と結果」に記載しています。
+
 ## 書き方
 
-1. ファイル名は `NNNN-短い-slug.md` とし、付けた番号は変更しない。
-2. タイトル、ステータス、背景、決定、検討した代替案、結果、参照先を記載する。
-3. 決定を変更するときは新しい ADR を作り、旧 ADR に置き換え先を明記する。一部だけ変更する場合は、対象の決定番号と残りの決定のステータスを記載する。
-4. 適用範囲を広げる場合は、元の決定番号を保ち、該当箇所に適用条件とマイルストーン、日付を記載する。
+1. ファイル名は `NNNN-短い-slug.md` とし、一度付けた番号は変更しません。
+2. タイトル、ステータス、背景、決定、検討した代替案、結果、参照先を記載します。
+3. 決定を変更するときは新しい ADR を作り、旧 ADR に置き換え先を明記します。一部だけ変更する場合は、対象の決定番号と残りの決定のステータスを記載します。
+4. 適用範囲を広げる場合は、元の決定番号を保ち、該当箇所に適用条件とマイルストーン、日付を記載します。
 
-実装との照合待ちは「草案」、比較テストなどの検証待ちは「提案」とする。ユーザーの承認を得たとき、またはマイルストーンの完了時に実装と照合して確定したときに「承認済み」にする。
+実装との照合待ちは「草案」、比較テストなどの検証待ちは「提案」とします。ユーザーの承認を得たとき、またはマイルストーンの完了時に実装と照合して確定したときに「承認済み」にします。
 
 ## ソースコードの参照先
 
-`SU/` は Smithay のソースを指す。初期のリビジョンは `928d4a9b`。M3-0 で `cf43a02a`、M5a で `8a270232`、M5b で `023b78b1`、M6 で `24647fc8` に更新した。以降は各 ADR に記載したリビジョンを使う。
+`SU/` は Smithay のソースを指します。初期のリビジョンは `928d4a9b` です。M3-0 で `cf43a02a`、M5a で `8a270232`、M5b で `023b78b1`、M6 で `24647fc8` に更新しました。以降は各 ADR に記載したリビジョンを使います。
 
-`~/git/wlroots`、`~/git/wayfire`、`~/git/linux-6.17.9` は当時の調査環境にあるローカルのソースを指す。
+`~/git/wlroots` `~/git/wayfire` `~/git/linux-6.17.9` は当時の調査環境にあるローカルのソースを指します。

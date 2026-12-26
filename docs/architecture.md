@@ -40,7 +40,7 @@ Desktop portal ─── D-Bus ───────┤
 | [C# ポリシーホスト](../policy/Koke.Policy.Host/) | [`koke-policy`](../crates/koke-policy/src/lib.rs) がポリシーとの通信仕様を定義し、応答を検証する。 |
 | [`kokectl`](../crates/kokectl/src/) | [`koke-ipc`](../crates/koke-ipc/src/lib.rs) が要求と応答、イベント購読を定義する。Unix ソケットへの接続は同じ UID のプロセスに限る。 |
 | デスクトップポータル | [`koke-dbus`](../crates/koke-dbus/src/lib.rs) が専用スレッドで D-Bus の要求を受け、[`app::portal`](../crates/kokewm-core/src/app/portal.rs) がメインループで応答する。アプリのグローバルショートカットでは kokeWM 自身がポータルのバックエンドになり、[`app::global_shortcuts`](../crates/kokewm-core/src/app/global_shortcuts.rs) がキーを割り当てる。 |
-| リモート操作のクライアント | [`ei`](../crates/kokewm-core/src/ei/mod.rs) が libei（EIS）のソケットを処理し、[`app::remote_desktop`](../crates/kokewm-core/src/app/remote_desktop.rs) がポータルのセッションごとに入力とクリップボードをつなぐ。[`app::input_capture`](../crates/kokewm-core/src/app/input_capture.rs) は画面の端から出た入力を別のマシン用のアプリに渡す。 |
+| リモート操作のクライアント | [`ei`](../crates/kokewm-core/src/ei/mod.rs) が libei（EIS）のソケットを処理し、[`app::remote_desktop`](../crates/kokewm-core/src/app/remote_desktop.rs) がポータルのセッションごとに入力とクリップボードをつなぐ。[`app::input_capture`](../crates/kokewm-core/src/app/input_capture.rs) はポインターが画面の端を越えた後の入力を、別のマシンに送信するアプリに渡す。 |
 | PipeWire | [`koke-pipewire`](../crates/koke-pipewire/src/lib.rs) が映像フォーマットをネゴシエーションし、キャプチャしたフレームを配信する。 |
 | X11 クライアント | [`app::xwayland`](../crates/kokewm-core/src/app/xwayland.rs) が X11 の接続を待ち受け、最初の接続時に `xwayland-satellite` を起動する。 |
 

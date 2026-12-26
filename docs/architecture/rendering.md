@@ -28,11 +28,11 @@
 
 ## 背景のぼかし
 
-装飾の [`UiBackdrop`](../adr/0031-ui-tree-and-text.md) と、[アプリが頼むぼかし](../adr/0040-client-background-blur.md)は同じ[ガラスの要素](../../crates/kokewm-core/src/elements/ui/aero/glass.rs)で描く。ガラスは自分より後ろに描かれたシーンを読むため、画面に 1 つでもあるフレームは単一パスにできない。
+装飾の [`UiBackdrop`](../adr/0031-ui-tree-and-text.md) と[アプリが要求するぼかし](../adr/0040-client-background-blur.md)は同じ[ガラスの要素](../../crates/kokewm-core/src/elements/ui/aero/glass.rs)で描く。ガラスの描画には背後のシーンを読み取る必要があるため、ガラスが 1 つでもあるフレームはシングルパスで描けない。
 
 1. [`frames`](../../crates/kokewm-core/src/app/ui/paint/frames.rs) が出力のフレームごとに装飾のガラスを作り、続けて [`client_glass`](../../crates/kokewm-core/src/elements/client_glass.rs) がアプリの領域からガラスを作る。装飾のガラスや不透明な塗りに重なる部分と、不透明な内容に隠れる部分は除く。
 2. [`AeroFrame`](../../crates/kokewm-core/src/elements/ui/aero/frame.rs) が最前面から順に、1 フレームでぼかせる面積を割り当てる。上限は装飾とアプリの合計で決まる。
-3. 装飾のあるウィンドウでは、いちばん下のサーフェスのガラスを装飾のいちばん奥に入れ、装飾と一緒に動かす。ほかのガラスは、それぞれのサーフェスのすぐ後ろに入れる。
+3. 装飾のあるウィンドウでは、最下層のサーフェスのガラスを装飾の背面に配置し、装飾と一緒に動かす。ほかのガラスはそれぞれのサーフェスのすぐ後ろに配置する。
 
 ## バッファを解放できるタイミング
 
@@ -51,7 +51,7 @@ GPU による読み取りと、ディスプレイコントローラーによる�
 - [ホットプラグ](../../crates/kokewm-core/src/app/tty/hotplug.rs) — コネクターの状態が安定してから変更を反映する。別の VT に切り替わっている間は KMS を操作せず、セッション復帰時に再検出する。
 - [DRM リース](../../crates/kokewm-core/src/app/tty/leases.rs) — VR ヘッドセットと `[lease] connectors` のコネクターを、読み取った直後にデスクトップの一覧から外し、`drm-lease-v1` のクライアントに貸す。貸している CRTC、プレーン、コネクターは構成の TEST と割り当てから除く。[ADR-044](../adr/0044-drm-lease-for-vr-headsets.md) を参照。
 - [出力の一括設定](../../crates/kokewm-core/src/app/tty/heads_change.rs) — `wlr-output-management` の要求は接続中の全モニターについて検証する。途中で失敗した場合は元の構成への復元を試みる。設定は `outputs.toml` に保存しない。
-- [ミラーリング](../../crates/kokewm-core/src/app/tty/mirror.rs) — ミラー中のモニターは `State` の出力に含めない。ミラー元が描いたシーンを受け取り、専用の画像に合成し直して縦横比を保って映す。[ADR-041](../adr/0041-output-mirroring.md) を参照。
+- [ミラーリング](../../crates/kokewm-core/src/app/tty/mirror.rs) — ミラー中のモニターは `State` の出力に含めない。ミラー元が描いたシーンを受け取り、専用の画像に合成し直し、縦横比を保って表示する。[ADR-041](../adr/0041-output-mirroring.md) を参照。
 - [可変リフレッシュレート](../../crates/kokewm-core/src/app/tty/vrr.rs) — 要求した値、切り替え待ちの値、実際に適用された値を区別する。フレームクロックとカーソルの制御には最後のページフリップで適用された値を使う。
 
 ## 画面共有とスクリーンショット

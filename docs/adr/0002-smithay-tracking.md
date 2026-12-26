@@ -30,6 +30,17 @@
 
 同梱した 3 crate とパッチは MIT のまま管理する。更新時は [ADR-001](0001-license-and-code-provenance.md) に従って出所を確認し、各 README の手順で再適用とテストを行う。
 
+Smithay の実装が要件を満たさずパッチが必要な場合、プロトコル自体が小さければ kokeWM の `protocols` に実装する（2026-12-24）。Smithay を更新するたびにパッチを当て直すより負担が小さいためだ。
+
+| プロトコル | Smithay の実装を使わない理由 |
+|---|---|
+| `ext-background-effect-v1` | `capabilities` をバインド時にしか送らない([ADR-040](0040-client-background-blur.md)) |
+| `xdg-system-bell-v1` | ベルを鳴らしたクライアントの情報を渡さない([ADR-035](0035-small-window-protocols-and-tier-7.md)) |
+| `xdg-dialog-v1` | クライアントがオブジェクトを破棄せずに終了すると、サーフェスが解放されない(ADR-035) |
+| `drm-lease-v1` | `DrmDevice` を直接受け取り、その場で貸し出しの可否を返す([ADR-044](0044-drm-lease-for-vr-headsets.md)) |
+
+`xdg-session-management-v1` と `xdg-toplevel-drag-v1` は Smithay に実装がないため、同じ場所に実装した。
+
 ### 4. 新しいパッチはユーザーの承認を得る
 
 ユーザーが個別に提出を決めた場合を除き、パッチの提出や不具合の報告は行わない。Smithay、drm-ffi、wayland-backend のほか、wlroots や Firefox も対象とする。J-12538、J-12559 に対応する。

@@ -3,7 +3,7 @@
 
 2026-11-20 承認（J-8258）。kokeWM は GNOME ポータルが画面共有とスクリーンショットに使う Mutter、GNOME Shell のインターフェースを実装する。アイドル抑止とサスペンドの通知も同じ D-Bus スレッドで扱う。
 
-2026-12-24 に、標準のシステムバスへの接続(決定 3)、スリープ前後の処理(決定 12)、RemoteDesktop と結び付けた ScreenCast(決定 13)、セッションのロック(決定 20)を追加・変更した。追加分は実機での確認を待つ。
+2026-12-24 に決定 3 の標準システムバスへの接続と、決定 12 のスリープ前後の処理を追加・変更した。同日、決定 13 に ScreenCast と RemoteDesktop の連携を、決定 20 にセッションのロックを追加した。追加分は実機では未確認。
 
 ## 背景
 
@@ -21,7 +21,9 @@
 
 ### 2. インターフェースごとにバス名を取得する
 
-ScreenCast、DisplayConfig、Introspect、ServiceChannel、Screenshot、ScreenSaver、PowerManagement、RemoteDesktop、InputCapture、GlobalShortcuts の順に処理する。最後の 3 つは 2026-12-24 に加えた。RemoteDesktop と InputCapture は [ADR-042](0042-remote-desktop-and-input-capture.md)、kokeWM 自身のポータルバックエンドである GlobalShortcuts は [ADR-037](0037-global-shortcuts-portal.md) による。[`publish`](../../crates/koke-dbus/src/publish.rs) はオブジェクトを先に登録してから `DO_NOT_QUEUE` で名前を要求し、取得直後の呼び出しに備える。
+ScreenCast、DisplayConfig、Introspect、ServiceChannel、Screenshot、ScreenSaver、PowerManagement、RemoteDesktop、InputCapture、GlobalShortcuts の順に処理する。最後の 3 つは 2026-12-24 に加えた。
+
+RemoteDesktop と InputCapture は [ADR-042](0042-remote-desktop-and-input-capture.md)、kokeWM 自身のポータルバックエンドである GlobalShortcuts は [ADR-037](0037-global-shortcuts-portal.md) による。[`publish`](../../crates/koke-dbus/src/publish.rs) はオブジェクトを先に登録してから `DO_NOT_QUEUE` で名前を要求し、取得直後の呼び出しに備える。
 
 取得失敗や名前の衝突時は該当オブジェクトだけを外して警告し、`DbusEvent::NameLost(name)` を通知する。公開対象がない場合や接続失敗時も、最後に `DbusEvent::Ready` を 1 回送る。
 
@@ -29,7 +31,9 @@ ScreenCast、DisplayConfig、Introspect、ServiceChannel、Screenshot、ScreenSa
 
 `config.toml` の `[portal] mutter` は TTY でデフォルト有効、ネストでは無効。アプリが `DBUS_SESSION_BUS_ADDRESS` を明示的に渡し、ライブラリ側で別のバスを探さない。
 
-システムバスも同じで、`DBUS_SYSTEM_BUS_ADDRESS` があればその値をそのまま使う。未設定のとき、実機の seat で動く TTY セッションだけが標準の `unix:path=/run/dbus/system_bus_socket` を使う（2026-12-24）。ログインマネージャーはこの変数を設定しないため、以前は実際のセッションで logind に一度も接続していなかった。判断は [`portal::system_bus`](../../crates/kokewm-core/src/app/portal.rs) にあり、`tty::run` だけが `Runtime::on_seat` を呼ぶ。ネスト、headless、seat の代役で動く TTY のテストは、変数がなければ接続しない。
+システムバスも `DBUS_SYSTEM_BUS_ADDRESS` があればその値をそのまま使う。2026-12-24 以降、未設定の場合は実機の seat で動く TTY セッションに限り、標準の `unix:path=/run/dbus/system_bus_socket` を使う。ログインマネージャーはこの変数を設定しないため、以前は実際のセッションで logind に一度も接続していなかった。
+
+接続先は [`portal::system_bus`](../../crates/kokewm-core/src/app/portal.rs) で決める。`tty::run` だけが `Runtime::on_seat` を呼ぶ。ネスト、headless、模擬 seat で動く TTY のテストでは、この変数がなければ接続しない。
 
 `BusAddress::parse` は `unix:path=` 形式のアドレス 1 件だけを受け付ける。`guid` は指定可能で、`%XX` をデコードしたパスは絶対パスに限る。別のトランスポート、`runtime=`、複数候補は受け付けない。
 
@@ -85,13 +89,15 @@ xdp-gnome は名前を取得する前にこの接続を開くため、呼び出�
 
 ### 11. 画面やウィンドウを公開する操作では所有者を照合する
 
-[`require_portal_backend`](../../crates/koke-dbus/src/caller.rs) が呼び出しごとに `GetNameOwner("org.freedesktop.impl.portal.desktop.gnome")` を問い合わせ、メッセージの送信元と一致するか確認する。対象は `Introspect.GetWindows`、`ScreenCast.CreateSession`、`RemoteDesktop.CreateSession`、`InputCapture.CreateSession`、Shell.Screenshot の操作。作成後のセッションは作成者の unique name に限定する。GlobalShortcuts だけは、フロントエンドの `org.freedesktop.portal.Desktop` の所有者と照合する（[ADR-037](0037-global-shortcuts-portal.md)）。
+[`require_portal_backend`](../../crates/koke-dbus/src/caller.rs) が呼び出しごとに `GetNameOwner("org.freedesktop.impl.portal.desktop.gnome")` を問い合わせ、メッセージの送信元と一致するか確認する。対象は `Introspect.GetWindows` `ScreenCast.CreateSession` `RemoteDesktop.CreateSession` `InputCapture.CreateSession` と Shell.Screenshot の操作。作成後のセッションは作成者の unique name に限定する。
+
+GlobalShortcuts だけはフロントエンドの `org.freedesktop.portal.Desktop` の所有者と送信元を照合する（[ADR-037](0037-global-shortcuts-portal.md)）。
 
 ### 12. logind とサスペンドを調整する
 
-`[power] logind` は TTY でデフォルト有効、ネストと headless では無効。決定 3 のアドレスを `DbusConfig::with_logind` に渡し、同じスレッドでシステムバスに接続する。アドレスがないか使えない値なら警告する。
+`[power] logind` は TTY でデフォルト有効、ネストと headless では無効。決定 3 のアドレスを `DbusConfig::with_logind` に渡し、同じスレッドでシステムバスに接続する。アドレスが未設定か無効な場合は警告する。
 
-[`watch_sleep`](../../crates/koke-dbus/src/logind.rs) は `PrepareForSleep` の購読後に `Inhibit("sleep", "kokeWM", 理由, "delay")` を取得する。失敗時も空の `SleepDelay` で通知を続け、復帰後に再取得する。取得のたびに `InhibitDelayMaxUSec` も読み、`SleepDelay::longest` で渡す。読めなければ logind のデフォルトの 5 秒とみなす。
+[`watch_sleep`](../../crates/koke-dbus/src/logind.rs) は `PrepareForSleep` の購読後に `Inhibit("sleep", "kokeWM", 理由, "delay")` を取得する。失敗時も空の `SleepDelay` で通知を続け、復帰後に再取得する。取得のたびに `InhibitDelayMaxUSec` も読み、`SleepDelay::longest` で渡す。読み取れなければ logind のデフォルト値である 5 秒を使う。
 
 `Preparing` の後は 2 段階で待ち、その間は fd を保持する（[`app::sleep`](../../crates/kokewm-core/src/app/sleep.rs)、2026-12-24）。
 
@@ -101,32 +107,36 @@ xdp-gnome は名前を取得する前にこの接続を開くため、呼び出�
 | 上限 | 値 | `InhibitDelayMaxSec` が 5 秒の場合 |
 |---|---|---|
 | 全体 | logind が待つ時間の 9 割 | 4.5 秒 |
-| ロック画面 | 全体から、2 秒か全体の半分の短い方を消灯の分として引いた残り。最長 10 秒 | 2.5 秒 |
-| 出力の消灯 | 消灯を求めてから 2 秒。全体の上限は超えない | 2 秒 |
+| ロック画面 | 2 秒と全体の半分のうち短い方を消灯用に確保し、残りをロック画面に割り当てる。最長 10 秒 | 2.5 秒 |
+| 出力の消灯 | 消灯要求から 2 秒。全体の上限は超えない | 2 秒 |
 
-上限を過ぎたら WARN を残して次へ進む。`Resumed` では残った fd を解放し、スリープのために消したモニターをすべて点灯する。スリープ前から消えていた出力は消したままにする。キーを離したイベントで画面が再点灯しないよう、準備開始から復帰まで入力による復帰を抑止する。抑止は消灯を求めてから最長 `INPUT_HOLD` の 10 秒。
+上限を過ぎたら WARN を残して次へ進む。`Resumed` では残った fd を解放し、スリープのために消したモニターをすべて点灯する。スリープ前から消灯していた出力はそのままにする。
 
-TTY では、スリープ中に消えていた出力を点灯した後、最初のフレームが表示されてからリンクと CRTC の状態を読み戻す（[`app::wake`](../../crates/kokewm-core/src/app/wake.rs)）。モニターが戻っていなければ、点灯したままスリープした出力と同じく、間隔を 250 ms から倍にしながら最大 5 回駆動し直す。別の VT を表示している間に復帰したときは読み戻さず、VT に戻ったときに全出力を駆動し直す。
+キーを離したときに画面が再点灯しないよう、スリープの準備開始から復帰まで入力による点灯を抑止する。抑止時間の上限は `INPUT_HOLD` で、消灯要求から 10 秒とする。
 
-logind が復帰を通知しなくても画面が消えたままにならないよう、次の場合も点灯する。システムバスの切断を除き、スリープがまだセッションの準備を待っている間は点灯しない。
+TTY ではスリープ中に消灯していた出力を点灯し、最初のフレームが表示されてからリンクと CRTC の状態を読み戻す（[`app::wake`](../../crates/kokewm-core/src/app/wake.rs)）。モニターが復帰していなければ、点灯したままスリープした出力と同じく、間隔を 250 ms から倍ずつ延ばして最大 5 回駆動し直す。別の VT を表示している間に復帰したときは読み戻さず、VT に戻ったときに全出力を駆動し直す。
+
+logind が復帰を通知しなくても画面が消えたままにならないよう、次の場合も点灯する。ただし、システムバスが切断された場合を除き、セッションのスリープ準備が完了するのを待っている間は点灯しない。
 
 | きっかけ | 点灯する時期 | 対象 |
 |---|---|---|
 | logind のシグナルが途切れた（システムバスの切断） | すぐ | スリープ前に消した全出力 |
-| TTY が、スリープしていた時間を検出した | すぐ | 同上 |
+| TTY がスリープしていた時間を検出した | すぐ | 同上 |
 | VT を切り替えて戻った | すぐ | 同上 |
-| 入力（`wake_on_input` の値によらない）、出力電源クライアントの点灯要求 | 消灯を求めてから 10 秒後以降 | 同上 |
+| 入力（`wake_on_input` の値によらない）、出力電源クライアントの点灯要求 | 消灯要求から 10 秒以上経過した後 | 同上 |
 | `kokectl output … power on` | すぐ | 指定した出力 |
 
-点灯を KMS に拒否された出力は消灯の理由を残し、次のきっかけで点灯し直す。自分の消灯の理由を持たないミラー先も同じだ。
+KMS が点灯を拒否した出力については消灯理由を保持し、次の機会に点灯を再試行する。独自の消灯理由を持たないミラー先も同様に扱う。
 
-消した出力は `OutputId` ではなくコネクターの `HeadId` で覚える。スリープ中のモード変更、ミラーの開始と終了、`outputs.toml` の読み直し、リースの開始と終了では、同じモニターの出力が作り直され、`OutputId` が変わるためだ。点灯の指示は、その時点で出力がないコネクターの分も残す。消灯の理由はモニターごとに持っているので、点灯するときは、スリープの理由が残っているモニター全部から理由を外す。抜かれていたモニターや、別のコネクターに移ったモニターも、つなぎ直したときに点く。
+消灯した出力は `OutputId` の代わりにコネクターの `HeadId` で記録する。スリープ中のモード変更、ミラーの開始と終了、`outputs.toml` の読み直し、リースの開始と終了では、同じモニターの出力が作り直され、`OutputId` が変わるためだ。
+
+その時点で出力がないコネクターについても点灯指示を保持する。消灯理由はモニターごとに管理しているため、点灯時にはスリープが消灯理由に残っているすべてのモニターからその理由を削除する。取り外したモニターや別のコネクターに移したモニターも、再接続時に点灯する。
 
 次の場合は、上の処理どおりに消灯や点灯ができないことがある。
 
-- `kokectl output … power on` を KMS に拒否された出力は、明示的に消した出力として扱う。次も明示的に点灯を求めるまで点かない(J-3613)。
-- HDR の切り替え中は消灯の要求を断るため、モニターが点いたままスリープすることがある。
-- スリープしていた時間の検出は、準備の完了を待っている間に起きると一度で使い切る。logind の復帰の通知も届かなければ、入力、VT の往復、`kokectl` で点ける。
+- `kokectl output … power on` を KMS に拒否された出力は、明示的に消した出力として扱う。再び明示的に点灯を要求するまで点灯しない（J-3613）。
+- HDR の切り替え中は消灯要求を拒否するため、モニターが点いたままスリープすることがある。
+- スリープ準備の完了を待つ間にスリープ時間を検出しても、その検出結果は準備完了後に再利用できない。logind から復帰通知も届かなければ、入力、VT の往復、`kokectl` のいずれかで点灯する。
 - suspend-then-hibernate の途中で短く復帰したときに、画面が点くことがある。
 
 ### 13. ScreenCast v4 のセッションを作成者に結び付ける
@@ -135,7 +145,7 @@ logind が復帰を通知しなくても画面が消えたままにならない�
 
 `RecordMonitor(s connector, a{sv})` と `RecordWindow(a{sv})` は `/org/gnome/Mutter/ScreenCast/Stream/u<n>` を返す。未知のコネクタや `window-id`、不正な `cursor-mode` は `InvalidArgs`。カーソルの指定は 0 が非表示（デフォルト）、1 が埋め込み、2 がメタデータで、ポータル側の 1、2、4 に対応する。
 
-`Parameters` はモニタなら論理座標の `position` と `size`、`output-name`、`mapping-id`（ADR-042）を含む。ウィンドウなら記録要求時の `share_width` と `share_height` を `size` に使う。`[capture] window_decoration = "frame"` では装飾込み、`"none"` ではウィンドウのジオメトリに従う。後のバッファ交渉で値を更新しない。
+`Parameters` はモニタなら論理座標の `position` と `size`、および `output-name` `mapping-id`（ADR-042）を含む。ウィンドウなら記録要求時の `share_width` と `share_height` を `size` に使う。`[capture] window_decoration = "frame"` では装飾込み、`"none"` ではウィンドウのジオメトリに従う。後のバッファ交渉で値を更新しない。
 
 `Start()` はストリーム登録後に 1 回だけ許可する。各 `start_cast` の応答を待ち、`PipeWireStreamAdded(u)` を送ってから戻る。1 件でも失敗した場合は、タイムアウト後に開始する可能性のあるものにも `stop_cast` を送り、セッションを閉じる。
 
@@ -206,35 +216,35 @@ logind が復帰を通知しなくても画面が消えたままにならない�
 
 ### 20. セッションのロックは外部のプログラムに任せる
 
-2026-12-24 追加。kokeWM はロック画面を持たず、`[lock] command` の ext-session-lock-v1 クライアントを必要なときに起動する（[`app::locker`](../../crates/kokewm-core/src/app/locker.rs)）。`command` のデフォルトは未設定で、その場合は何も起動しない。
+2026-12-24 追加。kokeWM はロック画面を持たず、必要に応じて `[lock] command` で指定した ext-session-lock-v1 クライアントを起動する（[`app::locker`](../../crates/kokewm-core/src/app/locker.rs)）。`command` のデフォルトは未設定で、その場合は何も起動しない。
 
 | きっかけ | 条件 |
 |---|---|
 | logind の `Session.Lock` シグナル | `[power] logind` が有効 |
 | スリープ前 | 上に加えて `before_sleep = true`（デフォルト） |
-| 無操作 | `after` が 1 秒以上（デフォルトは 0 で無効）。DPMS と同じ無操作時間と抑止要求、`disable_on_fullscreen` に従う |
+| 無操作 | `after` が 1 秒以上。デフォルトの 0 では無効。DPMS と同じ無操作時間と抑止要求、`disable_on_fullscreen` に従う |
 
 - ロッククライアントがセッションを保持している間は起動しない。起動したプログラムがまだロックしていない場合も、10 秒間は次を起動しない。ロックせずに終了するか 10 秒過ぎたら WARN を残し、次のきっかけで起動し直す。別のプロセスで動作を続けるプログラムもあるため、起動から 1 秒間は終了しても失敗とみなさない。
-- スリープがロック画面を待つ間は、プログラムやロッククライアントが途中で落ちても起動し直す。起動の間隔は、どのきっかけでも 1 秒以上空ける。
-- ロッククライアントが解除せずに消えたセッションは、ロックしたまま操作できなくなる。このときは次のきっかけで新しく起動する。
-- `Session.Unlock` シグナルは INFO に残すだけで、ロックを解除しない。解除できるのは認証を済ませたロッククライアントだけとする。
-- `SetLockedHint` には実際の状態を渡す。ロックの完了を通知してから解除されるまでが `true` で、クライアントが消えたロックも含む。ロック画面の準備中は前の値を変えない。`command` がなくても、`Mod+Shift+Escape` などで起動したクライアントの状態を渡す。
+- スリープ前にロック画面を待っている間は、プログラムやロッククライアントが異常終了しても再起動する。起動のきっかけにかかわらず、起動間隔は 1 秒以上空ける。
+- ロッククライアントが解除せずに終了すると、セッションはロックされたまま操作できなくなる。この場合は次のきっかけで新たにロッククライアントを起動する。
+- `Session.Unlock` シグナルは INFO レベルでログに記録するだけで、ロックを解除しない。解除できるのは認証を済ませたロッククライアントだけとする。
+- `SetLockedHint` には実際の状態を渡す。ロックの完了を通知してから解除されるまでが `true` で、クライアントが終了してもロックが続いていればこの値を維持する。ロック画面の準備中は前の値を変えない。`command` がなくても、`Mod+Shift+Escape` などで起動したクライアントの状態を渡す。
 - セッションは `Manager.GetSession("auto")` で特定する。[`watch_lock`](../../crates/koke-dbus/src/logind/session.rs) はスリープの監視と独立しており、片方の失敗はもう片方に影響しない。
-- ネストは `logind = true` でも `Lock` シグナルと `LockedHint` を扱わない。どちらも外側のログインセッションのもので、ネストの状態で書き換えてはならない。headless は `logind = true` とバスのアドレスの両方を明示したときだけ扱う（テスト用）。スリープ前と無操作のロックは、設定があればどちらでもその kokeWM の中で動く。
+- ネストでは `logind = true` でも `Lock` シグナルと `LockedHint` を扱わない。どちらも外側のログインセッションのもので、ネストの状態で書き換えてはならない。headless ではテスト用に `logind = true` とバスのアドレスの両方を明示した場合だけ扱う。スリープ前と無操作時のロックは、設定があればどちらのモードでもその kokeWM 内で動作する。
 - 起動時に logind からセッションを取得できなければ、そのセッションの間は `Lock` シグナルと `LockedHint` を扱わない。
-- logind が再起動した場合は、次にロック状態が変わるまで `LockedHint` を伝え直さない。
+- logind が再起動した場合は、次にロック状態が変わるまで `LockedHint` を再通知しない。
 
 採用しなかった案:
 
 | 判断 | 採用しなかった案と理由 |
 |---|---|
-| 標準アドレスは seat 上の TTY だけ | `kokewm-session.sh` で変数を設定する案は、起動するアプリにも変数が渡り、スクリプトを通らない起動には効かない。全モードで標準アドレスを使う案は、テストが実機の logind に接続する。 |
-| ロックが間に合わなければそのままスリープする | fd を持ち続ける案は、logind が `InhibitDelayMaxSec` で打ち切るので、出力を消す時間を失うだけになる。kokeWM 自身が画面を覆う案は、解除できるクライアントがなく操作不能になる。 |
+| 標準アドレスは seat 上の TTY だけ | `kokewm-session.sh` で変数を設定する案は、起動するアプリにも変数が渡り、スクリプトを通らない起動には効かない。全モードで標準アドレスを使うと、テストが実機の logind に接続してしまう。 |
+| ロックが間に合わなければそのままスリープする | fd を保持し続けても logind が `InhibitDelayMaxSec` で待機を打ち切るため、消灯する時間を失うだけになる。kokeWM 自身が画面を覆うと、ロックを解除できるクライアントがなく操作不能になる。 |
 | 上限を logind の値から決める | 固定値では `InhibitDelayMaxSec` を短くした環境で間に合わず、長くした環境で遅いロック画面を待てない。 |
 | `before_sleep` のデフォルトは `true` | `false` にすると、`command` だけを設定した人がスリープ前もロックされると誤解しやすい。`command` がなければ動作は変わらない。 |
-| ロック要求時のプログラムは 1 つ | 毎回起動する案は、最初のプログラムがロックする前に要求が続くと同じプログラムが並んで動く。先着以外は `finished` を受けて終わる。 |
-| `Unlock` を無視する | 認証せずに解除する案は、同じユーザーの任意のプログラムに解除を許す。ext-session-lock-v1 もクライアント以外による解除を想定していない。 |
-| スリープ後の点灯は logind の通知を待たない（決定 12） | 通知だけに頼る案は、スリープ中に logind が落ちると点灯する手段がない。`ExplicitOn` でスリープの消灯も常に解除する案は、スリープの準備中に出力電源クライアントが点け直せてしまう。 |
-| スリープで消した出力は `HeadId` で覚える（決定 12） | 出力を作り直すたびに `OutputId` を引き継ぐ案は、作り直す箇所すべてで忘れずに行う必要があり、漏れると画面が消えたままになる。スリープの終わりに全モニターを点灯する案は、スリープ前から消していたモニターまで点ける。 |
-| スリープ後の読み戻しは最初のフリップの後（決定 12） | 点灯の直後に読む案は、リンクの確立前の値を読む。駆動し直してから読む案は、復帰のたびに同じ画面を 2 回描く。 |
-| 無操作のロックは出力の消灯後や別の VT でも動く | 消灯で計測を止める案は、`dpms_timeout` より長い `after` が効かなくなる。 |
+| ロック要求時のプログラムは 1 つ | 要求のたびに起動すると、最初のプログラムがロックする前に要求が続いた場合に、同じプログラムが複数起動する。最初にロックしたもの以外は `finished` を受け取って終了する。 |
+| `Unlock` を無視する | 認証なしで解除すると、同じユーザーの任意のプログラムがロックを解除できてしまう。ext-session-lock-v1 もクライアント以外による解除を想定していない。 |
+| スリープ後の点灯は logind の通知を待たない（決定 12） | 通知だけに頼ると、スリープ中に logind が異常終了した場合に点灯する手段がなくなる。`ExplicitOn` でスリープの消灯も常に解除する案は、スリープの準備中に出力電源クライアントが点け直せてしまう。 |
+| スリープ時に消灯した出力は `HeadId` で記録する（決定 12） | `OutputId` を引き継ぐには、出力を作り直すすべての箇所で処理が必要になり、漏れると画面が消えたままになる。復帰時に全モニターを点灯すると、スリープ前から消灯していたモニターまで点灯する。 |
+| スリープ後の読み戻しは最初のフリップの後（決定 12） | 点灯直後に読み戻すと、リンク確立前の値を取得してしまう。駆動し直してから読み戻すと、復帰のたびに同じ画面を 2 回描く。 |
+| 無操作時のロックは消灯後や別の VT でも動作する | 消灯時に計測を止めると、`dpms_timeout` より長い `after` が効かなくなる。 |

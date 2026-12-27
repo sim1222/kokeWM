@@ -36,7 +36,8 @@ namespace Koke.Policy.Host;
 /// <item>From stage 2 the world says no pointer: the policy's world has the pointer of the last
 /// request or event that carried one.</item>
 /// <item>A generation whose source is not the last good one is on trial (the markers say so,
-/// before its entry runs) until it has run <see cref="TrialTime"/> and answered a request.</item>
+/// before its entry runs) until it has run <see cref="TrialTime"/> and answered a request, and the
+/// disk has its promotion, which the session does not wait for (issue #68).</item>
 /// <item>When generations it let go stay held, or the host has grown past its memory limit (the
 /// compiler's caches grow with every compilation, X4), it asks to be restarted. A source not
 /// trusted yet that took the host past the limit as it was tried (the first generation or a
@@ -78,8 +79,11 @@ sealed class GenerationalPolicy(
     /// <summary>The working set over which the host asks to be restarted, by default (m3-plan 3.29: some 300 MB).</summary>
     public const long MemoryLimit = 300L << 20;
 
-    /// <summary>A generation on trial: the one to go back to, the source tried, since when, and whether it answered a request.</summary>
-    sealed record Trial(Generation? Previous, SourceSet Source, long Since, bool Answered);
+    /// <summary>
+    /// A generation on trial: the one to go back to, the source tried, since when, whether it
+    /// answered a request, and, once it passed, its promotion on the way to the disk.
+    /// </summary>
+    sealed record Trial(Generation? Previous, SourceSet Source, long Since, bool Answered, Promotion? Promotion = null);
 
     readonly Func<long> _workingSet = workingSet ?? (() => Environment.WorkingSet);
     readonly IPolicyReport? _report = report;
@@ -228,24 +232,51 @@ sealed class GenerationalPolicy(
         return frames;
     }
 
+    /// <summary>The write of the promotion under way, if one is.</summary>
+    internal Task Promoting => _trial?.Promotion?.Writing ?? Task.CompletedTask;
+
     /// <summary>
-    /// Time passed: a generation on trial that has run long enough and answered becomes the last
-    /// good one, and only then does the generation that runs prove itself (<see cref="RunningProven"/>):
-    /// the warm-up it lets start never compiles while a trial is pending (CX6-2). A generation runs
-    /// from a little before its trial starts, so its own time alone could prove it first.
+    /// Time passed: a generation on trial that has run long enough and answered is promoted, off
+    /// this thread, and is the last good one at the first tick after that is on the disk (kokeWM
+    /// pings every second). Only then does the generation that runs prove itself
+    /// (<see cref="RunningProven"/>): the warm-up it lets start never compiles while a trial is
+    /// pending (CX6-2). A generation runs from a little before its trial starts, so its own time
+    /// alone could prove it first.
     /// </summary>
     public void Tick()
     {
         if (_trial is { Answered: true } trial && clock.GetElapsedTime(trial.Since) >= TrialTime)
         {
-            markers?.Promote(trial.Source);
-            Retire(trial.Previous);
-            _trial = null;
-            log.WriteLine($"{name}: generation {_active?.Number} ({Short(trial.Source.Hash)}) is the last good one");
-            if (_active is { } active) _report?.Running(active.Number, active.Hash, onTrial: false);
+            if (markers is null) Passed(trial);
+            else if (trial.Promotion is not { } promotion) _trial = trial with { Promotion = markers.BeginPromotion(trial.Source) };
+            else if (promotion.Writing.IsCompleted)
+            {
+                // A disk that refused it ends the session, as any marker's does.
+                promotion.Writing.GetAwaiter().GetResult();
+                if (promotion.Stands == Promotion.Outcome.Made) Passed(trial);
+            }
         }
         if (!_proven.Task.IsCompleted && _trial is null && _active is { Hash: not Generation.Builtin } && _runningAnswered && clock.GetElapsedTime(_runningSince) >= TrialTime)
             _proven.TrySetResult();
+    }
+
+    // `trial` passed, and its source is the last good one.
+    void Passed(Trial trial)
+    {
+        Retire(trial.Previous);
+        _trial = null;
+        log.WriteLine($"{name}: generation {_active?.Number} ({Short(trial.Source.Hash)}) is the last good one");
+        if (_active is { } active) _report?.Running(active.Number, active.Hash, onTrial: false);
+    }
+
+    // Before the trial is judged otherwise: a promotion that was made passed it, and one still
+    // under way is called off (the next tick begins another if the trial goes on).
+    void SettlePromotion()
+    {
+        if (_trial is not { Promotion: { } promotion } trial) return;
+        if (promotion.Writing.IsFaulted) promotion.Writing.GetAwaiter().GetResult();
+        if (markers!.Settle(promotion)) Passed(trial);
+        else _trial = trial with { Promotion = null };
     }
 
     // Builds and activates the generation of `image`: on trial unless it is the last good one.
@@ -253,6 +284,7 @@ sealed class GenerationalPolicy(
     // limit asks to be restarted (Outgrew).
     IReadOnlyList<W.FromPolicy>? Activate(PolicyImage image, bool forceBindings)
     {
+        SettlePromotion();
         string hash = image.Source.Hash;
         bool trusted = markers?.State.LastGood == hash;
         long before = _workingSet();
@@ -424,6 +456,7 @@ sealed class GenerationalPolicy(
     {
         log.WriteLine($"{name}: generation {generation.Number} ({Short(generation.Hash)}) threw in {call}; answered with nothing: {e}");
         if (++_throws < ThrowsToFallBack) return [];
+        SettlePromotion();
         Generation back;
         if (_trial is { } trial)
         {

@@ -115,9 +115,9 @@ public class MarkerTests
         {
             using var dir = new TempDir();
             var state = PrivateDirectory.Ensure(dir.Sub("state"));
-            foreach (var write in MarkerFile.Writes(new MarkerState(), before)) MarkerFile.Apply(state, write);
+            foreach (var write in MarkerFile.Writes(new MarkerState(), before)) MarkerFile.WriteDurably(Path.Combine(state, write.Path), write.Text);
             Assert.Equal(Text(before), Text(MarkerFile.Read(state)));
-            foreach (var write in writes.Take(done)) MarkerFile.Apply(state, write);
+            foreach (var write in writes.Take(done)) MarkerFile.WriteDurably(Path.Combine(state, write.Path), write.Text);
             var next = Text(PolicyMarkers.Open(state).State);
             Assert.True(judged.Contains(next), $"cut after {done} of {writes.Count} writes, the next start makes {next}; it should make {string.Join(" or ", judged)}");
         }

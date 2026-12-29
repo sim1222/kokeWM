@@ -63,6 +63,13 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
     static GenerationalPolicy Serving(PolicyMarkers? markers = null, TimeProvider? clock = null, TextWriter? log = null, long memoryLimit = long.MaxValue, Watchdog? watchdog = null) =>
         new(Builtin, new GenerationLoader(), markers, clock ?? new ManualClock(), log ?? TextWriter.Null, Name, memoryLimit, watchdog);
 
+    // The disk has the promotion under way, and the session's next message finds it.
+    static async Task PromotedAsync(GenerationalPolicy policy)
+    {
+        await policy.Promoting.WaitAsync(TimeSpan.FromMinutes(1));
+        policy.Tick();
+    }
+
     // A watchdog on the real clock with a short limit, whose hangs go into `hung`.
     static Watchdog Watching(System.Collections.Concurrent.ConcurrentQueue<string> hung)
     {
@@ -358,7 +365,7 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
     /// answered a request (m3-plan 3.29).
     /// </summary>
     [Fact]
-    public void ATrialIsNotTrustedBeforeItAnsweredARequest()
+    public async Task ATrialIsNotTrustedBeforeItAnsweredARequest()
     {
         using var dir = new TempDir();
         var markers = PolicyMarkers.Open(dir.Sub("state"));
@@ -374,13 +381,14 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
         policy.Tick();
         Assert.Null(markers.State.LastGood);
         policy.Decide(Manage(1));
+        await PromotedAsync(policy);
         Assert.Equal(binds.Source.Hash, markers.State.LastGood);
         Assert.Null(markers.State.Pending);
         Assert.Equal(binds.Source.Hash, markers.LastGoodSource()?.Hash);
     }
 
     [Fact]
-    public void ATrialIsNotTrustedBeforeTenSeconds()
+    public async Task ATrialIsNotTrustedBeforeTenSeconds()
     {
         using var dir = new TempDir();
         var markers = PolicyMarkers.Open(dir.Sub("state"));
@@ -393,6 +401,7 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
         Assert.Null(markers.State.LastGood);
         clock.Advance(TimeSpan.FromSeconds(5));
         policy.Tick();
+        await PromotedAsync(policy);
         Assert.Equal(images.Of("Binds").Source.Hash, markers.State.LastGood);
     }
 
@@ -484,6 +493,7 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
             _ => seen = (markers.State.LastGood, markers.State.Pending), TaskContinuationOptions.ExecuteSynchronously);
         clock.Advance(TimeSpan.FromSeconds(10));
         policy.Tick();
+        await PromotedAsync(policy);
         await observed.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal((binds.Source.Hash, (string?)null), seen);
     }
@@ -494,7 +504,7 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
     /// does not prove itself, even when it has run its ten seconds and its trial has not yet.
     /// </summary>
     [Fact]
-    public void AGenerationOnTrialProvesItselfOnlyOnceItIsTheLastGoodOne()
+    public async Task AGenerationOnTrialProvesItselfOnlyOnceItIsTheLastGoodOne()
     {
         using var dir = new TempDir();
         var markers = PolicyMarkers.Open(dir.Sub("state"));
@@ -518,6 +528,7 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
         clock.GetTimestamp();
         clock.Step = TimeSpan.Zero;
         policy.Tick();
+        await PromotedAsync(policy);
         Assert.Equal((binds.Source.Hash, (string?)null), (markers.State.LastGood, markers.State.Pending));
         Assert.True(policy.RunningProven.IsCompleted, "the trial passed");
     }
@@ -803,7 +814,7 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
     /// file's <c>on_trial</c> turns false).
     /// </summary>
     [Fact]
-    public void ATrialThatBecomesTheLastGoodOneIsReported()
+    public async Task ATrialThatBecomesTheLastGoodOneIsReported()
     {
         using var dir = new TempDir();
         var markers = PolicyMarkers.Open(dir.Sub("state"));
@@ -815,6 +826,7 @@ public class GenerationTests(SampleImages images) : IClassFixture<SampleImages>
         policy.Swap(images.Of("Binds"));
         clock.Advance(TimeSpan.FromSeconds(11));
         policy.Decide(Manage(1));
+        await PromotedAsync(policy);
         Assert.Equal(binds, markers.State.LastGood);
         Assert.Null(markers.State.Pending);
         Assert.Equal($"running 1 {binds} False", heard.Lines.Last());

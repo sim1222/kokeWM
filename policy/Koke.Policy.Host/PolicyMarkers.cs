@@ -143,6 +143,22 @@ static class MarkerRules
 }
 
 /// <summary>
+/// A promotion on its way to the disk (<see cref="PolicyMarkers.BeginPromotion"/>). Until the
+/// markers name its source the last good one, it can still be called off
+/// (<see cref="PolicyMarkers.Settle"/>).
+/// </summary>
+sealed class Promotion
+{
+    /// <summary>Where it stands; changed and read under the markers' lock, but once <see cref="Writing"/> completed.</summary>
+    internal enum Outcome { Underway, Made, CalledOff }
+
+    internal Outcome Stands { get; set; }
+
+    /// <summary>Completes once nothing of it is written any more; faulted when the disk refused it.</summary>
+    public Task Writing { get; internal set; } = Task.CompletedTask;
+}
+
+/// <summary>
 /// The markers in a private directory (<c>KOKE_POLICY_STATE</c>, m3-plan 3.29): each change of
 /// <see cref="MarkerRules"/> is on the disk before the call returns (<see cref="MarkerFile"/>),
 /// so that a crash right after it still finds it. A hang and SIGTERM or SIGHUP make the last
@@ -153,29 +169,39 @@ static class MarkerRules
 sealed class PolicyMarkers
 {
     readonly string _dir;
-    // The session's thread changes the markers, and the watchdog's and the signal's make the last change.
+    // Writes a text into a path durably.
+    readonly Action<string, string> _write;
+    // The session's thread changes the markers, a promotion's does too, and the watchdog's and the
+    // signal's make the last change.
     readonly Lock _lock = new();
+    // One promotion at a time writes the last good source's copy and removes the others'. Taken
+    // before _lock, and never by the session's thread.
+    readonly Lock _copies = new();
     End _end;
 
     // The last change made so far, if one was.
     enum End { None, Signal, Hang }
 
-    PolicyMarkers(string dir, MarkerState state)
+    PolicyMarkers(string dir, MarkerState state, Action<string, string> write)
     {
         _dir = dir;
+        _write = write;
         State = state;
     }
 
     /// <summary>What the markers say now.</summary>
     public MarkerState State { get; private set; }
 
-    /// <summary>The markers in <paramref name="dir"/>, once the start's rule applied (<see cref="MarkerRules.Started"/>).</summary>
+    /// <summary>
+    /// The markers in <paramref name="dir"/>, once the start's rule applied (<see cref="MarkerRules.Started"/>),
+    /// written by <paramref name="write"/> (<see cref="MarkerFile.WriteDurably"/> by default).
+    /// </summary>
     /// <exception cref="UnsafeDirectoryException">The directory is not private.</exception>
     /// <exception cref="IOException">The markers cannot be read or written.</exception>
-    public static PolicyMarkers Open(string dir)
+    public static PolicyMarkers Open(string dir, Action<string, string>? write = null)
     {
         PrivateDirectory.Ensure(dir);
-        var markers = new PolicyMarkers(dir, MarkerFile.Read(dir));
+        var markers = new PolicyMarkers(dir, MarkerFile.Read(dir), write ?? MarkerFile.WriteDurably);
         _ = markers.Change(MarkerRules.Started);
         return markers;
     }
@@ -183,7 +209,12 @@ sealed class PolicyMarkers
     /// <summary>The last good source's copy, if there is one.</summary>
     public SourceSet? LastGoodSource()
     {
-        if (State.LastGood is not { } hash) return null;
+        return State.LastGood is { } hash ? CopyOf(hash) : null;
+    }
+
+    // The copy of the source of `hash`, if all of it is there (a host may end as it removes one).
+    SourceSet? CopyOf(string hash)
+    {
         var dir = MarkerFile.LastGoodCopy(_dir, hash);
         if (!Directory.Exists(dir)) return null;
         var source = SourceSet.Read(dir);
@@ -207,28 +238,64 @@ sealed class PolicyMarkers
 
     public void FailTrial(string hash, string? stillOnTrial = null) => _ = Change(s => MarkerRules.TrialFailed(s, hash, stillOnTrial));
 
-    /// <summary>Makes <paramref name="source"/> the last good one, its copy first.</summary>
-    public void Promote(SourceSet source)
+    /// <summary>
+    /// As <see cref="Promote(SourceSet)"/>, off the caller's thread: a slow disk may take longer
+    /// than kokeWM waits for three answers, and the session's thread answers it (issue #68).
+    /// </summary>
+    public Promotion BeginPromotion(SourceSet source)
     {
-        var dir = MarkerFile.LastGoodCopy(_dir, source.Hash);
-        if (!Directory.Exists(dir))
+        var promotion = new Promotion();
+        promotion.Writing = Task.Run(() => Promote(source, promotion));
+        return promotion;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="promotion"/> was made; one that was not yet is called off, and
+    /// changes the markers no more. Does not wait for the source's copy, only for a change of the
+    /// markers being written, as any other change does.
+    /// </summary>
+    public bool Settle(Promotion promotion)
+    {
+        lock (_lock)
         {
-            var making = dir + ".tmp";
-            if (Directory.Exists(making)) Directory.Delete(making, recursive: true);
-            foreach (var file in source.Files)
-            {
-                var path = Path.Combine(making, file.Name);
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                MarkerFile.WriteDurably(path, file.Text);
-            }
-            Directory.CreateDirectory(making);
-            Directory.Move(making, dir);
-            Native.SyncDirectory(Path.GetDirectoryName(dir)!);
+            if (promotion.Stands == Promotion.Outcome.Underway) promotion.Stands = Promotion.Outcome.CalledOff;
+            return promotion.Stands == Promotion.Outcome.Made;
         }
-        if (!Change(s => MarkerRules.Promoted(s, source.Hash))) return;
-        foreach (var other in Directory.EnumerateDirectories(Path.GetDirectoryName(dir)!))
+    }
+
+    /// <summary>Makes <paramref name="source"/> the last good one, its copy first.</summary>
+    public void Promote(SourceSet source) => Promote(source, new Promotion());
+
+    void Promote(SourceSet source, Promotion promotion)
+    {
+        lock (_copies)
         {
-            if (Path.GetFileName(other) != source.Hash) Directory.Delete(other, recursive: true);
+            var dir = MarkerFile.LastGoodCopy(_dir, source.Hash);
+            if (CopyOf(source.Hash) is null)
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+                var making = dir + ".tmp";
+                if (Directory.Exists(making)) Directory.Delete(making, recursive: true);
+                foreach (var file in source.Files)
+                {
+                    var path = Path.Combine(making, file.Name);
+                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                    _write(path, file.Text);
+                }
+                Directory.CreateDirectory(making);
+                Directory.Move(making, dir);
+                Native.SyncDirectory(Path.GetDirectoryName(dir)!);
+            }
+            lock (_lock)
+            {
+                if (promotion.Stands != Promotion.Outcome.Underway || !Change(s => MarkerRules.Promoted(s, source.Hash))) return;
+                promotion.Stands = Promotion.Outcome.Made;
+            }
+            // Only once it is the last good one: until then the markers name another's copy.
+            foreach (var other in Directory.EnumerateDirectories(Path.GetDirectoryName(dir)!))
+            {
+                if (Path.GetFileName(other) != source.Hash) Directory.Delete(other, recursive: true);
+            }
         }
     }
 
@@ -263,7 +330,7 @@ sealed class PolicyMarkers
             bool follows = _end == End.None || (_end == End.Signal && last == End.Hang);
             if (!follows) return false;
             var next = rule(State);
-            foreach (var write in MarkerFile.Writes(State, next)) MarkerFile.Apply(_dir, write);
+            foreach (var write in MarkerFile.Writes(State, next)) _write(Path.Combine(_dir, write.Path), write.Text);
             State = next;
             if (last != End.None) _end = last;
             return true;

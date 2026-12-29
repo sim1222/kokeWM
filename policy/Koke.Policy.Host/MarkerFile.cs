@@ -58,9 +58,6 @@ static class MarkerFile
         return text == Text(before) ? [] : [new(StateFile, text)];
     }
 
-    /// <summary>Makes <paramref name="write"/> in <paramref name="dir"/>, durably.</summary>
-    public static void Apply(string dir, MarkerWrite write) => WriteDurably(Path.Combine(dir, write.Path), write.Text);
-
     /// <summary>Where the copy of the last good source <paramref name="hash"/> is kept under <paramref name="dir"/>.</summary>
     public static string LastGoodCopy(string dir, string hash) => Path.Combine(dir, LastGoodDir, hash);
 

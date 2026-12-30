@@ -162,7 +162,7 @@ use Word::{Literal as L, OneOf, Value as V};
 const SAVE: Flag = flag("--save");
 pub(crate) const SEATS: [&str; 2] = ["existing", "separate"];
 const SEAT: Flag = flag_of("--seat", Value::Seat);
-pub(crate) const ACCESSES: [&str; 2] = ["input", "screen"];
+pub(crate) const ACCESSES: [&str; 3] = ["input", "screen", "both"];
 pub(crate) const BUTTONS: [&str; 3] = ["left", "right", "middle"];
 pub(crate) const WAITS: [&str; 3] = ["active", "change", "quiet"];
 const ACCESS: Flag = flag_of(
@@ -649,7 +649,7 @@ pub(crate) const COMMANDS: &[Spec] = &[
         ],
         tail: Tail::Nothing,
         flags: &[SEAT, ACCESS],
-        about: "propose window control for PEER, or seeing the window with --access screen, subject to physical approval (default seat: existing)",
+        about: "propose window control for PEER, viewing with --access screen, or both with --access both, subject to physical approval (default seat: existing)",
         example: "agent offer 1 --window 00000001.1 --seat existing",
     },
     Spec {
@@ -661,14 +661,14 @@ pub(crate) const COMMANDS: &[Spec] = &[
         ],
         tail: Tail::Nothing,
         flags: &[SEAT, ACCESS],
-        about: "propose desktop control for PEER, or seeing the desktop with --access screen, subject to physical approval (default seat: existing)",
+        about: "propose desktop control for PEER, viewing with --access screen, or both with --access both, subject to physical approval (default seat: existing)",
         example: "agent offer 1 --desktop --seat separate",
     },
     Spec {
         words: &[L("agent"), L("open"), L("--window"), V(Value::Window)],
         tail: Tail::Nothing,
         flags: OPEN,
-        about: "ask to see (--screen), to control (--input), or both, one window, and print a handle for the commands below; each needs its own physical approval, and --input is asked for once --screen was approved. The handle keeps the approved access until agent close, 5 minutes after its approval at most. Input goes through the user's seat (existing), or with --seat separate through one of its own, unless the window cannot have that, which is then said. kokeWM shows NAME, 24 characters at most, beside the agent's number",
+        about: "ask to see (--screen), to control (--input), or both, one window, and print a handle for the commands below; both share one approval on supporting compositors. Close the handle when done. Grants can expire from disuse, user inactivity or a time limit. Input goes through the user's seat (existing), or with --seat separate through one of its own, unless the window cannot have that, which is then said. kokeWM shows NAME, 24 characters at most, beside the agent's number",
         example: "agent open --window 00000001.1 --screen --input",
     },
     Spec {

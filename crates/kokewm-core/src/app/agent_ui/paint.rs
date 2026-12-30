@@ -151,7 +151,7 @@ impl Paint {
         Some(())
     }
 
-    fn card(&mut self, card: &Card) -> Option<()> {
+    pub(super) fn card(&mut self, card: &Card) -> Option<()> {
         let s = card.scale;
         self.fill(card.rect, 6. * s, INK)?;
         self.shapes.push(SdfShape::Border {

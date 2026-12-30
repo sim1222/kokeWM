@@ -47,6 +47,25 @@ fn two() -> Fixture {
 }
 
 #[test]
+fn a_pen_enters_extend_on_the_other_output_in_one_motion() {
+    let mut f = two();
+    let overlap = crate::app::input::tests::extension::Overlap::open(&mut f);
+    let mut pen = Hand::pen();
+    pen.at = [840. / 2560., 92. / 800.];
+    pen.does(&mut f, ToolAction::ProximityIn);
+    overlap.release_view(&mut f);
+    pen.tip(&mut f, true);
+    pen.tip(&mut f, false);
+    overlap.check(&mut f, false);
+
+    pen.at = [2120. / 2560., 92. / 800.];
+    pen.does(&mut f, ToolAction::Axis);
+    pen.tip(&mut f, true);
+    pen.tip(&mut f, false);
+    overlap.check(&mut f, true);
+}
+
+#[test]
 fn a_tablet_spans_the_layout_or_the_output_it_is_told_to() {
     let mut f = two();
     assert_eq!(pointed(&mut f, [0.5, 0.5]), (1280.0, 400.0));

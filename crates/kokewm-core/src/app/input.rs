@@ -293,6 +293,25 @@ fn handle_from(state: &mut State, mut event: InputEvent, origin: Origin) {
         return;
     }
     state.input.user_down.follow(&event, origin);
+    if origin == Origin::Backend
+        && matches!(
+            event,
+            InputEvent::Key {
+                source: KeySource::Physical,
+                ..
+            } | InputEvent::PointerMotion { .. }
+                | InputEvent::PointerRelative { .. }
+                | InputEvent::PointerMotionAbsolute { .. }
+                | InputEvent::PointerButton { .. }
+                | InputEvent::PointerAxis(_)
+                | InputEvent::Tablet(_)
+                | InputEvent::Touch(_)
+                | InputEvent::Gesture(_)
+                | InputEvent::DeviceGesture(..)
+        )
+    {
+        state.agent_user_present();
+    }
     state.idle_input(&event);
     if let InputEvent::Touch(frame) = &mut event {
         touch::leave_out_unseen(state, frame);

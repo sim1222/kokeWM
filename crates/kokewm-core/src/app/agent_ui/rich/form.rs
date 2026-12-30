@@ -185,6 +185,10 @@ impl<'a> Form<'a> {
                     color: color(ink, accent),
                 };
                 let room = room.map_or_else(|| self.extent(*width), f64::from);
+                // A name is optional. Below two letters and an ellipsis, keep just the number.
+                if matches!(text, Say::Of(Data::AgentName)) && room < 30. {
+                    return Ok(());
+                }
                 if subject.is_request() {
                     // A text that takes more than its slot may run under what is beside it.
                     let inside = room <= self.extent(*width);
@@ -313,8 +317,8 @@ impl<'a> Form<'a> {
                     return Err("each grant of what is not their list");
                 }
                 let facts = self.facts;
-                for grant in &facts.view.panel.active {
-                    self.expand(child, &facts.entry(grant), out)?;
+                for row in crate::app::agent_ui::rows::rows(&facts.view.panel) {
+                    self.expand(child, &facts.entry(row), out)?;
                 }
             }
         }

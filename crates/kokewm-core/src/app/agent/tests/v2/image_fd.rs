@@ -161,3 +161,21 @@ fn past_the_limit_the_reply_says_so_and_the_pieces_are_still_there() {
     let bytes = s.seen["image"]["bytes"].as_u64().unwrap();
     assert_eq!(s.in_pieces().len() as u64, bytes);
 }
+
+#[test]
+fn the_first_socket_command_after_a_suspend_cannot_take_a_file() {
+    let mut s = Seeing::new();
+    let sleep = crate::testkit::fake_sleep::FakeSleep::default();
+    s.rig.state().agent.suspend = SuspendWatch::new(Box::new(sleep.clone()));
+    let request = s.image_fd();
+    writeln!(s.client, "{request}").unwrap();
+    sleep.sleep(Duration::from_secs(3600));
+    s.events
+        .dispatch(Some(Duration::ZERO), &mut s.rig.f)
+        .unwrap();
+    let (line, fds) = receive(&s.client, 65536);
+    let reply: Value = serde_json::from_slice(&line).unwrap();
+    assert_eq!(reply["code"], "inactive_grant");
+    assert!(fds.is_empty());
+    assert!(!s.rig.state().agent.holds_any());
+}

@@ -41,7 +41,7 @@ ln -s /usr/share/kokewm/skills/kokewm-computer-use ~/.claude/skills/   # AUR 版
 | 観測と操作の繰り返し | C# REPL と [SDK](../../data/skills/kokewm-computer-use/references/sdk.md) |
 | ユーザーの画面を使わないテスト | headless の専用セッション |
 
-まずウィンドウ 1 つの `screen` だけを申請し、操作が必要になってから `input` を申請する。seat は通常は指定しない。専用の seat が役立つ場面は [seat の選択](#seat-の選択)を参照。
+対象はできるだけウィンドウ 1 つに絞る。見るだけなら `RequestScreenAsync`、操作だけなら `RequestInputAsync` を使う。両方必要なら `RequestScreenAndInputAsync` でまとめて申請する。seat は通常は指定しない。専用の seat が役立つ場面は [seat の選択](#seat-の選択)を参照。
 
 ## REPL
 
@@ -54,19 +54,32 @@ using Koke.Agent;
 
 var agent = await KokeAgent.ConnectAsync(AgentEndpoint.Host(), name: "Claude");
 var target = AgentTarget.Window("00000001.1");
-var screen = await agent.RequestScreenAsync(target);
+var (screen, input) = await agent.RequestScreenAndInputAsync(target);
 var seen = await screen.ObserveAsync();
 await File.WriteAllBytesAsync("window.png", seen.Png);
 
-var input = await agent.RequestInputAsync(target);
 await input.ClickAsync(seen.At(420, 180));
 ```
 
-`agent` を保持している間は、許可から 5 分の期限まで同じ権限を使える。終わったら `await agent.DisposeAsync()` ですべて返却する。
+ユーザーが 1 回許可し、閲覧と操作の両方が使えるようになると、`ScreenGrant` と `InputGrant` が返る。古い kokeWM では閲覧、操作の順に申請する。`Busy` でも自動では再試行しない。
+
+申請をキャンセルしたときや申請に失敗したときは、SDK が許可された分を返却する。キャンセル後に一括申請の許可が届いた場合も、両方の `release` を送ってから応答を待つ。両方の応答が届くまで、SDK は同じ接続で次の申請を送らない。
+
+閲覧と操作を求めたときは、古い kokeWM に 2 回に分けて申請する場合も、応答ごとに委任の番号を確認する。番号が欠けたり重複したりすると、どの委任を返せばよいか分からない。この場合は接続を閉じる。ソケットが切れると、同じ接続のほかの委任もすべて終わる。
+
+`kokectl agent run` の子プロセスで標準入出力を使う場合、SDK がストリームを閉じても子プロセスが動いている間は接続が残ることがある。SDK は `status` で委任を調べ、すべての `release` を送ってから応答を待つ。待ち時間は `status` を含めて合計 2 秒。応答が間に合わなければ、子プロセスを終了して確実に返却する。
+
+片方だけ返すには `await input.DisposeAsync()` や `await screen.DisposeAsync()` を使う。作業が終わったら `await agent.DisposeAsync()` ですべて返却する。
 
 `#r` には絶対パスを書く。`~` は展開されない。開発版では `/home/ユーザー名/.local/opt/kokewm/current/lib/kokewm/agent-sdk/Koke.Agent.Sdk.dll` を指定する。サンプルのプロジェクトは `/usr/lib/kokewm/agent-sdk` を参照するので、開発版では環境変数 `KokeAgentSdkDir` に SDK のディレクトリを設定する。
 
 REPL がなければ [window-task](../../data/skills/kokewm-computer-use/samples/window-task/Program.cs) を書き込めるディレクトリにコピーして `dotnet run` する。[desktop-task](../../data/skills/kokewm-computer-use/samples/desktop-task/Program.cs) は専用セッションでアプリを起動する例。
+
+## 許可の期限
+
+デフォルトでは、ウィンドウの許可は 10 分間使わないか、ユーザーの入力が 30 分間ないと切れる。デスクトップ全体ではそれぞれ 5 分と 10 分で、30 分ごとにユーザーによる延長も必要になる。時間は[設定](agent-control.md#期限の設定)で変更できる。専用セッションでは使わなかった時間だけで判定する。
+
+`ExpiresAt` は、権限を受け取った時点での終了予定時刻。その後の利用や延長では変わらない。最新の残り時間は `(await agent.GetStatusAsync()).Grants` の各項目の `ExpiresIn` で確認する。`EndsBy` は最も近い期限を `GrantDeadline.Unused`、`Away`、`Limit` で示す。有効になる前や古い kokeWM では `null`、未知の条件なら `Unknown` になる。
 
 ## 接続先
 
@@ -93,7 +106,9 @@ headless の専用セッションでは、申請が物理クリックなしで�
 - 操作の完了は、アプリに入力を送ったことを示す。結果はもう一度観測して確かめる。
 - `ScrollAtAsync` は論理ピクセル、`ScrollNotchesAtAsync` はマウスホイールの目盛り数で指定する。画面が[どれだけ動くか](agent-control.md#スクロールの量)はアプリによって違うため、少し動かして観測する。
 
-SDK は失敗した操作を再試行せず、期限切れの権限も再申請しない。権限が終わると `AgentException.EndReason` に理由が入る。`GetStatusAsync` の `Ended` では、最近終わった権限と申請をまとめて確認できる。
+SDK は失敗した操作を再試行せず、期限切れの権限も再申請しない。操作中に権限が切れたら `AgentException.EndReason` を確認する。`GetStatusAsync` の `Ended` では、最近終わった権限と申請をまとめて確認できる。
+
+`Unused` は未使用、`Away` はユーザーの入力がなかったこと、`Expired` は上限に達したことを示す。ユーザーに伝え、作業が残っている場合だけ再申請する。期限を延ばすためだけに操作を送らない。
 
 ### seat の選択
 
@@ -119,6 +134,8 @@ kokectl agent wait "$h" --for quiet --quiet-ms 400 --timeout-ms 5000
 kokectl agent close "$h"
 ```
 
+閲覧だけなら `--screen`、操作だけなら `--input` を指定する。両方を指定したときの確認は通常 1 回、古い kokeWM では 2 回。`kokectl agent status "$h"` には、そのハンドルで申請した委任と終了理由だけが出る。`SECONDS` と `ENDS_BY` で残り秒数と条件が分かる。
+
 ハンドルを知っている同じ UID のプロセスは、許可が続く間、同じ権限で操作できる。
 
 ## 2 つのエージェントを同時に使う
@@ -132,10 +149,8 @@ await using var bob = await KokeAgent.ConnectAsync(AgentEndpoint.Host(), name: "
 var browser = AgentTarget.Window("00000001.1");
 var editor = AgentTarget.Window("00000002.1");
 
-await using var aliceScreen = await alice.RequestScreenAsync(browser);
-await using var aliceInput = await alice.RequestInputAsync(browser);
-await using var bobScreen = await bob.RequestScreenAsync(editor);
-await using var bobInput = await bob.RequestInputAsync(editor);
+var (aliceScreen, aliceInput) = await alice.RequestScreenAndInputAsync(browser);
+var (bobScreen, bobInput) = await bob.RequestScreenAndInputAsync(editor);
 
 var page = await aliceScreen.ObserveAsync();
 var text = await bobScreen.ObserveAsync();
@@ -144,7 +159,9 @@ await Task.WhenAll(
     bobInput.ClickAsync(text.At(100, 80)));
 ```
 
-ユーザーのデスクトップでは、この例に 4 回の許可が必要。`screen` は複数のエージェントで共有できるが、同じウィンドウの `input` を持てるのは 1 者だけ。既存の seat では、同じ Wayland 接続に属するウィンドウは 1 つしか任せられず、2 つ目の申請は `Busy` になる。同じアプリのウィンドウを 2 つ任せるには、2 つ目に `SeatMode.Separate` を指定する。アプリが専用の seat に対応していなければ、2 つ目は任せられない。
+この例をユーザーのデスクトップで実行すると、許可は 1 接続につき 1 回、合計 2 回で済む。古い kokeWM では合計 4 回になる。
+
+`screen` は複数のエージェントで共有できるが、同じウィンドウの `input` を持てるのは 1 者だけ。既存の seat では、同じ Wayland 接続に属するウィンドウは 1 つしか任せられず、2 つ目の申請は `Busy` になる。同じアプリのウィンドウを 2 つ任せるには、2 つ目に `SeatMode.Separate` を指定する。アプリが専用の seat に対応していなければ、2 つ目は任せられない。
 
 ## テスト
 
@@ -156,4 +173,4 @@ scripts/check-spdx.sh
 scripts/check-forbidden.sh
 ```
 
-`check-cs.sh` はポリシー側も含む C# 全体のゲートで、SDK のテストとサンプルのビルドも行う。SDK のテストには偽の kokeWM と kokectl を使う。続けて、SDK と kokectl を kokewm-core の実際のエージェント用ソケットに接続し、名前、seat の切り替え、取り戻しの理由が伝わることと、kokectl が画像を memfd で受け取ることを確かめる。GPU は使わない。実機での許可や、実際のアプリへの入力は別途確認する。
+`check-cs.sh` はポリシー側も含む C# 全体のゲートで、SDK のテストとサンプルのビルドも行う。SDK のテストには偽の kokeWM と kokectl を使う。続けて、SDK と kokectl を kokewm-core の実際のエージェント用ソケットに接続し、1 回の許可で閲覧と操作ができること、名前、seat の切り替え、取り戻しの理由が伝わること、kokectl が画像を memfd で受け取ることを確かめる。GPU は使わない。実機での許可や、実際のアプリへの入力は別途確認する。

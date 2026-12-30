@@ -55,7 +55,7 @@ const MAX_PICTURE: usize = 16 << 20;
 const DRAG_STEPS: u32 = 10;
 const DRAG_PACE: Duration = Duration::from_millis(16);
 
-/// One grant to ask for: its access, and the whole request.
+/// One request to make: its access, and the whole request.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Wanted {
     pub(crate) access: &'static str,
@@ -145,14 +145,22 @@ pub(crate) struct Opened<'a> {
 pub(crate) fn run(
     endpoint: &Endpoint,
     name: Option<&str>,
-    wanted: Vec<Wanted>,
+    wanted: impl FnOnce(bool) -> Vec<Wanted>,
     ready: impl FnOnce(&Opened<'_>) -> anyhow::Result<()>,
 ) -> Result<(), Failure> {
     let stream = endpoint.connect().map_err(Failure::Unreachable)?;
     let connection = Connection::open(stream, endpoint.environment(), name)
         .map_err(|e| Failure::Refused(e.into()))?;
+    let wanted = wanted(connection.supports_joint_request());
+    let joint = wanted.first().is_some_and(|w| w.access == "both");
     let mut grants = Grants::new(connection, wanted);
-    grants.ask_next().map_err(|e| Failure::Refused(e.into()))?;
+    match grants.ask_next() {
+        Err(CallError::Refused { code, .. }) if joint && code == "busy" => {
+            grants.busy_since = Some(now())
+        }
+        Err(e) => return Err(Failure::Refused(e.into())),
+        Ok(()) => {}
+    }
     let (socket, commands) = Socket::listen(&grants.connection).map_err(Failure::Refused)?;
     ready(&Opened {
         handle: &socket.handle,
@@ -312,7 +320,7 @@ type Refusal = (String, String);
 struct Asked {
     access: &'static str,
     /// Its number, by which kokeWM tells why it ended.
-    grant: Value,
+    grant: u64,
 }
 
 /// The connection and the grants it holds.
@@ -481,26 +489,75 @@ impl Grants {
 
     /// See [`Opened::seat_fallback`]. kokeWM knows it once the user has approved.
     fn seat_fallback(&self) -> bool {
-        self.live.iter().any(|g| g["seat_fallback"] == true)
+        self.state("input")
+            .is_some_and(|g| g["seat_fallback"] == true)
     }
 
     fn ask_next(&mut self) -> Result<(), CallError> {
         if let Some(Wanted { access, request }) = self.wanted.front().cloned() {
-            let reply = self.connection.call(request, crate::TIMEOUT)?;
-            self.learn(&reply);
-            let grant = reply["grant"].clone();
-            self.asked.push(Asked { access, grant });
+            let mut reply = self.connection.call(request, crate::TIMEOUT)?;
+            let grant = reply["grant"].as_u64().context("missing grant number")?;
+            if access == "both" {
+                let screen = reply["screen_grant"]
+                    .as_u64()
+                    .context("missing screen_grant number")?;
+                if screen == grant {
+                    return Err(CallError::refused("protocol", "duplicate grant number"));
+                }
+                self.asked.push(Asked {
+                    access: "screen",
+                    grant: screen,
+                });
+                self.asked.push(Asked {
+                    access: "input",
+                    grant,
+                });
+            } else {
+                self.asked.push(Asked { access, grant });
+            }
+            self.learn(&mut reply);
+            if access == "both"
+                && self
+                    .asked
+                    .iter()
+                    .any(|a| self.state(a.access).is_none() && self.told_end(a).is_none())
+            {
+                self.live.clear();
+                return Err(CallError::refused(
+                    "protocol",
+                    "missing joint grant in request status",
+                ));
+            }
             self.wanted.pop_front();
         }
         Ok(())
     }
 
-    /// Takes over the grants kokeWM tells of.
-    fn learn(&mut self, status: &Value) {
-        let list = |name: &str| status[name].as_array().cloned().unwrap_or_default();
-        self.live = list("grants");
-        self.live.retain(|g| g["state"] != "ended");
-        self.ended = list("ended");
+    /// Track only requested numbers. Offers may give the same access to a different target.
+    fn learn(&mut self, status: &mut Value) {
+        if let Some(grants) = status.get_mut("grants").and_then(Value::as_array_mut) {
+            grants.retain(|g| {
+                g["state"] != "ended"
+                    && self
+                        .asked
+                        .iter()
+                        .any(|a| g["grant"] == a.grant && g["access"] == a.access)
+            });
+            self.live.clone_from(grants);
+        } else {
+            self.live.clear();
+        }
+        // The compositor's history is shared with unrelated offers and can roll over.
+        for end in status["ended"].as_array().into_iter().flatten() {
+            if self.asked.iter().any(|a| end["grant"] == a.grant)
+                && !self.ended.iter().any(|e| e["grant"] == end["grant"])
+            {
+                self.ended.push(end.clone());
+            }
+        }
+        if !self.ended.is_empty() || status.get("ended").is_some() {
+            status["ended"] = self.ended.clone().into();
+        }
     }
 
     /// Whether the grant for `access` was asked for and is over.
@@ -521,10 +578,7 @@ impl Grants {
 
     /// Why the grant `asked` for ended, if kokeWM tells.
     fn told_end(&self, asked: &Asked) -> Option<String> {
-        let ended = self
-            .ended
-            .iter()
-            .find(|e| asked.grant.is_u64() && e["grant"] == asked.grant)?;
+        let ended = self.ended.iter().find(|e| e["grant"] == asked.grant)?;
         let reason = end_reason::describe(ended["reason"].as_str()?);
         Some(format!("the {} grant ended: {reason}", asked.access))
     }
@@ -560,7 +614,7 @@ impl Grants {
                 return Ok(Value::Null);
             }
         };
-        self.learn(&status);
+        self.learn(&mut status);
         if let Some(over) = self.asked.iter().find(|a| self.state(a.access).is_none()) {
             let why = self.why_ended(over.access);
             self.fail("inactive_grant".into(), why);

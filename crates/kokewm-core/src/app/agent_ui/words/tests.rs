@@ -17,6 +17,7 @@ fn values() -> Values<'static> {
         views: 1,
         peer: 7,
         pid: 9,
+        ..Values::default()
     }
 }
 

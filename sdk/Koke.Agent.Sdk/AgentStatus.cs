@@ -43,19 +43,38 @@ public enum SeatMode
     Existing,
 }
 
+/// <summary>What would end a grant first without further activity.</summary>
+public enum GrantDeadline
+{
+    /// <summary>A condition this SDK does not know.</summary>
+    Unknown,
+
+    /// <summary>The agent has not used the target.</summary>
+    Unused,
+
+    /// <summary>The user has not provided physical input.</summary>
+    Away,
+
+    /// <summary>The time limit, which the user can extend.</summary>
+    Limit,
+}
+
 /// <summary>A grant of this connection.</summary>
 /// <param name="Number">Its public number, as the panel shows it.</param>
 /// <param name="Access">What it allows.</param>
 /// <param name="State">Where it stands.</param>
 /// <param name="Target">What it covers.</param>
 /// <param name="Seat">The devices, for input: those asked for, and once it is active those in use.</param>
-/// <param name="ExpiresIn">The time left when the status was made.</param>
+/// <param name="ExpiresIn">Time left at this snapshot without further activity or extension.</param>
 public sealed record GrantInfo(
     ulong Number, AgentAccess Access, GrantState State, AgentTarget Target, SeatMode? Seat, TimeSpan? ExpiresIn)
 {
     /// <summary>Whether input goes through the user's seat since the window could not have the
     /// separate one that was asked for.</summary>
     public bool SeatFallback { get; init; }
+
+    /// <summary>The earliest deadline, or null before activation or on older servers.</summary>
+    public GrantDeadline? EndsBy { get; init; }
 
     internal static GrantInfo Of(Wire.Grant grant) => new(
         grant.Number,
@@ -78,6 +97,14 @@ public sealed record GrantInfo(
         grant.ExpiresMs is { } ms ? TimeSpan.FromMilliseconds(ms) : null)
     {
         SeatFallback = grant.SeatFallback,
+        EndsBy = grant.EndsBy switch
+        {
+            null => null,
+            "unused" => GrantDeadline.Unused,
+            "away" => GrantDeadline.Away,
+            "limit" => GrantDeadline.Limit,
+            _ => GrantDeadline.Unknown,
+        },
     };
 }
 

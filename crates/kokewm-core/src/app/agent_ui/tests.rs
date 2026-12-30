@@ -63,7 +63,10 @@ fn controls_are_drawn_on_each_output_and_confirmation_waits_for_its_own_presenta
         state.agent_shown(id, FrameId(2));
         assert_eq!(
             state.agent_button_at(point),
-            Some((state.agent_revision(), Decision::TakeAll))
+            Some((
+                state.agent_revision(),
+                Decision::Take(state.agent_panel().active[0].id)
+            ))
         );
     }
 }
@@ -106,6 +109,8 @@ fn grant(peer: u64, scope: Scope) -> Grant {
         fallback: false,
         epoch: 1,
         sole: false,
+        terms: crate::app::agent::Terms::for_scope(&Default::default(), scope, false),
+        pair: None,
         label: format!("Agent #{peer} · PID 142"),
     }
 }
@@ -146,7 +151,7 @@ fn pending_and_hidden_windows_share_the_displayed_hit_rectangles() {
         panel
             .labels
             .iter()
-            .any(|l| l.text.contains("30s") && l.text.contains("300s"))
+            .any(|l| l.text.contains("30s") && !l.text.contains("300s"))
     );
     assert_eq!(
         panel
@@ -181,14 +186,14 @@ fn pending_and_hidden_windows_share_the_displayed_hit_rectangles() {
 }
 
 #[test]
-fn desktop_has_a_gold_frame_and_only_a_global_take_back() {
+fn desktop_has_a_gold_frame_and_only_its_own_take_back() {
     let mut view = view();
     view.panel.active = vec![grant(1, Scope::Desktop)];
     view.panel.pending = None;
     let layout = Layout::new(&view).unwrap();
     assert_eq!(layout.cards.len(), 1);
     assert_eq!(layout.cards[0].buttons.len(), 1);
-    assert_eq!(layout.cards[0].buttons[0].decision, Decision::TakeAll);
+    assert_eq!(layout.cards[0].buttons[0].decision, Decision::Take(11));
     assert!(
         layout
             .marks
@@ -349,6 +354,7 @@ fn a_moving_window_changes_hits_only_when_the_new_frame_is_shown() {
         v.windows.get_mut(&WindowId::from_parts(7, 3)).unwrap().1 = Some(rect);
         Rc::new(Controls {
             revision: v.panel.revision,
+            request: None,
             face: Face::Bitmap(Layout::new(&v).unwrap()),
         })
     };
@@ -549,8 +555,8 @@ fn a_way_back_works_on_an_older_frame_and_an_answer_does_not() {
     assert_ne!(s.agent_revision(), shown);
     assert_eq!(s.agent_button_at(at(Decision::Allow)), None);
     assert_eq!(s.agent_button_at(at(Decision::Deny)), None);
-    let back = Some((shown, Decision::TakeAll));
-    assert_eq!(s.agent_button_at(at(Decision::TakeAll)), back);
+    let take = Decision::Take(s.agent_panel().active[0].id);
+    assert_eq!(s.agent_button_at(at(take)), Some((shown, take)));
 }
 
 /// The rich panel, in the bundled fonts.
@@ -584,6 +590,12 @@ mod in_fonts {
             ui.typography.poll();
             ui.prepare(ID, view.clone(), NOW).is_some_and(&done)
         });
+    }
+
+    #[test]
+    fn bundled_fonts_can_show_the_request_and_list() {
+        let rich = Rich::new(&asked(), Language::English).unwrap();
+        super::super::preview::set(&mut Typography::default(), rich.set()).unwrap();
     }
 
     fn asked() -> View {
@@ -1141,5 +1153,127 @@ mod in_fonts {
             ..Config::default()
         });
         assert!(!s.agent_ui.animated);
+    }
+}
+
+#[test]
+fn bitmap_fits_sixteen_rows_with_extension_and_a_joint_prompt() {
+    use crate::app::agent::{Closing, EndsBy, Remaining};
+    let mut view = view();
+    view.frame = OutputFrame::new(
+        Point::new(0, 0),
+        Size::new(640, 511).unwrap(),
+        Scale120::ONE,
+        Transform::Normal,
+    )
+    .unwrap();
+    let panel = &mut view.panel;
+    panel.pending.as_mut().unwrap().pair = Some(333);
+    panel.active = (2..=17)
+        .map(|peer| Grant {
+            access: Access::Screen,
+            ..grant(peer, Scope::Desktop)
+        })
+        .collect();
+    for g in &panel.active {
+        panel.closing.insert(
+            g.id,
+            Closing {
+                by: EndsBy::Unused,
+                left: Remaining {
+                    secs: 55,
+                    total: 300,
+                },
+                extendable: true,
+            },
+        );
+    }
+    let layout = Layout::new(&view).unwrap();
+    let card = &layout.cards[0];
+    assert!(
+        card.buttons
+            .iter()
+            .any(|b| b.text == "Allow viewing and control")
+    );
+    for grant in &view.panel.active {
+        for decision in [Decision::Take(grant.id), Decision::Extend(grant.id)] {
+            let b = card
+                .buttons
+                .iter()
+                .find(|b| b.decision == decision)
+                .unwrap();
+            assert_eq!(layout.decision(b.rect.origin()), Some(decision));
+            assert!(
+                card.buttons
+                    .iter()
+                    .all(|other| other.decision == decision || !b.rect.intersects(&other.rect))
+            );
+        }
+    }
+    assert!(
+        card.labels
+            .iter()
+            .any(|l| l.text.contains("Unused") && l.text.contains("0:55"))
+    );
+}
+
+#[test]
+fn an_extension_is_hit_only_while_the_warning_is_on_screen() {
+    use crate::app::agent::{Closing, EndsBy, Remaining};
+    let mut ui = AgentUi::default();
+    let mut v = view();
+    let id = OutputId(1);
+    let shown = |ui: &AgentUi| ui.frames[&id].screen.clone().unwrap();
+    ui.prepare(id, v.clone(), NOW).unwrap();
+    ui.submitted(id, FrameId(1), true);
+    assert!(ui.shown(id, FrameId(1)));
+    let consent = ui.consent_rects(id).unwrap();
+    v.panel.closing.insert(
+        12,
+        Closing {
+            by: EndsBy::Limit,
+            left: Remaining {
+                secs: 300,
+                total: 1800,
+            },
+            extendable: true,
+        },
+    );
+    let layout = &ui.prepare(id, v.clone(), NOW).unwrap().layout;
+    let extend = Decision::Extend(12);
+    let point = layout
+        .buttons()
+        .into_iter()
+        .find(|(d, _)| *d == extend)
+        .unwrap()
+        .1
+        .origin();
+    ui.submitted(id, FrameId(2), true);
+    assert_eq!(shown(&ui).decision(point), None);
+    assert!(ui.shown(id, FrameId(2)));
+    assert_eq!(ui.consent_rects(id), Some(consent));
+    assert_eq!(shown(&ui).decision(point), Some(extend));
+    v.panel.closing.clear();
+    ui.prepare(id, v, NOW).unwrap();
+    ui.submitted(id, FrameId(3), true);
+    assert_eq!(shown(&ui).decision(point), Some(extend));
+    assert!(ui.shown(id, FrameId(3)));
+    assert_eq!(shown(&ui).decision(point), None);
+}
+
+impl State {
+    /// Submit the real rich hit regions without waiting for asynchronous font rasterization.
+    pub(in crate::app) fn submit_japanese_controls(&mut self, id: OutputId, frame: FrameId) {
+        let view = View::new(
+            self.output_frame(id).unwrap(),
+            self.agent_panel(),
+            |scope| self.agent_target_label(scope),
+            |_| None,
+        );
+        let rich = Rich::new(&view, Language::Japanese).unwrap();
+        self.agent_ui
+            .outputs
+            .insert(id, Prepared::new(view, Face::Rich(rich)));
+        self.agent_submitted(id, frame);
     }
 }

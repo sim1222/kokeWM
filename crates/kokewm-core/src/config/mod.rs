@@ -127,6 +127,28 @@ pub(crate) struct AgentConfig {
     /// Let agents connect. Each still asks for the window or desktop it wants, and the user
     /// answers on the screen.
     pub(crate) control: bool,
+    /// Window grants default to 10 unused minutes, 30 away and no absolute limit.
+    #[serde(deserialize_with = "wire::table")]
+    pub(crate) window: AgentMinutes,
+    /// Desktop grants default to 5 unused minutes, 10 away and a 30-minute limit.
+    #[serde(deserialize_with = "wire::table")]
+    pub(crate) desktop: AgentMinutes,
+}
+
+/// Per-scope overrides in minutes. Zero disables the away timeout or the renewable limit.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, serde::Deserialize, garde::Validate)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+#[serde(default, deny_unknown_fields)]
+pub(crate) struct AgentMinutes {
+    #[garde(range(min = 1, max = 120))]
+    #[cfg_attr(test, schemars(range(min = 1, max = 120)))]
+    pub(crate) unused_minutes: Option<u16>,
+    #[garde(range(max = 480))]
+    #[cfg_attr(test, schemars(range(min = 0, max = 480)))]
+    pub(crate) away_minutes: Option<u16>,
+    #[garde(range(max = 1440))]
+    #[cfg_attr(test, schemars(range(min = 0, max = 1440)))]
+    pub(crate) limit_minutes: Option<u16>,
 }
 
 /// `[ui]`: the decorations' fonts (m6-plan 3 の 37): the names the generic families map to

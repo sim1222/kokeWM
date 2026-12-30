@@ -293,6 +293,8 @@ pub(super) enum Act {
     Allow,
     Take,
     TakeAll,
+    Extend,
+    ToggleList,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -335,6 +337,7 @@ pub(super) enum Fact {
     Ends,
     /// More than one grant is active.
     Many,
+    AnyJoint,
     AnyControls,
     AnyViews,
     /// The surface is narrower than its full width.
@@ -342,4 +345,15 @@ pub(super) enum Fact {
     Japanese,
     /// The agent gave itself a name.
     Named,
+    Joint,
+    HasAway,
+    HasLimit,
+    Expanded,
+    Forced,
+    EndsControl,
+    EndsViewing,
+    Unused,
+    Away,
+    Limit,
+    Extendable,
 }

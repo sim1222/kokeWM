@@ -141,7 +141,7 @@ fn expected(request: &Grant, active: &[Grant]) -> Vec<Words> {
         (false, false, true) => CONTROLS_SOME,
         (false, false, false) => NO_CONTROL,
     });
-    let conflict = active.iter().any(|g| g.ended_by(request.bid()));
+    let conflict = active.iter().any(|g| g.ended_by_request(request));
     if conflict {
         words.push(CONFLICT);
     }

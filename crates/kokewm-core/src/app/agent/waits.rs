@@ -77,8 +77,16 @@ pub(crate) struct Waits {
     pub(super) waiting: BTreeMap<u64, Wait>,
     /// The connection and request each grant's running observation answers.
     pub(super) observing: BTreeMap<u64, (u64, u32)>,
-    replies: Vec<(u64, Value)>,
+    replies: Vec<Ready>,
     wake: Option<Ping>,
+}
+
+#[derive(Debug)]
+struct Ready {
+    peer: u64,
+    /// An observation may settle before its grant ends and only be sent afterwards.
+    view: Option<u64>,
+    body: Value,
 }
 
 impl Waits {
@@ -90,21 +98,33 @@ impl Waits {
         self.wake = Some(wake);
     }
 
-    pub(super) fn reply(&mut self, peer: u64, reply: Value) {
-        self.replies.push((peer, reply));
+    pub(super) fn reply(&mut self, peer: u64, view: Option<u64>, body: Value) {
+        self.replies.push(Ready { peer, view, body });
         if let Some(wake) = &self.wake {
             wake.ping();
         }
     }
 
-    pub(super) fn take_replies(&mut self) -> Vec<(u64, Value)> {
-        std::mem::take(&mut self.replies)
+    pub(super) fn take_replies(
+        &mut self,
+        authorize: impl Fn(u64, Value) -> Value,
+    ) -> Vec<(u64, Value)> {
+        self.replies
+            .drain(..)
+            .map(|ready| {
+                let body = match ready.view {
+                    Some(view) => authorize(view, ready.body),
+                    None => ready.body,
+                };
+                (ready.peer, body)
+            })
+            .collect()
     }
 
     pub(super) fn forget(&mut self, peer: u64) {
         self.waiting.remove(&peer);
         self.observing.retain(|_, (owner, _)| *owner != peer);
-        self.replies.retain(|(owner, _)| *owner != peer);
+        self.replies.retain(|ready| ready.peer != peer);
     }
 }
 

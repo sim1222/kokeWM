@@ -740,3 +740,26 @@ fn a_finger_beside_another_clients_menu_closes_it_and_is_a_finger() {
     hand.up(&mut f, 1);
     assert_at_rest(&f);
 }
+
+#[test]
+fn a_finger_extends_the_shown_pair_on_release() {
+    let (mut f, _client, _) = with_panel();
+    let warning = crate::app::input::tests::extension::Warning::present(&mut f);
+    let mut hand = Hand::new(PANEL);
+    hand.down(&mut f, 0, warning.at.x(), warning.at.y());
+    warning.unchanged(&mut f);
+    hand.up(&mut f, 0);
+    warning.renewed(&mut f);
+}
+
+#[test]
+fn resting_pointer_does_not_hold_back_a_finger() {
+    let (mut f, _client, _) = with_panel();
+    let overlap = crate::app::input::tests::extension::Overlap::open(&mut f);
+    f.pointer_at(840., 92.);
+    overlap.release_view(&mut f);
+    let mut hand = Hand::new(PANEL);
+    hand.down(&mut f, 0, 840., 92.);
+    hand.up(&mut f, 0);
+    overlap.check(&mut f, true);
+}

@@ -11,7 +11,7 @@ public sealed class PanelTests
         [Fact.Controls, Fact.Desktop, Fact.SeparateSeat, Fact.Conflict, Fact.OtherWhole, Fact.OtherPart, Fact.Narrow, Fact.Japanese, Fact.Named];
 
     private static readonly Fact[] Listed =
-        [Fact.Controls, Fact.Desktop, Fact.Ends, Fact.Many, Fact.AnyControls, Fact.AnyViews, Fact.Narrow, Fact.Named];
+        [Fact.Controls, Fact.Desktop, Fact.Ends, Fact.Many, Fact.AnyJoint, Fact.AnyControls, Fact.AnyViews, Fact.Narrow, Fact.Named];
 
     private static readonly Say Number = new Say.Words("#{Peer}", "#{Peer}");
     private static readonly Say Pid = new Say.Words("PID {Pid}", "PID {Pid}");
@@ -58,6 +58,8 @@ public sealed class PanelTests
     }
 
     [Theory]
+    [InlineData("Allow viewing and control of this window?", "Allow viewing and control", Fact.Controls, Fact.Joint)]
+    [InlineData("Allow viewing and control of the desktop?", "Allow viewing and control", Fact.Controls, Fact.Joint, Fact.Desktop)]
     [InlineData("Allow window control?", "Allow control", Fact.Controls)]
     [InlineData("Allow desktop control?", "Allow control", Fact.Controls, Fact.Desktop)]
     [InlineData("Allow window viewing?", "Allow viewing")]
@@ -91,10 +93,12 @@ public sealed class PanelTests
     {
         foreach (var facts in Shown.Sets(Listed))
         {
-            var shown = new Shown(Defined.Active, facts);
+            var compact = new Shown(Defined.Active, facts);
+            Assert.Equal([Act.ToggleList, facts.Contains(Fact.Many) ? Act.TakeAll : Act.Take], compact.Buttons.Select(b => b.Act));
+            var shown = new Shown(Defined.Active, [.. facts, Fact.Expanded, Fact.Forced]);
             Act[] expected = facts.Contains(Fact.Many) ? [Act.TakeAll, Act.Take] : [Act.Take];
             Assert.Equal(expected, shown.Buttons.Select(b => b.Act));
-            Assert.Equal(facts.Contains(Fact.Controls) ? "Take back" : "Stop viewing", shown.English.Last());
+            Assert.Equal(facts.Contains(Fact.Controls) ? "Take back" : "Stop viewing", Assert.IsType<Say.Words>(shown.Buttons.Last().Text).En);
         }
 
         foreach (var facts in Shown.Sets(Fact.Named, Fact.Narrow, Fact.Japanese))
@@ -115,18 +119,12 @@ public sealed class PanelTests
         Say window = new Say.Of(Data.WindowNumber), seat = new Say.Of(Data.Seat);
         var agent = new Say.Join(new Say.Words("Agent #{Peer}", "Agent #{Peer}"), Pid);
         // The number, the PID and the name of an agent, and what is not cut of them.
-        (Fact[] More, Say[] Doing, Say[] Whole)[] entries =
-        [
-            ([], [window, new Say.Of(Data.Requester)], []),
-            ([Fact.Named], [window, Pid, seat], [Number]),
-            ([Fact.Narrow], [window, seat], [agent]),
-            ([Fact.Narrow, Fact.Named], [window, seat], [Number, Pid]),
-        ];
-        foreach (var (more, rest, whole) in entries)
+        foreach (var more in Shown.Sets(Fact.Named, Fact.Narrow))
         {
-            var labels = new Shown(Defined.Active, [.. facts, .. more]).Labels.ToArray();
+            Say[] whole = more.Contains(Fact.Named) ? [Number, Pid] : [agent];
+            var labels = new Shown(Defined.Active, [.. facts, .. more, Fact.Expanded, Fact.Forced, Fact.Many]).Labels.ToArray();
             var join = Assert.IsType<Say.Join>(Assert.Single(labels, l => l.Text is Say.Join { Parts: [Say.Words(_, var en), ..] } && en == doing).Text);
-            Assert.Equal(rest, join.Parts.Skip(1));
+            Assert.Equal([window, seat], join.Parts.Skip(1));
             Assert.All(whole, say => Assert.Equal(Fit.Whole, Assert.Single(labels, l => l.Text == say).Fit));
             Assert.Equal(more.Contains(Fact.Named), labels.Any(l => l.Text == AgentName));
         }
@@ -204,11 +202,16 @@ public sealed class PanelTests
     }
 
     [Theory]
-    [InlineData("{Controls} under agent control", Fact.AnyControls)]
-    [InlineData("{Views} viewed by agents", Fact.AnyViews)]
-    [InlineData("{Controls} controlled, {Views} viewed", Fact.AnyControls, Fact.AnyViews)]
-    public void SeveralGrantsAreCounted(string expected, params Fact[] facts) =>
-        Assert.Equal(expected, new Shown(Defined.Active, [.. facts, Fact.Many]).English.First());
+    [InlineData("Control {Controls}", Fact.AnyControls)]
+    [InlineData("View {Views}", Fact.AnyViews)]
+    [InlineData("View + control {Joint}", Fact.AnyJoint)]
+    [InlineData("View + control {Joint} · Control {Controls} · View {Views}", Fact.AnyJoint, Fact.AnyControls, Fact.AnyViews)]
+    public void SeveralGrantsAreCounted(string expected, params Fact[] facts)
+    {
+        var summary = new Shown(Defined.Active, [.. facts, Fact.Many]).Labels.First().Text;
+        var parts = summary is Say.Join join ? join.Parts.ToArray() : [summary];
+        Assert.Equal(expected, string.Join(" · ", parts.Cast<Say.Words>().Select(w => w.En)));
+    }
 
     [Fact]
     public void TheButtonsOfAPromptFillItsWidth()

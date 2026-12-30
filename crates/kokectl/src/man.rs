@@ -136,7 +136,11 @@ A PID does not prove sandbox isolation.
 shows the peer numbers, process IDs and states of other connections, and their names.
 A name is what a program calls itself, and proves nothing.
 .B kokectl agent offer
-proposes control for an existing peer.
+proposes control for an existing peer. Use
+.B \-\-access screen
+for viewing alone or
+.B \-\-access both
+for viewing and control together (requires joint_request).
 An offer still requires physical approval.
 The isolated command cannot list peers, offer control or grant approval.
 .EX
@@ -232,7 +236,7 @@ kokectl agent type "$h" 'hello'
 kokectl agent wait "$h" \-\-for quiet
 kokectl agent close "$h"
 .EE
-The window needs two approvals here: first to see it, then to control it.
+One approval grants both viewing and control. Older versions ask first to view, then to control.
 If the first is denied, the second is not asked for.
 If input goes through the user's seat though a separate one was asked for,
 .B agent open
@@ -246,14 +250,18 @@ moved or changed since; observe again then.
 Without it they are logical, as in JSON requests.
 Success means that the input was delivered, not that the application acted on it.
 How far an application scrolls for an amount is up to it, too.
-A command whose grant has ended says why:
+A command whose grant has ended gives the reason when known:
 .BR denied ,
 .B unanswered
 (in time),
 .BR taken_back ,
 .BR returned ,
 .B expired
-(after 5 minutes),
+(time limit reached),
+.B unused
+(no use by the agent),
+.B away
+(no physical input by the user),
 .B replaced
 (by a request the user allowed instead),
 .B prompt_outdated
@@ -264,8 +272,16 @@ A command whose grant has ended says why:
 or
 .BR display_unavailable .
 .B agent status
-lists the same for as long as another grant of the handle is left.
-The handle ends with its grants, 5 minutes after their approval at the latest.
+keeps each reason it learns while another grant of the handle remains.
+A reason can fall out of kokeWM's recent history before the handle learns it.
+The handle ends when its last grant ends. Close it when done.
+By default a window grant ends after 10 minutes without use or 30 minutes without user input.
+For the desktop the defaults are 5 and 10 minutes, with a 30 minute limit
+the user can extend by clicking. All three settings are configurable.
+Dedicated sessions apply only the timeout for disuse.
+For active grants SECONDS estimates the time left without further use or user input.
+ENDS_BY names the earliest condition (unused, away or limit), or a dash if unknown.
+Checking status does not count as use.
 Its commands then fail with what ended them, for an hour at least.
 Nothing asks for them again: open a new one.
 Any program of the same user can use a handle; it is no proof of who runs a command.

@@ -11,20 +11,21 @@ text Caption Whole 410 | Window 5.1, k3f9a27c1.7 org.mozilla.firefox | Window 5.
 text Body Whole 492 | このウィンドウの表示内容を画像で取得できます | このウィンドウの表示内容を画像で取得できます
 text Body Whole 492 | あなたの操作はそのまま続けられます | あなたの操作はそのまま続けられます
 text Body Whole 492 | 操作は含みません | 操作は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 閲覧を許可 | Allow viewing
 surface Point(370.0, 16.0)
-card 370 16 540 365.5
-button Deny 394 311.5 182 46
-button Allow 588 311.5 298 46
+card 370 16 540 382.5
+button Deny 394 328.5 182 46
+button Allow 588 328.5 298 46
 layer
-  0 0 540 365.5 shadow 00000066 44 16
-  0 0 540 365.5 shadow 0000004D 9 2
-  0 0 540 365.5 fill 111924FF r22
-  0 0 540 365.5 border 1 44678FFF r22
+  0 0 540 382.5 shadow 00000066 44 16
+  0 0 540 382.5 shadow 0000004D 9 2
+  0 0 540 382.5 fill 111924FF r22
+  0 0 540 382.5 border 1 44678FFF r22
   24 24 48 48 fill 1F3249FF r13.44
   34 34 28 28 Eye 64AEFFFF
   88 24 428 30 Start F3F6FBFF ウィンドウの閲覧を許可しますか？
@@ -38,7 +39,8 @@ layer
   24 172 492 17.5 Start F3F6FBFF このウィンドウの表示内容を画像で取得できます
   24 193.5 492 17.5 Start ACB8C9FF あなたの操作はそのまま続けられます
   24 215 492 17.5 Start ACB8C9FF 操作は含みません
-  24 262.5 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 262.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 279.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
 layer
   24 250.5 492 4 fill 2B384AFF r2
   24 250.5 393.6000061035156 4 fill 64AEFFFF r2
@@ -48,13 +50,13 @@ layer
   493.5 262.5 7.5 15 Center F3F6FBFF 4
   504 262.5 12 15 Start F3F6FBFF 秒
 layer
-  24 295.5 182 46 fill 243041FF r12
-  24 295.5 182 46 border 1 3E4958FF r12
-  30 309.75 170 17.5 Center F3F6FBFF 拒否
+  24 312.5 182 46 fill 243041FF r12
+  24 312.5 182 46 border 1 3E4958FF r12
+  30 326.75 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 295.5 298 46 fill 64AEFFFF r12
-  218 295.5 298 46 border 1 77B8FFFF r12
-  224 309.75 286 17.5 Center 07161CFF 閲覧を許可
+  218 312.5 298 46 fill 64AEFFFF r12
+  218 312.5 298 46 border 1 77B8FFFF r12
+  224 326.75 286 17.5 Center 07161CFF 閲覧を許可
 
 == ja-view-desktop
 text Title Whole 428 | デスクトップの閲覧を許可しますか？ | Allow desktop viewing?
@@ -64,20 +66,21 @@ text Caption Whole 410 | すべてのディスプレイ | All displays
 text Body Whole 492 | すべてのディスプレイの表示内容を画像で取得できます | すべてのディスプレイの表示内容を画像で取得できます
 text Body Whole 492 | あなたの操作はそのまま続けられます | あなたの操作はそのまま続けられます
 text Body Whole 492 | 操作は含みません | 操作は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | 最長 30 分（延長できます） | 最長 30 分（延長できます）
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 5 分使われないか、10 分離席すると終了 | 5 分使われないか、10 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 閲覧を許可 | Allow viewing
 surface Point(370.0, 16.0)
-card 370 16 540 365.5
-button Deny 394 311.5 182 46
-button Allow 588 311.5 298 46
+card 370 16 540 382.5
+button Deny 394 328.5 182 46
+button Allow 588 328.5 298 46
 layer
-  0 0 540 365.5 shadow 00000066 44 16
-  0 0 540 365.5 shadow 0000004D 9 2
-  0 0 540 365.5 fill 111924FF r22
-  0 0 540 365.5 border 1 44678FFF r22
+  0 0 540 382.5 shadow 00000066 44 16
+  0 0 540 382.5 shadow 0000004D 9 2
+  0 0 540 382.5 fill 111924FF r22
+  0 0 540 382.5 border 1 44678FFF r22
   24 24 48 48 fill 1F3249FF r13.44
   34 34 28 28 Eye 64AEFFFF
   88 24 428 30 Start F3F6FBFF デスクトップの閲覧を許可しますか？
@@ -91,7 +94,8 @@ layer
   24 172 492 17.5 Start F3F6FBFF すべてのディスプレイの表示内容を画像で取得できます
   24 193.5 492 17.5 Start ACB8C9FF あなたの操作はそのまま続けられます
   24 215 492 17.5 Start ACB8C9FF 操作は含みません
-  24 262.5 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 262.5 382 15 Start ACB8C9FF 最長 30 分（延長できます）
+  24 279.5 492 15 Start ACB8C9FF 5 分使われないか、10 分離席すると終了
 layer
   24 250.5 492 4 fill 2B384AFF r2
   24 250.5 393.6000061035156 4 fill 64AEFFFF r2
@@ -101,13 +105,13 @@ layer
   493.5 262.5 7.5 15 Center F3F6FBFF 4
   504 262.5 12 15 Start F3F6FBFF 秒
 layer
-  24 295.5 182 46 fill 243041FF r12
-  24 295.5 182 46 border 1 3E4958FF r12
-  30 309.75 170 17.5 Center F3F6FBFF 拒否
+  24 312.5 182 46 fill 243041FF r12
+  24 312.5 182 46 border 1 3E4958FF r12
+  30 326.75 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 295.5 298 46 fill 64AEFFFF r12
-  218 295.5 298 46 border 1 77B8FFFF r12
-  224 309.75 286 17.5 Center 07161CFF 閲覧を許可
+  218 312.5 298 46 fill 64AEFFFF r12
+  218 312.5 298 46 border 1 77B8FFFF r12
+  224 326.75 286 17.5 Center 07161CFF 閲覧を許可
 
 == ja-control-window
 text Title Whole 428 | ウィンドウの操作を許可しますか？ | Allow window control?
@@ -119,20 +123,21 @@ text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作�
 text Body Whole 492 | エージェント専用のポインターとキーボードを使います | エージェント専用のポインターとキーボードを使います
 text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 操作を許可 | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -148,7 +153,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF エージェント専用のポインターとキーボードを使います
   24 236.5 492 17.5 Start ACB8C9FF アプリが対応していない場合は、あなた自身の入力と同じように届きます
   24 258 492 17.5 Start ACB8C9FF 画面の閲覧は含みません
-  24 305.5 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 305.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 322.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -158,13 +164,13 @@ layer
   493.5 305.5 7.5 15 Center F3F6FBFF 4
   504 305.5 12 15 Start F3F6FBFF 秒
 layer
-  24 338.5 182 46 fill 243041FF r12
-  24 338.5 182 46 border 1 3E4958FF r12
-  30 352.75 170 17.5 Center F3F6FBFF 拒否
+  24 355.5 182 46 fill 243041FF r12
+  24 355.5 182 46 border 1 3E4958FF r12
+  30 369.75 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 338.5 298 46 fill 08D4B3FF r12
-  218 338.5 298 46 border 1 26D9BCFF r12
-  224 352.75 286 17.5 Center 07161CFF 操作を許可
+  218 355.5 298 46 fill 08D4B3FF r12
+  218 355.5 298 46 border 1 26D9BCFF r12
+  224 369.75 286 17.5 Center 07161CFF 操作を許可
 
 == ja-control-desktop
 text Title Whole 428 | デスクトップの操作を許可しますか？ | Allow desktop control?
@@ -175,20 +181,21 @@ text Body Whole 492 | すべてのアプリでクリック、スクロール、�
 text Body Whole 492 | 許可中は、あなたはアプリを操作できません | 許可中は、あなたはアプリを操作できません
 text Body Whole 492 | アプリには、あなた自身の入力と同じように届きます | アプリには、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | 最長 30 分（延長できます） | 最長 30 分（延長できます）
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 5 分使われないか、10 分離席すると終了 | 5 分使われないか、10 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 操作を許可 | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 387
-button Deny 394 333 182 46
-button Allow 588 333 298 46
+card 370 16 540 404
+button Deny 394 350 182 46
+button Allow 588 350 298 46
 layer
-  0 0 540 387 shadow 00000066 44 16
-  0 0 540 387 shadow 0000004D 9 2
-  0 0 540 387 fill 111924FF r22
-  0 0 540 387 border 1 7A633EFF r22
+  0 0 540 404 shadow 00000066 44 16
+  0 0 540 404 shadow 0000004D 9 2
+  0 0 540 404 fill 111924FF r22
+  0 0 540 404 border 1 7A633EFF r22
   24 24 48 48 fill 393022FF r13.44
   34 34 28 28 Display FFA317FF
   88 24 428 30 Start F3F6FBFF デスクトップの操作を許可しますか？
@@ -203,7 +210,8 @@ layer
   24 193.5 492 17.5 Start ACB8C9FF 許可中は、あなたはアプリを操作できません
   24 215 492 17.5 Start ACB8C9FF アプリには、あなた自身の入力と同じように届きます
   24 236.5 492 17.5 Start ACB8C9FF 画面の閲覧は含みません
-  24 284 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 284 382 15 Start ACB8C9FF 最長 30 分（延長できます）
+  24 301 492 15 Start ACB8C9FF 5 分使われないか、10 分離席すると終了
 layer
   24 272 492 4 fill 2B384AFF r2
   24 272 393.6000061035156 4 fill FFA317FF r2
@@ -213,13 +221,13 @@ layer
   493.5 284 7.5 15 Center F3F6FBFF 4
   504 284 12 15 Start F3F6FBFF 秒
 layer
-  24 317 182 46 fill 243041FF r12
-  24 317 182 46 border 1 3E4958FF r12
-  30 331.25 170 17.5 Center F3F6FBFF 拒否
+  24 334 182 46 fill 243041FF r12
+  24 334 182 46 border 1 3E4958FF r12
+  30 348.25 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 317 298 46 fill FFA317FF r12
-  218 317 298 46 border 1 FFAE33FF r12
-  224 331.25 286 17.5 Center 07161CFF 操作を許可
+  218 334 298 46 fill FFA317FF r12
+  218 334 298 46 border 1 FFAE33FF r12
+  224 348.25 286 17.5 Center 07161CFF 操作を許可
 
 == ja-control-long-name
 text Title Whole 428 | ウィンドウの操作を許可しますか？ | Allow window control?
@@ -232,20 +240,21 @@ text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作�
 text Body Whole 492 | エージェント専用のポインターとキーボードを使います | エージェント専用のポインターとキーボードを使います
 text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 操作を許可 | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 423.75
-button Deny 394 369.75 182 46
-button Allow 588 369.75 298 46
+card 370 16 540 440.75
+button Deny 394 386.75 182 46
+button Allow 588 386.75 298 46
 layer
-  0 0 540 423.75 shadow 00000066 44 16
-  0 0 540 423.75 shadow 0000004D 9 2
-  0 0 540 423.75 fill 111924FF r22
-  0 0 540 423.75 border 1 237475FF r22
+  0 0 540 440.75 shadow 00000066 44 16
+  0 0 540 440.75 shadow 0000004D 9 2
+  0 0 540 440.75 fill 111924FF r22
+  0 0 540 440.75 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -262,7 +271,8 @@ layer
   24 230.25 492 17.5 Start ACB8C9FF エージェント専用のポインターとキーボードを使います
   24 251.75 492 17.5 Start ACB8C9FF アプリが対応していない場合は、あなた自身の入力と同じように届きます
   24 273.25 492 17.5 Start ACB8C9FF 画面の閲覧は含みません
-  24 320.75 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 320.75 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 337.75 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
 layer
   24 308.75 492 4 fill 2B384AFF r2
   24 308.75 393.6000061035156 4 fill 08D4B3FF r2
@@ -272,13 +282,13 @@ layer
   493.5 320.75 7.5 15 Center F3F6FBFF 4
   504 320.75 12 15 Start F3F6FBFF 秒
 layer
-  24 353.75 182 46 fill 243041FF r12
-  24 353.75 182 46 border 1 3E4958FF r12
-  30 368 170 17.5 Center F3F6FBFF 拒否
+  24 370.75 182 46 fill 243041FF r12
+  24 370.75 182 46 border 1 3E4958FF r12
+  30 385 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 353.75 298 46 fill 08D4B3FF r12
-  218 353.75 298 46 border 1 26D9BCFF r12
-  224 368 286 17.5 Center 07161CFF 操作を許可
+  218 370.75 298 46 fill 08D4B3FF r12
+  218 370.75 298 46 border 1 26D9BCFF r12
+  224 385 286 17.5 Center 07161CFF 操作を許可
 
 == ja-conflict
 text Caption Ellipsis 148 | 操作中 · Agent #2 | Agent #2 in control
@@ -293,32 +303,35 @@ text Body Whole 492 | エージェント専用のポインターとキーボー�
 text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
 text Caption Whole 468 | 許可すると「終了予定」の許可は終了します | Allowing this ends the grants marked "Ends".
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 切り替えて許可 | Switch and allow
-text Button Whole 356 | 操作中 1 件 · 閲覧中 1 件 | 1 controlled, 1 viewed
-text Button Whole 108 | すべて終了 | Stop all
-text Button Ellipsis 295.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 295.5 | 終了予定 · 3.1 · Agent #2 · PID 41202 · existing seat | Ends - 3.1 - Agent #2 - PID 41202 - existing seat
+text Caption Whole 365 | 操作 1 件 · 閲覧 1 件 | Control 1 - View 1
+text Button Whole 70 | すべて終了 | Stop all
+text Button Ellipsis 352 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 352 | Agent #2 · PID 41202 | Agent #2 - PID 41202
 text Button Whole 104 | 取り戻す | Take back
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
-text Caption Ellipsis 295.5 | 閲覧中 · 5.1 · Agent #3 · PID 41203 · view screen | View - 5.1 - Agent #3 - PID 41203 - view screen
+text Caption Ellipsis 475 | 終了予定 · 3.1 · existing seat | Ends - 3.1 - existing seat
+text Button Ellipsis 352 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Whole 352 | Agent #3 · PID 41203 | Agent #3 - PID 41203
 text Button Whole 104 | 閲覧を終了 | Stop viewing
+text Caption Ellipsis 475 | 閲覧中 · 5.1 | View - 5.1
 surface Point(370.0, 16.0)
-card 370 16 540 459.5
-card 370 485.5 540 144
-button Deny 394 405.5 182 46
-button Allow 588 405.5 298 46
-button TakeAll 774 497.5 120 32
-button Take(1) 778 540.5 116 32
-button Take(2) 778 584.5 116 32
+card 370 16 540 476.5
+card 370 502.5 540 200
+button Deny 394 422.5 182 46
+button Allow 588 422.5 298 46
+button TakeAll 816 512.5 82 32
+button Take(1) 782 553.5 116 32
+button Take(2) 782 627.5 116 32
 layer
-  0 0 540 459.5 shadow 00000066 44 16
-  0 0 540 459.5 shadow 0000004D 9 2
-  0 0 540 459.5 fill 111924FF r22
-  0 0 540 459.5 border 1 237475FF r22
+  0 0 540 476.5 shadow 00000066 44 16
+  0 0 540 476.5 shadow 0000004D 9 2
+  0 0 540 476.5 fill 111924FF r22
+  0 0 540 476.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -337,21 +350,23 @@ layer
   24 293.5 492 33 fill 292723FF r14
   24 293.5 492 33 border 1 584220FF r14
   36 302.5 468 15 Start FFA317FF 許可すると「終了予定」の許可は終了します
-  24 356.5 382 15 Start ACB8C9FF 許可すると 5 分間有効
-  0 469.5 540 144 shadow 00000066 44 16
-  0 469.5 540 144 shadow 0000004D 9 2
-  0 469.5 540 144 fill 111924FF r20
-  0 469.5 540 144 border 1 324053FF r20
-  16 493.5 8 8 fill 08D4B3FF r4
-  36 488.75 356 17.5 Start F3F6FBFF 操作中 1 件 · 閲覧中 1 件
-  16 523.5 34 34 fill 0F393CFF r9.52
-  23 530.5 20 20 Pointer 08D4B3FF
-  62 523.75 295.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 542.25 295.5 15 Start FFA317FF 終了予定 · 3.1 · Agent #2 · PID 41202 · existing seat
-  16 567.5 34 34 fill 1F3249FF r9.52
-  23 574.5 20 20 Eye 64AEFFFF
-  62 567.75 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 586.25 295.5 15 Start 64AEFFFF 閲覧中 · 5.1 · Agent #3 · PID 41203 · view screen
+  24 356.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 373.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
+  0 486.5 540 200 shadow 00000066 44 16
+  0 486.5 540 200 shadow 0000004D 9 2
+  0 486.5 540 200 fill 111924FF r16
+  0 486.5 540 200 border 1 1F837EFF r16
+  12 505 365 15 Start F3F6FBFF 操作 1 件 · 閲覧 1 件
+  12 536.5 34 34 fill 0F393CFF r9.52
+  19 543.5 20 20 Pointer 08D4B3FF
+  53 536.75 352 17.5 Start F3F6FBFF org.gnome.TextEditor
+  53 555.25 352 15 Start ACB8C9FF Agent #2 · PID 41202
+  53 579 475 15 Start FFA317FF 終了予定 · 3.1 · existing seat
+  12 610.5 34 34 fill 1F3249FF r9.52
+  19 617.5 20 20 Eye 64AEFFFF
+  53 610.75 352 17.5 Start F3F6FBFF org.mozilla.firefox
+  53 629.25 352 15 Start ACB8C9FF Agent #3 · PID 41203
+  53 653 475 15 Start 64AEFFFF 閲覧中 · 5.1
 layer
   24 344.5 492 4 fill 2B384AFF r2
   24 344.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -361,35 +376,25 @@ layer
   493.5 356.5 7.5 15 Center F3F6FBFF 4
   504 356.5 12 15 Start F3F6FBFF 秒
 layer
-  24 389.5 182 46 fill 243041FF r12
-  24 389.5 182 46 border 1 3E4958FF r12
-  30 403.75 170 17.5 Center F3F6FBFF 拒否
+  24 406.5 182 46 fill 243041FF r12
+  24 406.5 182 46 border 1 3E4958FF r12
+  30 420.75 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 389.5 298 46 fill 08D4B3FF r12
-  218 389.5 298 46 border 1 26D9BCFF r12
-  224 403.75 286 17.5 Center 07161CFF 切り替えて許可
+  218 406.5 298 46 fill 08D4B3FF r12
+  218 406.5 298 46 border 1 26D9BCFF r12
+  224 420.75 286 17.5 Center 07161CFF 切り替えて許可
 layer
-  404 481.5 120 32 fill 243041FF r9
-  404 481.5 120 32 border 1 3E4958FF r9
-  410 488.75 108 17.5 Center F3F6FBFF すべて終了
+  446 496.5 82 32 fill 243041FF r9
+  446 496.5 82 32 border 1 3E4958FF r9
+  452 503.75 70 17.5 Center F3F6FBFF すべて終了
 layer
-  369.5 533 7.5 15 Center ACB8C9FF 4
-  377 533 4 15 Center ACB8C9FF :
-  381 533 7.5 15 Center ACB8C9FF 0
-  388.5 533 7.5 15 Center ACB8C9FF 5
+  412 537.5 116 32 fill 243041FF r9
+  412 537.5 116 32 border 1 3E4958FF r9
+  418 544.75 104 17.5 Center F3F6FBFF 取り戻す
 layer
-  408 524.5 116 32 fill 243041FF r9
-  408 524.5 116 32 border 1 3E4958FF r9
-  414 531.75 104 17.5 Center F3F6FBFF 取り戻す
-layer
-  369.5 577 7.5 15 Center ACB8C9FF 3
-  377 577 4 15 Center ACB8C9FF :
-  381 577 7.5 15 Center ACB8C9FF 2
-  388.5 577 7.5 15 Center ACB8C9FF 0
-layer
-  408 568.5 116 32 fill 243041FF r9
-  408 568.5 116 32 border 1 3E4958FF r9
-  414 575.75 104 17.5 Center F3F6FBFF 閲覧を終了
+  412 611.5 116 32 fill 243041FF r9
+  412 611.5 116 32 border 1 3E4958FF r9
+  418 618.75 104 17.5 Center F3F6FBFF 閲覧を終了
 
 == ja-view-then-control
 text Title Whole 428 | ウィンドウの操作を許可しますか？ | Allow window control?
@@ -400,25 +405,29 @@ text Body Whole 492 | このウィンドウでクリック、スクロール、�
 text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作できません | 許可中は、あなたはこのウィンドウを操作できません
 text Body Whole 492 | アプリには、あなた自身の入力と同じように届きます | アプリには、あなた自身の入力と同じように届きます
 text Body Whole 492 | 閲覧は許可済みです。許可すると閲覧と操作の両方ができます | 閲覧は許可済みです。許可すると閲覧と操作の両方ができます
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 操作を許可 | Allow control
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
-text Caption Ellipsis 295.5 | 閲覧中 · 5.1 · Agent #7 · PID 41207 · view screen | View - 5.1 - Agent #7 - PID 41207 - view screen
-text Button Whole 104 | 閲覧を終了 | Stop viewing
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 232 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Whole 72 | 閲覧中 | View
+text Button Whole 72 | 閲覧を終了 | Stop viewing
+text Caption Whole 465 | Window 5.1, k3f9a27c1.7 org.mozilla.firefox | Window 5.1, k3f9a27c1.7 org.mozilla.firefox
+text Caption Whole 465 | Agent #7 · PID 41207 · view screen | Agent #7 - PID 41207 - view screen
 surface Point(370.0, 16.0)
-card 370 16 540 387
-card 370 413 540 58
-button Deny 394 333 182 46
-button Allow 588 333 298 46
-button Take(1) 778 426 116 32
+card 370 16 540 404
+card 370 430 540 94
+button Deny 394 350 182 46
+button Allow 588 350 298 46
+button Take(1) 814 440 84 32
 layer
-  0 0 540 387 shadow 00000066 44 16
-  0 0 540 387 shadow 0000004D 9 2
-  0 0 540 387 fill 111924FF r22
-  0 0 540 387 border 1 237475FF r22
+  0 0 540 404 shadow 00000066 44 16
+  0 0 540 404 shadow 0000004D 9 2
+  0 0 540 404 fill 111924FF r22
+  0 0 540 404 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -433,15 +442,19 @@ layer
   24 193.5 492 17.5 Start ACB8C9FF 許可中は、あなたはこのウィンドウを操作できません
   24 215 492 17.5 Start ACB8C9FF アプリには、あなた自身の入力と同じように届きます
   24 236.5 492 17.5 Start ACB8C9FF 閲覧は許可済みです。許可すると閲覧と操作の両方ができます
-  24 284 382 15 Start ACB8C9FF 許可すると 5 分間有効
-  0 397 540 58 shadow 00000066 44 16
-  0 397 540 58 shadow 0000004D 9 2
-  0 397 540 58 fill 111924FF r20
-  0 397 540 58 border 1 4972A0FF r20
-  16 409 34 34 fill 1F3249FF r9.52
-  23 416 20 20 Eye 64AEFFFF
-  62 409.25 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 427.75 295.5 15 Start 64AEFFFF 閲覧中 · 5.1 · Agent #7 · PID 41207 · view screen
+  24 284 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 301 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
+  0 414 540 94 shadow 00000066 44 16
+  0 414 540 94 shadow 0000004D 9 2
+  0 414 540 94 fill 111924FF r16
+  0 414 540 94 border 1 4972A0FF r16
+  12 430 44 20 fill 1A2432FF r7.5
+  12 430 44 20 border 1 64AEFFFF r7.5
+  12 432.5 44 15 Center F3F6FBFF #7
+  63 432.5 232 15 Start F3F6FBFF org.mozilla.firefox
+  302 432.5 72 15 Start 64AEFFFF 閲覧中
+  63 464 465 15 Start ACB8C9FF Window 5.1, k3f9a27c1.7 org.mozilla.firefox
+  63 483 465 15 Start ACB8C9FF Agent #7 · PID 41207 · view screen
 layer
   24 272 492 4 fill 2B384AFF r2
   24 272 393.6000061035156 4 fill 08D4B3FF r2
@@ -451,22 +464,17 @@ layer
   493.5 284 7.5 15 Center F3F6FBFF 4
   504 284 12 15 Start F3F6FBFF 秒
 layer
-  24 317 182 46 fill 243041FF r12
-  24 317 182 46 border 1 3E4958FF r12
-  30 331.25 170 17.5 Center F3F6FBFF 拒否
+  24 334 182 46 fill 243041FF r12
+  24 334 182 46 border 1 3E4958FF r12
+  30 348.25 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 317 298 46 fill 08D4B3FF r12
-  218 317 298 46 border 1 26D9BCFF r12
-  224 331.25 286 17.5 Center 07161CFF 操作を許可
+  218 334 298 46 fill 08D4B3FF r12
+  218 334 298 46 border 1 26D9BCFF r12
+  224 348.25 286 17.5 Center 07161CFF 操作を許可
 layer
-  369.5 418.5 7.5 15 Center ACB8C9FF 4
-  377 418.5 4 15 Center ACB8C9FF :
-  381 418.5 7.5 15 Center ACB8C9FF 0
-  388.5 418.5 7.5 15 Center ACB8C9FF 5
-layer
-  408 410 116 32 fill 243041FF r9
-  408 410 116 32 border 1 3E4958FF r9
-  414 417.25 104 17.5 Center F3F6FBFF 閲覧を終了
+  444 424 84 32 fill 243041FF r9
+  444 424 84 32 border 1 3E4958FF r9
+  450 431.25 72 17.5 Center F3F6FBFF 閲覧を終了
 
 == ja-asleep
 text Title Whole 428 | ウィンドウの操作を許可しますか？ | Allow window control?
@@ -478,20 +486,21 @@ text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作�
 text Body Whole 492 | エージェント専用のポインターとキーボードを使います | エージェント専用のポインターとキーボードを使います
 text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 操作を許可 | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -507,7 +516,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF エージェント専用のポインターとキーボードを使います
   24 236.5 492 17.5 Start ACB8C9FF アプリが対応していない場合は、あなた自身の入力と同じように届きます
   24 258 492 17.5 Start ACB8C9FF 画面の閲覧は含みません
-  24 305.5 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 305.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 322.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -517,13 +527,13 @@ layer
   493.5 305.5 7.5 15 Center F3F6FBFF 4
   504 305.5 12 15 Start F3F6FBFF 秒
 layer
-  24 338.5 182 46 fill 243041FF r12
-  24 338.5 182 46 border 1 3E4958FF r12
-  30 352.75 170 17.5 Center F3F6FBFF 拒否
+  24 355.5 182 46 fill 243041FF r12
+  24 355.5 182 46 border 1 3E4958FF r12
+  30 369.75 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 338.5 298 46 fill 0E514FFF r12
-  218 338.5 298 46 border 1 2B6664FF r12
-  224 352.75 286 17.5 Center ACB8C9FF 操作を許可
+  218 355.5 298 46 fill 0E514FFF r12
+  218 355.5 298 46 border 1 2B6664FF r12
+  224 369.75 286 17.5 Center ACB8C9FF 操作を許可
 
 == ja-hover
 text Title Whole 428 | ウィンドウの操作を許可しますか？ | Allow window control?
@@ -535,20 +545,21 @@ text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作�
 text Body Whole 492 | エージェント専用のポインターとキーボードを使います | エージェント専用のポインターとキーボードを使います
 text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 操作を許可 | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -564,7 +575,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF エージェント専用のポインターとキーボードを使います
   24 236.5 492 17.5 Start ACB8C9FF アプリが対応していない場合は、あなた自身の入力と同じように届きます
   24 258 492 17.5 Start ACB8C9FF 画面の閲覧は含みません
-  24 305.5 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 305.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 322.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -574,13 +586,13 @@ layer
   493.5 305.5 7.5 15 Center F3F6FBFF 4
   504 305.5 12 15 Start F3F6FBFF 秒
 layer
-  24 338.5 182 46 fill 243041FF r12
-  24 338.5 182 46 border 1 3E4958FF r12
-  30 352.75 170 17.5 Center F3F6FBFF 拒否
+  24 355.5 182 46 fill 243041FF r12
+  24 355.5 182 46 border 1 3E4958FF r12
+  30 369.75 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 338.5 298 46 fill 30DBBFFF r12
-  218 338.5 298 46 border 1 49DFC7FF r12
-  224 352.75 286 17.5 Center 07161CFF 操作を許可
+  218 355.5 298 46 fill 30DBBFFF r12
+  218 355.5 298 46 border 1 49DFC7FF r12
+  224 369.75 286 17.5 Center 07161CFF 操作を許可
 
 == ja-pressed
 text Title Whole 428 | ウィンドウの操作を許可しますか？ | Allow window control?
@@ -592,20 +604,21 @@ text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作�
 text Body Whole 492 | エージェント専用のポインターとキーボードを使います | エージェント専用のポインターとキーボードを使います
 text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 操作を許可 | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -621,7 +634,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF エージェント専用のポインターとキーボードを使います
   24 236.5 492 17.5 Start ACB8C9FF アプリが対応していない場合は、あなた自身の入力と同じように届きます
   24 258 492 17.5 Start ACB8C9FF 画面の閲覧は含みません
-  24 305.5 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 305.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 322.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -631,13 +645,13 @@ layer
   493.5 305.5 7.5 15 Center F3F6FBFF 4
   504 305.5 12 15 Start F3F6FBFF 秒
 layer
-  24 338.5 182 46 fill 243041FF r12
-  24 338.5 182 46 border 1 3E4958FF r12
-  30 352.75 170 17.5 Center F3F6FBFF 拒否
+  24 355.5 182 46 fill 243041FF r12
+  24 355.5 182 46 border 1 3E4958FF r12
+  30 369.75 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 338.5 298 46 fill 06A58CFF r12
-  218 338.5 298 46 border 1 24B09AFF r12
-  224 352.75 286 17.5 Center 07161CFF 操作を許可
+  218 355.5 298 46 fill 06A58CFF r12
+  218 355.5 298 46 border 1 24B09AFF r12
+  224 369.75 286 17.5 Center 07161CFF 操作を許可
 
 == ja-hover-deny
 text Title Whole 428 | ウィンドウの操作を許可しますか？ | Allow window control?
@@ -649,20 +663,21 @@ text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作�
 text Body Whole 492 | エージェント専用のポインターとキーボードを使います | エージェント専用のポインターとキーボードを使います
 text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 操作を許可 | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -678,7 +693,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF エージェント専用のポインターとキーボードを使います
   24 236.5 492 17.5 Start ACB8C9FF アプリが対応していない場合は、あなた自身の入力と同じように届きます
   24 258 492 17.5 Start ACB8C9FF 画面の閲覧は含みません
-  24 305.5 382 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 305.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 322.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -688,41 +704,44 @@ layer
   493.5 305.5 7.5 15 Center F3F6FBFF 4
   504 305.5 12 15 Start F3F6FBFF 秒
 layer
-  24 338.5 182 46 fill 47515FFF r12
-  24 338.5 182 46 border 1 5D6672FF r12
-  30 352.75 170 17.5 Center F3F6FBFF 拒否
+  24 355.5 182 46 fill 47515FFF r12
+  24 355.5 182 46 border 1 5D6672FF r12
+  30 369.75 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 338.5 298 46 fill 08D4B3FF r12
-  218 338.5 298 46 border 1 26D9BCFF r12
-  224 352.75 286 17.5 Center 07161CFF 操作を許可
+  218 355.5 298 46 fill 08D4B3FF r12
+  218 355.5 298 46 border 1 26D9BCFF r12
+  224 369.75 286 17.5 Center 07161CFF 操作を許可
 
 == ja-badge
 text Caption Ellipsis 148 | 操作中 · Agent #2 | Agent #2 in control
 text Button Whole 92 | 取り戻す | Take back
-text Button Ellipsis 295.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 295.5 | 操作中 · 3.1 · Agent #2 · PID 41202 · separate seat | Control - 3.1 - Agent #2 - PID 41202 - separate seat
-text Button Whole 104 | 取り戻す | Take back
+text Caption Whole 72 | #2 | #2
+text Caption Ellipsis 232 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 72 | 操作中 | Control
+text Button Whole 44 | 一覧 | List
+text Button Whole 72 | 取り戻す | Take back
 surface Point(370.0, 16.0)
-card 370 16 540 58
-button Take(1) 778 29 116 32
+card 370 16 540 52
+button ToggleList 751 26 56 32
+button Take(1) 814 26 84 32
 layer
-  0 0 540 58 shadow 00000066 44 16
-  0 0 540 58 shadow 0000004D 9 2
-  0 0 540 58 fill 111924FF r20
-  0 0 540 58 border 1 1F837EFF r20
-  16 12 34 34 fill 0F393CFF r9.52
-  23 19 20 20 Pointer 08D4B3FF
-  62 12.25 295.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 30.75 295.5 15 Start 08D4B3FF 操作中 · 3.1 · Agent #2 · PID 41202 · separate seat
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 1F837EFF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 08D4B3FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #2
+  63 18.5 232 15 Start F3F6FBFF org.gnome.TextEditor
+  302 18.5 72 15 Start 08D4B3FF 操作中
 layer
-  369.5 21.5 7.5 15 Center ACB8C9FF 4
-  377 21.5 4 15 Center ACB8C9FF :
-  381 21.5 7.5 15 Center ACB8C9FF 0
-  388.5 21.5 7.5 15 Center ACB8C9FF 5
+  381 10 56 32 fill 243041FF r9
+  381 10 56 32 border 1 3E4958FF r9
+  387 17.25 44 17.5 Center F3F6FBFF 一覧
 layer
-  408 13 116 32 fill 243041FF r9
-  408 13 116 32 border 1 3E4958FF r9
-  414 20.25 104 17.5 Center F3F6FBFF 取り戻す
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 取り戻す
 surface Point(188.0, 268.0)
 card 188 268 300 40
 button Take(1) 378 274 104 28
@@ -741,129 +760,90 @@ layer
 == ja-several
 text Caption Ellipsis 148 | 操作中 · Agent #2 | Agent #2 in control
 text Button Whole 92 | 取り戻す | Take back
-text Button Whole 356 | 操作中 1 件 · 閲覧中 2 件 | 1 controlled, 2 viewed
-text Button Whole 108 | すべて終了 | Stop all
-text Button Ellipsis 295.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 295.5 | 操作中 · 3.1 · Agent #2 · PID 41202 · separate seat | Control - 3.1 - Agent #2 - PID 41202 - separate seat
-text Button Whole 104 | 取り戻す | Take back
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
-text Caption Ellipsis 295.5 | 閲覧中 · 5.1 · Agent #3 · PID 41203 · view screen | View - 5.1 - Agent #3 - PID 41203 - view screen
-text Button Whole 104 | 閲覧を終了 | Stop viewing
-text Button Ellipsis 295.5 | デスクトップ全体 | Entire desktop
-text Caption Ellipsis 295.5 | 閲覧中 · Agent #3 · PID 41203 · view screen | View - Agent #3 - PID 41203 - view screen
+text Caption Whole 365 | 操作 1 件 · 閲覧 2 件 | Control 1 - View 2
+text Button Whole 44 | 一覧 | List
+text Button Whole 70 | すべて終了 | Stop all
 surface Point(370.0, 16.0)
-card 370 16 540 188
-button TakeAll 774 28 120 32
-button Take(1) 778 71 116 32
-button Take(2) 778 115 116 32
-button Take(3) 778 159 116 32
+card 370 16 540 52
+button ToggleList 753 26 56 32
+button TakeAll 816 26 82 32
 layer
-  0 0 540 188 shadow 00000066 44 16
-  0 0 540 188 shadow 0000004D 9 2
-  0 0 540 188 fill 111924FF r20
-  0 0 540 188 border 1 324053FF r20
-  16 24 8 8 fill 08D4B3FF r4
-  36 19.25 356 17.5 Start F3F6FBFF 操作中 1 件 · 閲覧中 2 件
-  16 54 34 34 fill 0F393CFF r9.52
-  23 61 20 20 Pointer 08D4B3FF
-  62 54.25 295.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 72.75 295.5 15 Start 08D4B3FF 操作中 · 3.1 · Agent #2 · PID 41202 · separate seat
-  16 98 34 34 fill 1F3249FF r9.52
-  23 105 20 20 Eye 64AEFFFF
-  62 98.25 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 116.75 295.5 15 Start 64AEFFFF 閲覧中 · 5.1 · Agent #3 · PID 41203 · view screen
-  16 142 34 34 fill 1F3249FF r9.52
-  23 149 20 20 Eye 64AEFFFF
-  62 142.25 295.5 17.5 Start F3F6FBFF デスクトップ全体
-  62 160.75 295.5 15 Start 64AEFFFF 閲覧中 · Agent #3 · PID 41203 · view screen
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 1F837EFF r16
+  12 18.5 365 15 Start F3F6FBFF 操作 1 件 · 閲覧 2 件
 layer
-  404 12 120 32 fill 243041FF r9
-  404 12 120 32 border 1 3E4958FF r9
-  410 19.25 108 17.5 Center F3F6FBFF すべて終了
+  383 10 56 32 fill 243041FF r9
+  383 10 56 32 border 1 3E4958FF r9
+  389 17.25 44 17.5 Center F3F6FBFF 一覧
 layer
-  369.5 63.5 7.5 15 Center ACB8C9FF 4
-  377 63.5 4 15 Center ACB8C9FF :
-  381 63.5 7.5 15 Center ACB8C9FF 0
-  388.5 63.5 7.5 15 Center ACB8C9FF 5
-layer
-  408 55 116 32 fill 243041FF r9
-  408 55 116 32 border 1 3E4958FF r9
-  414 62.25 104 17.5 Center F3F6FBFF 取り戻す
-layer
-  369.5 107.5 7.5 15 Center ACB8C9FF 3
-  377 107.5 4 15 Center ACB8C9FF :
-  381 107.5 7.5 15 Center ACB8C9FF 2
-  388.5 107.5 7.5 15 Center ACB8C9FF 0
-layer
-  408 99 116 32 fill 243041FF r9
-  408 99 116 32 border 1 3E4958FF r9
-  414 106.25 104 17.5 Center F3F6FBFF 閲覧を終了
-layer
-  369.5 151.5 7.5 15 Center ACB8C9FF 2
-  377 151.5 4 15 Center ACB8C9FF :
-  381 151.5 7.5 15 Center ACB8C9FF 3
-  388.5 151.5 7.5 15 Center ACB8C9FF 5
-layer
-  408 143 116 32 fill 243041FF r9
-  408 143 116 32 border 1 3E4958FF r9
-  414 150.25 104 17.5 Center F3F6FBFF 閲覧を終了
+  446 10 82 32 fill 243041FF r9
+  446 10 82 32 border 1 3E4958FF r9
+  452 17.25 70 17.5 Center F3F6FBFF すべて終了
 
 == ja-desktop-active
 text Caption Ellipsis 148 | 操作中 · Agent #2 | Agent #2 in control
 text Button Whole 92 | 取り戻す | Take back
-text Button Ellipsis 295.5 | デスクトップ全体 | Entire desktop
-text Caption Ellipsis 295.5 | 操作中 · Agent #2 · PID 41202 · existing seat | Control - Agent #2 - PID 41202 - existing seat
-text Button Whole 104 | 取り戻す | Take back
+text Caption Whole 72 | #2 | #2
+text Caption Whole 232 | デスクトップ全体 | Desktop
+text Caption Whole 72 | 操作中 | Control
+text Button Whole 44 | 一覧 | List
+text Button Whole 72 | 取り戻す | Take back
 surface Point(370.0, 16.0)
-card 370 16 540 58
-button TakeAll 778 29 116 32
+card 370 16 540 52
+button ToggleList 751 26 56 32
+button Take(1) 814 26 84 32
 layer
-  0 0 540 58 shadow 00000066 44 16
-  0 0 540 58 shadow 0000004D 9 2
-  0 0 540 58 fill 111924FF r20
-  0 0 540 58 border 1 8E6D38FF r20
-  16 12 34 34 fill 393022FF r9.52
-  23 19 20 20 Display FFA317FF
-  62 12.25 295.5 17.5 Start F3F6FBFF デスクトップ全体
-  62 30.75 295.5 15 Start FFA317FF 操作中 · Agent #2 · PID 41202 · existing seat
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #2
+  63 18.5 232 15 Start F3F6FBFF デスクトップ全体
+  302 18.5 72 15 Start FFA317FF 操作中
 layer
-  369.5 21.5 7.5 15 Center ACB8C9FF 4
-  377 21.5 4 15 Center ACB8C9FF :
-  381 21.5 7.5 15 Center ACB8C9FF 0
-  388.5 21.5 7.5 15 Center ACB8C9FF 5
+  381 10 56 32 fill 243041FF r9
+  381 10 56 32 border 1 3E4958FF r9
+  387 17.25 44 17.5 Center F3F6FBFF 一覧
 layer
-  408 13 116 32 fill 243041FF r9
-  408 13 116 32 border 1 3E4958FF r9
-  414 20.25 104 17.5 Center F3F6FBFF 取り戻す
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 取り戻す
 
 == ja-viewing
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
-text Caption Ellipsis 295.5 | 閲覧中 · 5.1 · Agent #2 · PID 41202 · view screen | View - 5.1 - Agent #2 - PID 41202 - view screen
-text Button Whole 104 | 閲覧を終了 | Stop viewing
+text Caption Whole 72 | #2 | #2
+text Caption Ellipsis 232 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Whole 72 | 閲覧中 | View
+text Button Whole 44 | 一覧 | List
+text Button Whole 72 | 閲覧を終了 | Stop viewing
 surface Point(370.0, 16.0)
-card 370 16 540 58
-button Take(1) 778 29 116 32
+card 370 16 540 52
+button ToggleList 751 26 56 32
+button Take(1) 814 26 84 32
 layer
-  0 0 540 58 shadow 00000066 44 16
-  0 0 540 58 shadow 0000004D 9 2
-  0 0 540 58 fill 111924FF r20
-  0 0 540 58 border 1 4972A0FF r20
-  16 12 34 34 fill 1F3249FF r9.52
-  23 19 20 20 Eye 64AEFFFF
-  62 12.25 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 30.75 295.5 15 Start 64AEFFFF 閲覧中 · 5.1 · Agent #2 · PID 41202 · view screen
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 4972A0FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 64AEFFFF r7.5
+  12 18.5 44 15 Center F3F6FBFF #2
+  63 18.5 232 15 Start F3F6FBFF org.mozilla.firefox
+  302 18.5 72 15 Start 64AEFFFF 閲覧中
 layer
-  369.5 21.5 7.5 15 Center ACB8C9FF 4
-  377 21.5 4 15 Center ACB8C9FF :
-  381 21.5 7.5 15 Center ACB8C9FF 0
-  388.5 21.5 7.5 15 Center ACB8C9FF 5
+  381 10 56 32 fill 243041FF r9
+  381 10 56 32 border 1 3E4958FF r9
+  387 17.25 44 17.5 Center F3F6FBFF 一覧
 layer
-  408 13 116 32 fill 243041FF r9
-  408 13 116 32 border 1 3E4958FF r9
-  414 20.25 104 17.5 Center F3F6FBFF 閲覧を終了
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 閲覧を終了
 
 == ja-notice
-text Body Ellipsis 300 | 許可を取り消しました | Control returned
+text Body Whole 300 | 許可を取り消しました | 許可を取り消しました
 surface Point(370.0, 16.0)
 card 462 16 356 41.5
 layer
@@ -885,20 +865,21 @@ text Body Whole 416 | エージェント専用のポインターとキーボー�
 text Body Whole 416 | アプリが対応していない場合は、 | アプリが対応していない場合は、
 text Body Whole 416 | あなた自身の入力と同じように届きます | あなた自身の入力と同じように届きます
 text Body Whole 416 | 画面の閲覧は含みません | 画面の閲覧は含みません
-text Caption Whole 306 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 306 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 416 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 123 | 拒否 | Deny
 text Button Whole 257 | 操作を許可 | Allow control
 surface Point(16.0, 16.0)
-card 16 16 464 430
-button Deny 40 376 135 46
-button Allow 187 376 269 46
+card 16 16 464 447
+button Deny 40 393 135 46
+button Allow 187 393 269 46
 layer
-  0 0 464 430 shadow 00000066 44 16
-  0 0 464 430 shadow 0000004D 9 2
-  0 0 464 430 fill 111924FF r22
-  0 0 464 430 border 1 237475FF r22
+  0 0 464 447 shadow 00000066 44 16
+  0 0 464 447 shadow 0000004D 9 2
+  0 0 464 447 fill 111924FF r22
+  0 0 464 447 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 28.375 352 21.25 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -915,7 +896,8 @@ layer
   24 236.5 416 17.5 Start ACB8C9FF アプリが対応していない場合は、
   24 258 416 17.5 Start ACB8C9FF あなた自身の入力と同じように届きます
   24 279.5 416 17.5 Start ACB8C9FF 画面の閲覧は含みません
-  24 327 306 15 Start ACB8C9FF 許可すると 5 分間有効
+  24 327 306 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 344 416 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
 layer
   24 315 416 4 fill 2B384AFF r2
   24 315 332.79998779296875 4 fill 08D4B3FF r2
@@ -925,13 +907,13 @@ layer
   417.5 327 7.5 15 Center F3F6FBFF 4
   428 327 12 15 Start F3F6FBFF 秒
 layer
-  24 360 135 46 fill 243041FF r12
-  24 360 135 46 border 1 3E4958FF r12
-  30 374.25 123 17.5 Center F3F6FBFF 拒否
+  24 377 135 46 fill 243041FF r12
+  24 377 135 46 border 1 3E4958FF r12
+  30 391.25 123 17.5 Center F3F6FBFF 拒否
 layer
-  171 360 269 46 fill 08D4B3FF r12
-  171 360 269 46 border 1 26D9BCFF r12
-  177 374.25 257 17.5 Center 07161CFF 操作を許可
+  171 377 269 46 fill 08D4B3FF r12
+  171 377 269 46 border 1 26D9BCFF r12
+  177 391.25 257 17.5 Center 07161CFF 操作を許可
 
 == ja-narrowest
 text Caption Ellipsis 148 | 操作中 · Agent #2 | Agent #2 in control
@@ -946,26 +928,30 @@ text Body Whole 368 | 許可中は、あなたはアプリを操作できませ�
 text Body Whole 368 | アプリには、あなた自身の入力と同じように届きます | アプリには、あなた自身の入力と同じように届きます
 text Body Whole 368 | 画面の閲覧は含みません | 画面の閲覧は含みません
 text Caption Whole 344 | 許可すると「終了予定」の許可は終了します | Allowing this ends the grants marked "Ends".
-text Caption Whole 258 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 258 | 最長 30 分（延長できます） | 最長 30 分（延長できます）
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 368 | 5 分使われないか、10 分離席すると終了 | 5 分使われないか、10 分離席すると終了
 text Button Whole 123 | 拒否 | Deny
 text Button Whole 209 | 切り替えて許可 | Switch and allow
-text Button Ellipsis 171.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 171.5 | 終了予定 · 3.1 · separate seat | Ends - 3.1 - separate seat
-text Caption Whole 171.5 | Agent #2 · PID 41202 | Agent #2 - PID 41202
-text Button Whole 104 | 取り戻す | Take back
+text Caption Whole 72 | #2 | #2
+text Caption Ellipsis 108 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 72 | 操作中 | Control
+text Button Whole 72 | 取り戻す | Take back
+text Caption Whole 341 | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+text Caption Whole 341 | Agent #2 · PID 41202 · separate seat | Agent #2 - PID 41202 - separate seat
+text Caption Whole 341 | 終了予定 | 終了予定
 surface Point(16.0, 16.0)
-card 16 16 416 459.5
-card 16 485.5 416 73.5
-button Deny 40 405.5 135 46
-button Allow 187 405.5 221 46
-button Take(1) 300 506.25 116 32
+card 16 16 416 476.5
+card 16 502.5 416 113
+button Deny 40 422.5 135 46
+button Allow 187 422.5 221 46
+button Take(1) 336 512.5 84 32
 layer
-  0 0 416 459.5 shadow 00000066 44 16
-  0 0 416 459.5 shadow 0000004D 9 2
-  0 0 416 459.5 fill 111924FF r22
-  0 0 416 459.5 border 1 7A633EFF r22
+  0 0 416 476.5 shadow 00000066 44 16
+  0 0 416 476.5 shadow 0000004D 9 2
+  0 0 416 476.5 fill 111924FF r22
+  0 0 416 476.5 border 1 7A633EFF r22
   24 24 48 48 fill 393022FF r13.44
   34 34 28 28 Display FFA317FF
   88 28.375 304 21.25 Start F3F6FBFF デスクトップの操作を許可しますか？
@@ -984,16 +970,20 @@ layer
   24 293.5 368 33 fill 292723FF r14
   24 293.5 368 33 border 1 584220FF r14
   36 302.5 344 15 Start FFA317FF 許可すると「終了予定」の許可は終了します
-  24 356.5 258 15 Start ACB8C9FF 許可すると 5 分間有効
-  0 469.5 416 73.5 shadow 00000066 44 16
-  0 469.5 416 73.5 shadow 0000004D 9 2
-  0 469.5 416 73.5 fill 111924FF r20
-  0 469.5 416 73.5 border 1 1F837EFF r20
-  16 489.25 34 34 fill 0F393CFF r9.52
-  23 496.25 20 20 Pointer 08D4B3FF
-  62 481.5 171.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 500 171.5 15 Start FFA317FF 終了予定 · 3.1 · separate seat
-  62 516 171.5 15 Start ACB8C9FF Agent #2 · PID 41202
+  24 356.5 258 15 Start ACB8C9FF 最長 30 分（延長できます）
+  24 373.5 368 15 Start ACB8C9FF 5 分使われないか、10 分離席すると終了
+  0 486.5 416 113 shadow 00000066 44 16
+  0 486.5 416 113 shadow 0000004D 9 2
+  0 486.5 416 113 fill 111924FF r16
+  0 486.5 416 113 border 1 1F837EFF r16
+  12 502.5 44 20 fill 1A2432FF r7.5
+  12 502.5 44 20 border 1 08D4B3FF r7.5
+  12 505 44 15 Center F3F6FBFF #2
+  63 505 108 15 Start F3F6FBFF org.gnome.TextEditor
+  178 505 72 15 Start 08D4B3FF 操作中
+  63 536.5 341 15 Start ACB8C9FF Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+  63 555.5 341 15 Start ACB8C9FF Agent #2 · PID 41202 · separate seat
+  63 574.5 341 15 Start ACB8C9FF 終了予定
 layer
   24 344.5 368 4 fill 2B384AFF r2
   24 344.5 294.3999938964844 4 fill FFA317FF r2
@@ -1003,22 +993,677 @@ layer
   369.5 356.5 7.5 15 Center F3F6FBFF 4
   380 356.5 12 15 Start F3F6FBFF 秒
 layer
-  24 389.5 135 46 fill 243041FF r12
-  24 389.5 135 46 border 1 3E4958FF r12
-  30 403.75 123 17.5 Center F3F6FBFF 拒否
+  24 406.5 135 46 fill 243041FF r12
+  24 406.5 135 46 border 1 3E4958FF r12
+  30 420.75 123 17.5 Center F3F6FBFF 拒否
 layer
-  171 389.5 221 46 fill FFA317FF r12
-  171 389.5 221 46 border 1 FFAE33FF r12
-  177 403.75 209 17.5 Center 07161CFF 切り替えて許可
+  171 406.5 221 46 fill FFA317FF r12
+  171 406.5 221 46 border 1 FFAE33FF r12
+  177 420.75 209 17.5 Center 07161CFF 切り替えて許可
 layer
-  245.5 498.75 7.5 15 Center ACB8C9FF 4
-  253 498.75 4 15 Center ACB8C9FF :
-  257 498.75 7.5 15 Center ACB8C9FF 0
-  264.5 498.75 7.5 15 Center ACB8C9FF 5
+  320 496.5 84 32 fill 243041FF r9
+  320 496.5 84 32 border 1 3E4958FF r9
+  326 503.75 72 17.5 Center F3F6FBFF 取り戻す
+
+== ja-joint-window
+text Title Whole 428 | ウィンドウの閲覧と操作を | ウィンドウの閲覧と操作を
+text Title Whole 428 | 許可しますか？ | 許可しますか？
+text Caption Ellipsis 428 | Agent #7 · PID 41207 · separate seat | Agent #7 - PID 41207 - separate seat
+text Name Ellipsis 410 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 410 | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+text Body Whole 492 | このウィンドウの表示内容を画像で取得できます | このウィンドウの表示内容を画像で取得できます
+text Body Whole 492 | このウィンドウでクリック、スクロール、キー入力ができます | このウィンドウでクリック、スクロール、キー入力ができます
+text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作できません | 許可中は、あなたはこのウィンドウを操作できません
+text Body Whole 492 | エージェント専用のポインターとキーボードを使います | エージェント専用のポインターとキーボードを使います
+text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
+text Caption Whole 28 | 残り |
+text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
+text Button Whole 170 | 拒否 | Deny
+text Button Whole 286 | 閲覧と操作を許可 | Allow viewing and control
+surface Point(370.0, 16.0)
+card 370 16 540 458.5
+button Deny 394 404.5 182 46
+button Allow 588 404.5 298 46
 layer
-  284 490.25 116 32 fill 243041FF r9
-  284 490.25 116 32 border 1 3E4958FF r9
-  290 497.5 104 17.5 Center F3F6FBFF 取り戻す
+  0 0 540 458.5 shadow 00000066 44 16
+  0 0 540 458.5 shadow 0000004D 9 2
+  0 0 540 458.5 fill 111924FF r22
+  0 0 540 458.5 border 1 237475FF r22
+  24 40.5 48 48 fill 0F393CFF r13.44
+  34 50.5 28 28 Pointer 08D4B3FF
+  88 24 428 30 Start F3F6FBFF ウィンドウの閲覧と操作を
+  88 57 428 30 Start F3F6FBFF 許可しますか？
+  88 90 428 15 Start ACB8C9FF Agent #7 · PID 41207 · separate seat
+  24 123 492 64 fill 1A2432FF r14
+  24 123 492 64 border 1 324053FF r14
+  38 135 40 40 fill 2B3440FF r11.2
+  46.5 143.5 23 23 Window ACB8C9FF
+  92 135.875 410 21.25 Start F3F6FBFF org.gnome.TextEditor
+  92 159.125 410 15 Start ACB8C9FF Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+  24 205 492 17.5 Start F3F6FBFF このウィンドウの表示内容を画像で取得できます
+  24 226.5 492 17.5 Start F3F6FBFF このウィンドウでクリック、スクロール、キー入力ができます
+  24 248 492 17.5 Start ACB8C9FF 許可中は、あなたはこのウィンドウを操作できません
+  24 269.5 492 17.5 Start ACB8C9FF エージェント専用のポインターとキーボードを使います
+  24 291 492 17.5 Start ACB8C9FF アプリが対応していない場合は、あなた自身の入力と同じように届きます
+  24 338.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 355.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
+layer
+  24 326.5 492 4 fill 2B384AFF r2
+  24 326.5 393.6000061035156 4 fill 08D4B3FF r2
+layer
+  455 338.5 28 15 End F3F6FBFF 残り
+  486 338.5 7.5 15 Center F3F6FBFF 2
+  493.5 338.5 7.5 15 Center F3F6FBFF 4
+  504 338.5 12 15 Start F3F6FBFF 秒
+layer
+  24 388.5 182 46 fill 243041FF r12
+  24 388.5 182 46 border 1 3E4958FF r12
+  30 402.75 170 17.5 Center F3F6FBFF 拒否
+layer
+  218 388.5 298 46 fill 08D4B3FF r12
+  218 388.5 298 46 border 1 26D9BCFF r12
+  224 402.75 286 17.5 Center 07161CFF 閲覧と操作を許可
+
+== ja-joint-desktop
+text Title Whole 428 | デスクトップの閲覧と操作を | デスクトップの閲覧と操作を
+text Title Whole 428 | 許可しますか？ | 許可しますか？
+text Caption Ellipsis 428 | Agent #7 · PID 41207 · existing seat | Agent #7 - PID 41207 - existing seat
+text Name Whole 410 | デスクトップ全体 | Entire desktop
+text Caption Whole 410 | すべてのディスプレイ | All displays
+text Body Whole 492 | すべてのディスプレイの表示内容を画像で取得できます | すべてのディスプレイの表示内容を画像で取得できます
+text Body Whole 492 | すべてのアプリでクリック、スクロール、キー入力ができます | すべてのアプリでクリック、スクロール、キー入力ができます
+text Body Whole 492 | 許可中は、あなたはアプリを操作できません | 許可中は、あなたはアプリを操作できません
+text Body Whole 492 | アプリには、あなた自身の入力と同じように届きます | アプリには、あなた自身の入力と同じように届きます
+text Caption Whole 382 | 最長 30 分（延長できます） | 最長 30 分（延長できます）
+text Caption Whole 28 | 残り |
+text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 5 分使われないか、10 分離席すると終了 | 5 分使われないか、10 分離席すると終了
+text Button Whole 170 | 拒否 | Deny
+text Button Whole 286 | 閲覧と操作を許可 | Allow viewing and control
+surface Point(370.0, 16.0)
+card 370 16 540 437
+button Deny 394 383 182 46
+button Allow 588 383 298 46
+layer
+  0 0 540 437 shadow 00000066 44 16
+  0 0 540 437 shadow 0000004D 9 2
+  0 0 540 437 fill 111924FF r22
+  0 0 540 437 border 1 7A633EFF r22
+  24 40.5 48 48 fill 393022FF r13.44
+  34 50.5 28 28 Display FFA317FF
+  88 24 428 30 Start F3F6FBFF デスクトップの閲覧と操作を
+  88 57 428 30 Start F3F6FBFF 許可しますか？
+  88 90 428 15 Start ACB8C9FF Agent #7 · PID 41207 · existing seat
+  24 123 492 64 fill 1A2432FF r14
+  24 123 492 64 border 1 324053FF r14
+  38 135 40 40 fill 2B3440FF r11.2
+  46.5 143.5 23 23 Display ACB8C9FF
+  92 135.875 410 21.25 Start F3F6FBFF デスクトップ全体
+  92 159.125 410 15 Start ACB8C9FF すべてのディスプレイ
+  24 205 492 17.5 Start F3F6FBFF すべてのディスプレイの表示内容を画像で取得できます
+  24 226.5 492 17.5 Start F3F6FBFF すべてのアプリでクリック、スクロール、キー入力ができます
+  24 248 492 17.5 Start ACB8C9FF 許可中は、あなたはアプリを操作できません
+  24 269.5 492 17.5 Start ACB8C9FF アプリには、あなた自身の入力と同じように届きます
+  24 317 382 15 Start ACB8C9FF 最長 30 分（延長できます）
+  24 334 492 15 Start ACB8C9FF 5 分使われないか、10 分離席すると終了
+layer
+  24 305 492 4 fill 2B384AFF r2
+  24 305 393.6000061035156 4 fill FFA317FF r2
+layer
+  455 317 28 15 End F3F6FBFF 残り
+  486 317 7.5 15 Center F3F6FBFF 2
+  493.5 317 7.5 15 Center F3F6FBFF 4
+  504 317 12 15 Start F3F6FBFF 秒
+layer
+  24 367 182 46 fill 243041FF r12
+  24 367 182 46 border 1 3E4958FF r12
+  30 381.25 170 17.5 Center F3F6FBFF 拒否
+layer
+  218 367 298 46 fill FFA317FF r12
+  218 367 298 46 border 1 FFAE33FF r12
+  224 381.25 286 17.5 Center 07161CFF 閲覧と操作を許可
+
+== ja-joint-narrow
+text Name Whole 304 | デスクトップの閲覧と操作を | デスクトップの閲覧と操作を
+text Name Whole 304 | 許可しますか？ | 許可しますか？
+text Caption Ellipsis 304 | Agent #7 · PID 41207 · existing seat | Agent #7 - PID 41207 - existing seat
+text Name Whole 286 | デスクトップ全体 | Entire desktop
+text Caption Whole 286 | すべてのディスプレイ | All displays
+text Body Whole 368 | すべてのディスプレイの表示内容を画像で取得できます | すべてのディスプレイの表示内容を画像で取得できます
+text Body Whole 368 | すべてのアプリでクリック、スクロール、 | すべてのアプリでクリック、スクロール、
+text Body Whole 368 | キー入力ができます | キー入力ができます
+text Body Whole 368 | 許可中は、あなたはアプリを操作できません | 許可中は、あなたはアプリを操作できません
+text Body Whole 368 | アプリには、あなた自身の入力と同じように届きます | アプリには、あなた自身の入力と同じように届きます
+text Caption Whole 258 | 最長 30 分（延長できます） | 最長 30 分（延長できます）
+text Caption Whole 28 | 残り |
+text Caption Whole 34 | 秒 | s left
+text Caption Whole 368 | 5 分使われないか、10 分離席すると終了 | 5 分使われないか、10 分離席すると終了
+text Button Whole 92 | 拒否 | Deny
+text Button Whole 240 | 閲覧と操作を許可 | Allow viewing and control
+surface Point(16.0, 16.0)
+card 16 16 416 441
+button Deny 40 387 104 46
+button Allow 156 387 252 46
+layer
+  0 0 416 441 shadow 00000066 44 16
+  0 0 416 441 shadow 0000004D 9 2
+  0 0 416 441 fill 111924FF r22
+  0 0 416 441 border 1 7A633EFF r22
+  24 31.75 48 48 fill 393022FF r13.44
+  34 41.75 28 28 Display FFA317FF
+  88 24 304 21.25 Start F3F6FBFF デスクトップの閲覧と操作を
+  88 48.25 304 21.25 Start F3F6FBFF 許可しますか？
+  88 72.5 304 15 Start ACB8C9FF Agent #7 · PID 41207 · existing seat
+  24 105.5 368 64 fill 1A2432FF r14
+  24 105.5 368 64 border 1 324053FF r14
+  38 117.5 40 40 fill 2B3440FF r11.2
+  46.5 126 23 23 Display ACB8C9FF
+  92 118.375 286 21.25 Start F3F6FBFF デスクトップ全体
+  92 141.625 286 15 Start ACB8C9FF すべてのディスプレイ
+  24 187.5 368 17.5 Start F3F6FBFF すべてのディスプレイの表示内容を画像で取得できます
+  24 209 368 17.5 Start F3F6FBFF すべてのアプリでクリック、スクロール、
+  24 230.5 368 17.5 Start F3F6FBFF キー入力ができます
+  24 252 368 17.5 Start ACB8C9FF 許可中は、あなたはアプリを操作できません
+  24 273.5 368 17.5 Start ACB8C9FF アプリには、あなた自身の入力と同じように届きます
+  24 321 258 15 Start ACB8C9FF 最長 30 分（延長できます）
+  24 338 368 15 Start ACB8C9FF 5 分使われないか、10 分離席すると終了
+layer
+  24 309 368 4 fill 2B384AFF r2
+  24 309 294.3999938964844 4 fill FFA317FF r2
+layer
+  331 321 28 15 End F3F6FBFF 残り
+  362 321 7.5 15 Center F3F6FBFF 2
+  369.5 321 7.5 15 Center F3F6FBFF 4
+  380 321 12 15 Start F3F6FBFF 秒
+layer
+  24 371 104 46 fill 243041FF r12
+  24 371 104 46 border 1 3E4958FF r12
+  30 385.25 92 17.5 Center F3F6FBFF 拒否
+layer
+  140 371 252 46 fill FFA317FF r12
+  140 371 252 46 border 1 FFAE33FF r12
+  146 385.25 240 17.5 Center 07161CFF 閲覧と操作を許可
+
+== ja-compact
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 168 | Claude | Claude
+text Caption Ellipsis 38 | 操作中 | in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Ellipsis 116 | Claude | Claude
+text Caption Ellipsis 100 | Claude | Claude
+text Caption Ellipsis 125 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 72 | 操作中 | Control
+text Button Whole 44 | 一覧 | List
+text Button Whole 72 | 取り戻す | Take back
+surface Point(370.0, 16.0)
+card 370 16 540 52
+button ToggleList 751 26 56 32
+button Take(9) 814 26 84 32
+layer
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 1F837EFF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 08D4B3FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 100 15 Start ACB8C9FF Claude
+  170 18.5 125 15 Start F3F6FBFF org.gnome.TextEditor
+  302 18.5 72 15 Start 08D4B3FF 操作中
+layer
+  381 10 56 32 fill 243041FF r9
+  381 10 56 32 border 1 3E4958FF r9
+  387 17.25 44 17.5 Center F3F6FBFF 一覧
+layer
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 取り戻す
+
+== ja-compact-desktop-narrow
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 168 | Claude | Claude
+text Caption Ellipsis 38 | 操作中 | in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Ellipsis 116 | Claude | Claude
+text Caption Whole 96 | デスクトップ全体 | Desktop
+text Caption Whole 72 | 閲覧・操作中 | View + control
+text Button Whole 44 | 一覧 | List
+text Button Whole 72 | 取り戻す | Take back
+surface Point(16.0, 16.0)
+card 16 16 416 52
+button ToggleList 273 26 56 32
+button Take(9) 336 26 84 32
+layer
+  0 0 416 52 shadow 00000066 44 16
+  0 0 416 52 shadow 0000004D 9 2
+  0 0 416 52 fill 111924FF r16
+  0 0 416 52 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 96 15 Start F3F6FBFF デスクトップ全体
+  166 18.5 72 15 Start FFA317FF 閲覧・操作中
+layer
+  257 10 56 32 fill 243041FF r9
+  257 10 56 32 border 1 3E4958FF r9
+  263 17.25 44 17.5 Center F3F6FBFF 一覧
+layer
+  320 10 84 32 fill 243041FF r9
+  320 10 84 32 border 1 3E4958FF r9
+  326 17.25 72 17.5 Center F3F6FBFF 取り戻す
+
+== ja-compact-desktop-open
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 168 | Claude | Claude
+text Caption Ellipsis 38 | 操作中 | in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Ellipsis 116 | Claude | Claude
+text Caption Whole 96 | デスクトップ全体 | Desktop
+text Caption Whole 72 | 閲覧・操作中 | View + control
+text Button Whole 44 | 閉じる | Close
+text Button Whole 72 | 取り戻す | Take back
+text Caption Whole 341 | デスクトップ全体 · Agent #7 · PID 41207 ·  | ???????? - Agent #7 - PID 41207 -
+text Caption Whole 341 | separate seat | separate seat
+surface Point(16.0, 16.0)
+card 16 16 416 94
+button ToggleList 273 26 56 32
+button Take(9) 336 26 84 32
+layer
+  0 0 416 94 shadow 00000066 44 16
+  0 0 416 94 shadow 0000004D 9 2
+  0 0 416 94 fill 111924FF r16
+  0 0 416 94 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 96 15 Start F3F6FBFF デスクトップ全体
+  166 18.5 72 15 Start FFA317FF 閲覧・操作中
+  63 50 341 15 Start ACB8C9FF デスクトップ全体 · Agent #7 · PID 41207 ·
+  63 69 341 15 Start ACB8C9FF separate seat
+layer
+  257 10 56 32 fill 243041FF r9
+  257 10 56 32 border 1 3E4958FF r9
+  263 17.25 44 17.5 Center F3F6FBFF 閉じる
+layer
+  320 10 84 32 fill 243041FF r9
+  320 10 84 32 border 1 3E4958FF r9
+  326 17.25 72 17.5 Center F3F6FBFF 取り戻す
+
+== ja-compact-pair
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 168 | Claude | Claude
+text Caption Ellipsis 38 | 操作中 | in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Ellipsis 116 | Claude | Claude
+text Caption Ellipsis 100 | Claude | Claude
+text Caption Ellipsis 125 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 72 | 閲覧・操作中 | View + control
+text Button Whole 44 | 一覧 | List
+text Button Whole 72 | 取り戻す | Take back
+surface Point(370.0, 16.0)
+card 370 16 540 52
+button ToggleList 751 26 56 32
+button Take(9) 814 26 84 32
+layer
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 1F837EFF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 08D4B3FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 100 15 Start ACB8C9FF Claude
+  170 18.5 125 15 Start F3F6FBFF org.gnome.TextEditor
+  302 18.5 72 15 Start 08D4B3FF 閲覧・操作中
+layer
+  381 10 56 32 fill 243041FF r9
+  381 10 56 32 border 1 3E4958FF r9
+  387 17.25 44 17.5 Center F3F6FBFF 一覧
+layer
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 取り戻す
+
+== ja-partial
+text Caption Ellipsis 148 | 操作中 · Agent #7 | Agent #7 in control
+text Button Whole 92 | 取り戻す | Take back
+text Title Whole 428 | ウィンドウの操作を許可しますか？ | Allow window control?
+text Caption Ellipsis 428 | Agent #8 · PID 41208 · separate seat | Agent #8 - PID 41208 - separate seat
+text Name Ellipsis 410 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 410 | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+text Body Whole 492 | このウィンドウでクリック、スクロール、キー入力ができます | このウィンドウでクリック、スクロール、キー入力ができます
+text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作できません | 許可中は、あなたはこのウィンドウを操作できません
+text Body Whole 492 | エージェント専用のポインターとキーボードを使います | エージェント専用のポインターとキーボードを使います
+text Body Whole 492 | アプリが対応していない場合は、あなた自身の入力と同じように届きます | アプリが対応していない場合は、あなた自身の入力と同じように届きます
+text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
+text Caption Whole 468 | 許可すると「終了予定」の許可は終了します | Allowing this ends the grants marked "Ends".
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
+text Caption Whole 28 | 残り |
+text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
+text Button Whole 170 | 拒否 | Deny
+text Button Whole 286 | 切り替えて許可 | Switch and allow
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 232 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 72 | 閲覧・操作中 | View + control
+text Button Whole 72 | 取り戻す | Take back
+text Caption Whole 465 | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+text Caption Whole 465 | Agent #7 · PID 41207 · separate seat | Agent #7 - PID 41207 - separate seat
+text Caption Whole 465 | 操作のみ終了予定 | 操作のみ終了予定
+surface Point(370.0, 16.0)
+card 370 16 540 476.5
+card 370 502.5 540 113
+button Deny 394 422.5 182 46
+button Allow 588 422.5 298 46
+button Take(9) 814 512.5 84 32
+layer
+  0 0 540 476.5 shadow 00000066 44 16
+  0 0 540 476.5 shadow 0000004D 9 2
+  0 0 540 476.5 fill 111924FF r22
+  0 0 540 476.5 border 1 237475FF r22
+  24 24 48 48 fill 0F393CFF r13.44
+  34 34 28 28 Pointer 08D4B3FF
+  88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
+  88 57 428 15 Start ACB8C9FF Agent #8 · PID 41208 · separate seat
+  24 90 492 64 fill 1A2432FF r14
+  24 90 492 64 border 1 324053FF r14
+  38 102 40 40 fill 2B3440FF r11.2
+  46.5 110.5 23 23 Window ACB8C9FF
+  92 102.875 410 21.25 Start F3F6FBFF org.gnome.TextEditor
+  92 126.125 410 15 Start ACB8C9FF Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+  24 172 492 17.5 Start F3F6FBFF このウィンドウでクリック、スクロール、キー入力ができます
+  24 193.5 492 17.5 Start ACB8C9FF 許可中は、あなたはこのウィンドウを操作できません
+  24 215 492 17.5 Start ACB8C9FF エージェント専用のポインターとキーボードを使います
+  24 236.5 492 17.5 Start ACB8C9FF アプリが対応していない場合は、あなた自身の入力と同じように届きます
+  24 258 492 17.5 Start ACB8C9FF 画面の閲覧は含みません
+  24 293.5 492 33 fill 292723FF r14
+  24 293.5 492 33 border 1 584220FF r14
+  36 302.5 468 15 Start FFA317FF 許可すると「終了予定」の許可は終了します
+  24 356.5 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 373.5 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
+  0 486.5 540 113 shadow 00000066 44 16
+  0 486.5 540 113 shadow 0000004D 9 2
+  0 486.5 540 113 fill 111924FF r16
+  0 486.5 540 113 border 1 1F837EFF r16
+  12 502.5 44 20 fill 1A2432FF r7.5
+  12 502.5 44 20 border 1 08D4B3FF r7.5
+  12 505 44 15 Center F3F6FBFF #7
+  63 505 232 15 Start F3F6FBFF org.gnome.TextEditor
+  302 505 72 15 Start 08D4B3FF 閲覧・操作中
+  63 536.5 465 15 Start ACB8C9FF Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+  63 555.5 465 15 Start ACB8C9FF Agent #7 · PID 41207 · separate seat
+  63 574.5 465 15 Start ACB8C9FF 操作のみ終了予定
+layer
+  24 344.5 492 4 fill 2B384AFF r2
+  24 344.5 393.6000061035156 4 fill 08D4B3FF r2
+layer
+  455 356.5 28 15 End F3F6FBFF 残り
+  486 356.5 7.5 15 Center F3F6FBFF 2
+  493.5 356.5 7.5 15 Center F3F6FBFF 4
+  504 356.5 12 15 Start F3F6FBFF 秒
+layer
+  24 406.5 182 46 fill 243041FF r12
+  24 406.5 182 46 border 1 3E4958FF r12
+  30 420.75 170 17.5 Center F3F6FBFF 拒否
+layer
+  218 406.5 298 46 fill 08D4B3FF r12
+  218 406.5 298 46 border 1 26D9BCFF r12
+  224 420.75 286 17.5 Center 07161CFF 切り替えて許可
+layer
+  444 496.5 84 32 fill 243041FF r9
+  444 496.5 84 32 border 1 3E4958FF r9
+  450 503.75 72 17.5 Center F3F6FBFF 取り戻す
+
+== ja-open
+text Caption Ellipsis 148 | 操作中 · Agent #2 | Agent #2 in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Whole 365 | 操作 1 件 · 閲覧 2 件 | Control 1 - View 2
+text Button Whole 44 | 閉じる | Close
+text Button Whole 70 | すべて終了 | Stop all
+text Button Ellipsis 352 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 352 | Agent #2 · PID 41202 | Agent #2 - PID 41202
+text Button Whole 104 | 取り戻す | Take back
+text Caption Ellipsis 475 | 操作中 · 3.1 · separate seat | Control - 3.1 - separate seat
+text Button Ellipsis 352 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Whole 352 | Agent #3 · PID 41203 | Agent #3 - PID 41203
+text Button Whole 104 | 閲覧を終了 | Stop viewing
+text Caption Ellipsis 475 | 閲覧中 · 5.1 | View - 5.1
+text Button Ellipsis 352 | デスクトップ全体 | Entire desktop
+text Caption Ellipsis 475 | 閲覧中 | View
+surface Point(370.0, 16.0)
+card 370 16 540 274
+button ToggleList 753 26 56 32
+button TakeAll 816 26 82 32
+button Take(1) 782 67 116 32
+button Take(2) 782 141 116 32
+button Take(3) 782 215 116 32
+layer
+  0 0 540 274 shadow 00000066 44 16
+  0 0 540 274 shadow 0000004D 9 2
+  0 0 540 274 fill 111924FF r16
+  0 0 540 274 border 1 1F837EFF r16
+  12 18.5 365 15 Start F3F6FBFF 操作 1 件 · 閲覧 2 件
+  12 50 34 34 fill 0F393CFF r9.52
+  19 57 20 20 Pointer 08D4B3FF
+  53 50.25 352 17.5 Start F3F6FBFF org.gnome.TextEditor
+  53 68.75 352 15 Start ACB8C9FF Agent #2 · PID 41202
+  53 92.5 475 15 Start 08D4B3FF 操作中 · 3.1 · separate seat
+  12 124 34 34 fill 1F3249FF r9.52
+  19 131 20 20 Eye 64AEFFFF
+  53 124.25 352 17.5 Start F3F6FBFF org.mozilla.firefox
+  53 142.75 352 15 Start ACB8C9FF Agent #3 · PID 41203
+  53 166.5 475 15 Start 64AEFFFF 閲覧中 · 5.1
+  12 198 34 34 fill 1F3249FF r9.52
+  19 205 20 20 Eye 64AEFFFF
+  53 198.25 352 17.5 Start F3F6FBFF デスクトップ全体
+  53 216.75 352 15 Start ACB8C9FF Agent #3 · PID 41203
+  53 240.5 475 15 Start 64AEFFFF 閲覧中
+layer
+  383 10 56 32 fill 243041FF r9
+  383 10 56 32 border 1 3E4958FF r9
+  389 17.25 44 17.5 Center F3F6FBFF 閉じる
+layer
+  446 10 82 32 fill 243041FF r9
+  446 10 82 32 border 1 3E4958FF r9
+  452 17.25 70 17.5 Center F3F6FBFF すべて終了
+layer
+  412 51 116 32 fill 243041FF r9
+  412 51 116 32 border 1 3E4958FF r9
+  418 58.25 104 17.5 Center F3F6FBFF 取り戻す
+layer
+  412 125 116 32 fill 243041FF r9
+  412 125 116 32 border 1 3E4958FF r9
+  418 132.25 104 17.5 Center F3F6FBFF 閲覧を終了
+layer
+  412 199 116 32 fill 243041FF r9
+  412 199 116 32 border 1 3E4958FF r9
+  418 206.25 104 17.5 Center F3F6FBFF 閲覧を終了
+
+== ja-closing-extend
+text Caption Ellipsis 148 | 操作中 · Agent #7 | Agent #7 in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Whole 72 | #7 | #7
+text Caption Whole 232 | デスクトップ全体 | Desktop
+text Caption Whole 72 | 操作中 | Control
+text Button Whole 72 | 取り戻す | Take back
+text Caption Whole 465 | デスクトップ全体 · Agent #7 · PID 41207 · existing seat | ???????? - Agent #7 - PID 41207 - existing seat
+text Caption Whole 108 | 使われていません | Not in use
+text Button Whole 72 | 延長 | Extend
+surface Point(370.0, 16.0)
+card 370 16 540 111
+button Take(9) 814 26 84 32
+button Extend(9) 814 85 84 32
+layer
+  0 0 540 111 shadow 00000066 44 16
+  0 0 540 111 shadow 0000004D 9 2
+  0 0 540 111 fill 111924FF r16
+  0 0 540 111 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 232 15 Start F3F6FBFF デスクトップ全体
+  302 18.5 72 15 Start FFA317FF 操作中
+  63 50 465 15 Start ACB8C9FF デスクトップ全体 · Agent #7 · PID 41207 · existing seat
+  63 77.5 108 15 Start FFA317FF 使われていません
+layer
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 取り戻す
+layer
+  178 77.5 7.5 15 Center ACB8C9FF 0
+  185.5 77.5 4 15 Center ACB8C9FF :
+  189.5 77.5 7.5 15 Center ACB8C9FF 4
+  197 77.5 7.5 15 Center ACB8C9FF 5
+layer
+  444 69 84 32 fill 243041FF r9
+  444 69 84 32 border 1 3E4958FF r9
+  450 76.25 72 17.5 Center F3F6FBFF 延長
+
+== ja-closing-unused
+text Caption Ellipsis 148 | 操作中 · Agent #7 | Agent #7 in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Whole 72 | #7 | #7
+text Caption Whole 232 | デスクトップ全体 | Desktop
+text Caption Whole 72 | 操作中 | Control
+text Button Whole 72 | 取り戻す | Take back
+text Caption Whole 465 | デスクトップ全体 · Agent #7 · PID 41207 · existing seat | ???????? - Agent #7 - PID 41207 - existing seat
+text Caption Whole 108 | 使われていません | Not in use
+surface Point(370.0, 16.0)
+card 370 16 540 94
+button Take(9) 814 26 84 32
+layer
+  0 0 540 94 shadow 00000066 44 16
+  0 0 540 94 shadow 0000004D 9 2
+  0 0 540 94 fill 111924FF r16
+  0 0 540 94 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 232 15 Start F3F6FBFF デスクトップ全体
+  302 18.5 72 15 Start FFA317FF 操作中
+  63 50 465 15 Start ACB8C9FF デスクトップ全体 · Agent #7 · PID 41207 · existing seat
+  63 69 108 15 Start FFA317FF 使われていません
+layer
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 取り戻す
+layer
+  178 69 7.5 15 Center ACB8C9FF 0
+  185.5 69 4 15 Center ACB8C9FF :
+  189.5 69 7.5 15 Center ACB8C9FF 4
+  197 69 7.5 15 Center ACB8C9FF 5
+
+== ja-notice-unused
+text Body Whole 300 | 5 分間使われなかったため終了しました | 5 分間使われなかったため終了しました
+surface Point(370.0, 16.0)
+card 462 16 356 41.5
+layer
+  92 0 356 41.5 shadow 00000066 44 16
+  92 0 356 41.5 shadow 0000004D 9 2
+  92 0 356 41.5 fill 111924FF r19
+  92 0 356 41.5 border 1 324053FF r19
+  110 16.75 8 8 fill ACB8C9FF r4
+  130 12 300 17.5 Start F3F6FBFF 5 分間使われなかったため終了しました
+
+== ja-closing-away
+text Caption Ellipsis 148 | 操作中 · Agent #7 | Agent #7 in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Whole 72 | #7 | #7
+text Caption Whole 232 | デスクトップ全体 | Desktop
+text Caption Whole 72 | 操作中 | Control
+text Button Whole 72 | 取り戻す | Take back
+text Caption Whole 465 | デスクトップ全体 · Agent #7 · PID 41207 · existing seat | ???????? - Agent #7 - PID 41207 - existing seat
+text Caption Whole 108 | 入力がありません | No user input
+surface Point(370.0, 16.0)
+card 370 16 540 94
+button Take(9) 814 26 84 32
+layer
+  0 0 540 94 shadow 00000066 44 16
+  0 0 540 94 shadow 0000004D 9 2
+  0 0 540 94 fill 111924FF r16
+  0 0 540 94 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 232 15 Start F3F6FBFF デスクトップ全体
+  302 18.5 72 15 Start FFA317FF 操作中
+  63 50 465 15 Start ACB8C9FF デスクトップ全体 · Agent #7 · PID 41207 · existing seat
+  63 69 108 15 Start FFA317FF 入力がありません
+layer
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 取り戻す
+layer
+  178 69 7.5 15 Center ACB8C9FF 0
+  185.5 69 4 15 Center ACB8C9FF :
+  189.5 69 7.5 15 Center ACB8C9FF 4
+  197 69 7.5 15 Center ACB8C9FF 5
+
+== ja-notice-away
+text Body Whole 300 | 10 分間入力がなかったため終了しました | 10 分間入力がなかったため終了しました
+surface Point(370.0, 16.0)
+card 462 16 356 41.5
+layer
+  92 0 356 41.5 shadow 00000066 44 16
+  92 0 356 41.5 shadow 0000004D 9 2
+  92 0 356 41.5 fill 111924FF r19
+  92 0 356 41.5 border 1 324053FF r19
+  110 16.75 8 8 fill ACB8C9FF r4
+  130 12 300 17.5 Start F3F6FBFF 10 分間入力がなかったため終了しました
+
+== ja-closing-limit
+text Caption Ellipsis 148 | 操作中 · Agent #7 | Agent #7 in control
+text Button Whole 92 | 取り戻す | Take back
+text Caption Whole 72 | #7 | #7
+text Caption Whole 232 | デスクトップ全体 | Desktop
+text Caption Whole 72 | 操作中 | Control
+text Button Whole 72 | 取り戻す | Take back
+text Caption Whole 465 | デスクトップ全体 · Agent #7 · PID 41207 · existing seat | ???????? - Agent #7 - PID 41207 - existing seat
+text Caption Whole 72 | まもなく上限 | Near time limit
+text Button Whole 72 | 延長 | Extend
+surface Point(370.0, 16.0)
+card 370 16 540 111
+button Take(9) 814 26 84 32
+button Extend(9) 814 85 84 32
+layer
+  0 0 540 111 shadow 00000066 44 16
+  0 0 540 111 shadow 0000004D 9 2
+  0 0 540 111 fill 111924FF r16
+  0 0 540 111 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 232 15 Start F3F6FBFF デスクトップ全体
+  302 18.5 72 15 Start FFA317FF 操作中
+  63 50 465 15 Start ACB8C9FF デスクトップ全体 · Agent #7 · PID 41207 · existing seat
+  63 77.5 72 15 Start FFA317FF まもなく上限
+layer
+  444 10 84 32 fill 243041FF r9
+  444 10 84 32 border 1 3E4958FF r9
+  450 17.25 72 17.5 Center F3F6FBFF 取り戻す
+layer
+  142 77.5 7.5 15 Center ACB8C9FF 5
+  149.5 77.5 4 15 Center ACB8C9FF :
+  153.5 77.5 7.5 15 Center ACB8C9FF 0
+  161 77.5 7.5 15 Center ACB8C9FF 0
+layer
+  444 69 84 32 fill 243041FF r9
+  444 69 84 32 border 1 3E4958FF r9
+  450 76.25 72 17.5 Center F3F6FBFF 延長
+
+== ja-notice-limit
+text Body Whole 300 | 上限の 30 分に達しました | 上限の 30 分に達しました
+surface Point(370.0, 16.0)
+card 462 16 356 41.5
+layer
+  92 0 356 41.5 shadow 00000066 44 16
+  92 0 356 41.5 shadow 0000004D 9 2
+  92 0 356 41.5 fill 111924FF r19
+  92 0 356 41.5 border 1 324053FF r19
+  110 16.75 8 8 fill ACB8C9FF r4
+  130 12 300 17.5 Start F3F6FBFF 上限の 30 分に達しました
 
 == ja-named-short
 text Caption Whole 72 | #2 | #2
@@ -1037,34 +1682,37 @@ text Body Whole 492 | 許可中は、あなたはこのウィンドウを操作�
 text Body Whole 492 | アプリには、あなた自身の入力と同じように届きます | アプリには、あなた自身の入力と同じように届きます
 text Body Whole 492 | 画面の閲覧は含みません | 画面の閲覧は含みません
 text Caption Whole 468 | 許可すると「終了予定」の許可は終了します | Allowing this ends the grants marked "Ends".
-text Caption Whole 382 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 382 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 492 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 170 | 拒否 | Deny
 text Button Whole 286 | 切り替えて許可 | Switch and allow
-text Button Whole 356 | 操作中 1 件 · 閲覧中 1 件 | 1 controlled, 1 viewed
-text Button Whole 108 | すべて終了 | Stop all
-text Button Ellipsis 295.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 243.5 | Claude | Claude
-text Caption Ellipsis 295.5 | 終了予定 · 3.1 · PID 41202 · existing seat | Ends - 3.1 - PID 41202 - existing seat
+text Caption Whole 365 | 操作 1 件 · 閲覧 1 件 | Control 1 - View 1
+text Button Whole 70 | すべて終了 | Stop all
+text Button Ellipsis 352 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Ellipsis 193 | Claude | Claude
+text Caption Whole 100 | PID 41202 | PID 41202
 text Button Whole 104 | 取り戻す | Take back
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Ellipsis 475 | 終了予定 · 3.1 · existing seat | Ends - 3.1 - existing seat
+text Button Ellipsis 352 | org.mozilla.firefox | org.mozilla.firefox
 text Caption Whole 72 | #1234 | #1234
-text Caption Ellipsis 295.5 | 閲覧中 · 5.1 · PID 4194304 | View - 5.1 - PID 4194304
+text Caption Whole 100 | PID 4194304 | PID 4194304
 text Button Whole 104 | 閲覧を終了 | Stop viewing
+text Caption Ellipsis 475 | 閲覧中 · 5.1 | View - 5.1
 surface Point(370.0, 16.0)
-card 370 16 540 467
-card 370 493 540 197
-button Deny 394 413 182 46
-button Allow 588 413 298 46
-button TakeAll 774 505 120 32
-button Take(1) 778 561.25 116 32
-button Take(2) 778 631.75 116 32
+card 370 16 540 484
+card 370 510 540 221
+button Deny 394 430 182 46
+button Allow 588 430 298 46
+button TakeAll 816 520 82 32
+button Take(1) 782 566.25 116 32
+button Take(2) 782 650.75 116 32
 layer
-  0 0 540 467 shadow 00000066 44 16
-  0 0 540 467 shadow 0000004D 9 2
-  0 0 540 467 fill 111924FF r22
-  0 0 540 467 border 1 237475FF r22
+  0 0 540 484 shadow 00000066 44 16
+  0 0 540 484 shadow 0000004D 9 2
+  0 0 540 484 fill 111924FF r22
+  0 0 540 484 border 1 237475FF r22
   24 38.5 48 48 fill 0F393CFF r13.44
   34 48.5 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -1086,29 +1734,31 @@ layer
   24 301 492 33 fill 292723FF r14
   24 301 492 33 border 1 584220FF r14
   36 310 468 15 Start FFA317FF 許可すると「終了予定」の許可は終了します
-  24 364 382 15 Start ACB8C9FF 許可すると 5 分間有効
-  0 477 540 197 shadow 00000066 44 16
-  0 477 540 197 shadow 0000004D 9 2
-  0 477 540 197 fill 111924FF r20
-  0 477 540 197 border 1 324053FF r20
-  16 501 8 8 fill 08D4B3FF r4
-  36 496.25 356 17.5 Start F3F6FBFF 操作中 1 件 · 閲覧中 1 件
-  16 544.25 34 34 fill 0F393CFF r9.52
-  23 551.25 20 20 Pointer 08D4B3FF
-  62 531 295.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 552.5 44 20 fill 1A2432FF r7.5
-  62 552.5 44 20 border 1 08D4B3FF r7.5
-  62 555 44 15 Center F3F6FBFF #2
-  114 555 243.5 15 Start F3F6FBFF Claude
-  62 576.5 295.5 15 Start FFA317FF 終了予定 · 3.1 · PID 41202 · existing seat
-  16 614.75 34 34 fill 1F3249FF r9.52
-  23 621.75 20 20 Eye 64AEFFFF
-  62 601.5 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 623 44 20 fill 1A2432FF r7.5
-  62 623 44 20 border 1 64AEFFFF r7.5
-  62 625.5 44 15 Center F3F6FBFF #1234
-  114 625.5 243.5 15 Start F3F6FBFF Claude
-  62 647 295.5 15 Start 64AEFFFF 閲覧中 · 5.1 · PID 4194304
+  24 364 382 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 381 492 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
+  0 494 540 221 shadow 00000066 44 16
+  0 494 540 221 shadow 0000004D 9 2
+  0 494 540 221 fill 111924FF r16
+  0 494 540 221 border 1 1F837EFF r16
+  12 512.5 365 15 Start F3F6FBFF 操作 1 件 · 閲覧 1 件
+  12 549.25 34 34 fill 0F393CFF r9.52
+  19 556.25 20 20 Pointer 08D4B3FF
+  53 544 352 17.5 Start F3F6FBFF org.gnome.TextEditor
+  53 565.5 44 20 fill 1A2432FF r7.5
+  53 565.5 44 20 border 1 08D4B3FF r7.5
+  53 568 44 15 Center F3F6FBFF #2
+  105 568 193 15 Start F3F6FBFF Claude
+  305 568 100 15 Start ACB8C9FF PID 41202
+  53 597 475 15 Start FFA317FF 終了予定 · 3.1 · existing seat
+  12 633.75 34 34 fill 1F3249FF r9.52
+  19 640.75 20 20 Eye 64AEFFFF
+  53 628.5 352 17.5 Start F3F6FBFF org.mozilla.firefox
+  53 650 44 20 fill 1A2432FF r7.5
+  53 650 44 20 border 1 64AEFFFF r7.5
+  53 652.5 44 15 Center F3F6FBFF #1234
+  105 652.5 193 15 Start F3F6FBFF Claude
+  305 652.5 100 15 Start ACB8C9FF PID 4194304
+  53 681.5 475 15 Start 64AEFFFF 閲覧中 · 5.1
 layer
   24 352 492 4 fill 2B384AFF r2
   24 352 393.6000061035156 4 fill 08D4B3FF r2
@@ -1118,35 +1768,25 @@ layer
   493.5 364 7.5 15 Center F3F6FBFF 4
   504 364 12 15 Start F3F6FBFF 秒
 layer
-  24 397 182 46 fill 243041FF r12
-  24 397 182 46 border 1 3E4958FF r12
-  30 411.25 170 17.5 Center F3F6FBFF 拒否
+  24 414 182 46 fill 243041FF r12
+  24 414 182 46 border 1 3E4958FF r12
+  30 428.25 170 17.5 Center F3F6FBFF 拒否
 layer
-  218 397 298 46 fill 08D4B3FF r12
-  218 397 298 46 border 1 26D9BCFF r12
-  224 411.25 286 17.5 Center 07161CFF 切り替えて許可
+  218 414 298 46 fill 08D4B3FF r12
+  218 414 298 46 border 1 26D9BCFF r12
+  224 428.25 286 17.5 Center 07161CFF 切り替えて許可
 layer
-  404 489 120 32 fill 243041FF r9
-  404 489 120 32 border 1 3E4958FF r9
-  410 496.25 108 17.5 Center F3F6FBFF すべて終了
+  446 504 82 32 fill 243041FF r9
+  446 504 82 32 border 1 3E4958FF r9
+  452 511.25 70 17.5 Center F3F6FBFF すべて終了
 layer
-  369.5 553.75 7.5 15 Center ACB8C9FF 4
-  377 553.75 4 15 Center ACB8C9FF :
-  381 553.75 7.5 15 Center ACB8C9FF 0
-  388.5 553.75 7.5 15 Center ACB8C9FF 5
+  412 550.25 116 32 fill 243041FF r9
+  412 550.25 116 32 border 1 3E4958FF r9
+  418 557.5 104 17.5 Center F3F6FBFF 取り戻す
 layer
-  408 545.25 116 32 fill 243041FF r9
-  408 545.25 116 32 border 1 3E4958FF r9
-  414 552.5 104 17.5 Center F3F6FBFF 取り戻す
-layer
-  369.5 624.25 7.5 15 Center ACB8C9FF 3
-  377 624.25 4 15 Center ACB8C9FF :
-  381 624.25 7.5 15 Center ACB8C9FF 2
-  388.5 624.25 7.5 15 Center ACB8C9FF 0
-layer
-  408 615.75 116 32 fill 243041FF r9
-  408 615.75 116 32 border 1 3E4958FF r9
-  414 623 104 17.5 Center F3F6FBFF 閲覧を終了
+  412 634.75 116 32 fill 243041FF r9
+  412 634.75 116 32 border 1 3E4958FF r9
+  418 642 104 17.5 Center F3F6FBFF 閲覧を終了
 surface Point(28.0, 748.0)
 card 28 748 400 40
 button Take(1) 318 754 104 28
@@ -1186,36 +1826,37 @@ text Body Whole 368 | アプリが対応していない場合は、 | アプリ�
 text Body Whole 368 | あなた自身の入力と同じように届きます | あなた自身の入力と同じように届きます
 text Body Whole 368 | 画面の閲覧は含みません | 画面の閲覧は含みません
 text Caption Whole 344 | 許可すると「終了予定」の許可は終了します | Allowing this ends the grants marked "Ends".
-text Caption Whole 258 | 許可すると 5 分間有効 | Lasts 5 minutes once allowed
+text Caption Whole 258 | エージェントが返却するまで有効 | エージェントが返却するまで有効
 text Caption Whole 28 | 残り |
 text Caption Whole 34 | 秒 | s left
+text Caption Whole 368 | 10 分使われないか、30 分離席すると終了 | 10 分使われないか、30 分離席すると終了
 text Button Whole 123 | 拒否 | Deny
 text Button Whole 209 | 切り替えて許可 | Switch and allow
-text Button Whole 232 | 操作中 1 件 · 閲覧中 1 件 | 1 controlled, 1 viewed
-text Button Whole 108 | すべて終了 | Stop all
-text Button Ellipsis 171.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 119.5 | Claude | Claude
-text Caption Ellipsis 171.5 | 終了予定 · 3.1 · existing seat | Ends - 3.1 - existing seat
-text Caption Whole 171.5 | PID 41202 | PID 41202
+text Caption Whole 241 | 操作 1 件 · 閲覧 1 件 | Control 1 - View 1
+text Button Whole 70 | すべて終了 | Stop all
+text Button Ellipsis 228 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Ellipsis 69 | Claude | Claude
+text Caption Whole 100 | PID 41202 | PID 41202
 text Button Whole 104 | 取り戻す | Take back
-text Button Ellipsis 171.5 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Ellipsis 351 | 終了予定 · 3.1 · existing seat | Ends - 3.1 - existing seat
+text Button Ellipsis 228 | org.mozilla.firefox | org.mozilla.firefox
 text Caption Whole 72 | #1234 | #1234
-text Caption Ellipsis 171.5 | 閲覧中 · 5.1 | View - 5.1
-text Caption Whole 171.5 | PID 4194304 | PID 4194304
+text Caption Whole 100 | PID 4194304 | PID 4194304
 text Button Whole 104 | 閲覧を終了 | Stop viewing
+text Caption Ellipsis 351 | 閲覧中 · 5.1 | View - 5.1
 surface Point(16.0, 16.0)
-card 16 16 416 538
-card 16 564 416 229
-button Deny 40 484 135 46
-button Allow 187 484 221 46
-button TakeAll 296 576 120 32
-button Take(1) 300 640.25 116 32
-button Take(2) 300 726.75 116 32
+card 16 16 416 555
+card 16 581 416 221
+button Deny 40 501 135 46
+button Allow 187 501 221 46
+button TakeAll 338 591 82 32
+button Take(1) 304 637.25 116 32
+button Take(2) 304 721.75 116 32
 layer
-  0 0 416 538 shadow 00000066 44 16
-  0 0 416 538 shadow 0000004D 9 2
-  0 0 416 538 fill 111924FF r22
-  0 0 416 538 border 1 237475FF r22
+  0 0 416 555 shadow 00000066 44 16
+  0 0 416 555 shadow 0000004D 9 2
+  0 0 416 555 fill 111924FF r22
+  0 0 416 555 border 1 237475FF r22
   24 34.125 48 48 fill 0F393CFF r13.44
   34 44.125 28 28 Pointer 08D4B3FF
   88 24 304 21.25 Start F3F6FBFF ウィンドウの操作を許可しますか？
@@ -1241,31 +1882,31 @@ layer
   24 372 368 33 fill 292723FF r14
   24 372 368 33 border 1 584220FF r14
   36 381 344 15 Start FFA317FF 許可すると「終了予定」の許可は終了します
-  24 435 258 15 Start ACB8C9FF 許可すると 5 分間有効
-  0 548 416 229 shadow 00000066 44 16
-  0 548 416 229 shadow 0000004D 9 2
-  0 548 416 229 fill 111924FF r20
-  0 548 416 229 border 1 324053FF r20
-  16 572 8 8 fill 08D4B3FF r4
-  36 567.25 232 17.5 Start F3F6FBFF 操作中 1 件 · 閲覧中 1 件
-  16 623.25 34 34 fill 0F393CFF r9.52
-  23 630.25 20 20 Pointer 08D4B3FF
-  62 602 171.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 623.5 44 20 fill 1A2432FF r7.5
-  62 623.5 44 20 border 1 08D4B3FF r7.5
-  62 626 44 15 Center F3F6FBFF #2
-  114 626 119.5 15 Start F3F6FBFF Claude
-  62 647.5 171.5 15 Start FFA317FF 終了予定 · 3.1 · existing seat
-  62 663.5 171.5 15 Start ACB8C9FF PID 41202
-  16 709.75 34 34 fill 1F3249FF r9.52
-  23 716.75 20 20 Eye 64AEFFFF
-  62 688.5 171.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 710 44 20 fill 1A2432FF r7.5
-  62 710 44 20 border 1 64AEFFFF r7.5
-  62 712.5 44 15 Center F3F6FBFF #1234
-  114 712.5 119.5 15 Start F3F6FBFF Claude
-  62 734 171.5 15 Start 64AEFFFF 閲覧中 · 5.1
-  62 750 171.5 15 Start ACB8C9FF PID 4194304
+  24 435 258 15 Start ACB8C9FF エージェントが返却するまで有効
+  24 452 368 15 Start ACB8C9FF 10 分使われないか、30 分離席すると終了
+  0 565 416 221 shadow 00000066 44 16
+  0 565 416 221 shadow 0000004D 9 2
+  0 565 416 221 fill 111924FF r16
+  0 565 416 221 border 1 1F837EFF r16
+  12 583.5 241 15 Start F3F6FBFF 操作 1 件 · 閲覧 1 件
+  12 620.25 34 34 fill 0F393CFF r9.52
+  19 627.25 20 20 Pointer 08D4B3FF
+  53 615 228 17.5 Start F3F6FBFF org.gnome.TextEditor
+  53 636.5 44 20 fill 1A2432FF r7.5
+  53 636.5 44 20 border 1 08D4B3FF r7.5
+  53 639 44 15 Center F3F6FBFF #2
+  105 639 69 15 Start F3F6FBFF Claude
+  181 639 100 15 Start ACB8C9FF PID 41202
+  53 668 351 15 Start FFA317FF 終了予定 · 3.1 · existing seat
+  12 704.75 34 34 fill 1F3249FF r9.52
+  19 711.75 20 20 Eye 64AEFFFF
+  53 699.5 228 17.5 Start F3F6FBFF org.mozilla.firefox
+  53 721 44 20 fill 1A2432FF r7.5
+  53 721 44 20 border 1 64AEFFFF r7.5
+  53 723.5 44 15 Center F3F6FBFF #1234
+  105 723.5 69 15 Start F3F6FBFF Claude
+  181 723.5 100 15 Start ACB8C9FF PID 4194304
+  53 752.5 351 15 Start 64AEFFFF 閲覧中 · 5.1
 layer
   24 423 368 4 fill 2B384AFF r2
   24 423 294.3999938964844 4 fill 08D4B3FF r2
@@ -1275,35 +1916,25 @@ layer
   369.5 435 7.5 15 Center F3F6FBFF 4
   380 435 12 15 Start F3F6FBFF 秒
 layer
-  24 468 135 46 fill 243041FF r12
-  24 468 135 46 border 1 3E4958FF r12
-  30 482.25 123 17.5 Center F3F6FBFF 拒否
+  24 485 135 46 fill 243041FF r12
+  24 485 135 46 border 1 3E4958FF r12
+  30 499.25 123 17.5 Center F3F6FBFF 拒否
 layer
-  171 468 221 46 fill 08D4B3FF r12
-  171 468 221 46 border 1 26D9BCFF r12
-  177 482.25 209 17.5 Center 07161CFF 切り替えて許可
+  171 485 221 46 fill 08D4B3FF r12
+  171 485 221 46 border 1 26D9BCFF r12
+  177 499.25 209 17.5 Center 07161CFF 切り替えて許可
 layer
-  280 560 120 32 fill 243041FF r9
-  280 560 120 32 border 1 3E4958FF r9
-  286 567.25 108 17.5 Center F3F6FBFF すべて終了
+  322 575 82 32 fill 243041FF r9
+  322 575 82 32 border 1 3E4958FF r9
+  328 582.25 70 17.5 Center F3F6FBFF すべて終了
 layer
-  245.5 632.75 7.5 15 Center ACB8C9FF 4
-  253 632.75 4 15 Center ACB8C9FF :
-  257 632.75 7.5 15 Center ACB8C9FF 0
-  264.5 632.75 7.5 15 Center ACB8C9FF 5
+  288 621.25 116 32 fill 243041FF r9
+  288 621.25 116 32 border 1 3E4958FF r9
+  294 628.5 104 17.5 Center F3F6FBFF 取り戻す
 layer
-  284 624.25 116 32 fill 243041FF r9
-  284 624.25 116 32 border 1 3E4958FF r9
-  290 631.5 104 17.5 Center F3F6FBFF 取り戻す
-layer
-  245.5 719.25 7.5 15 Center ACB8C9FF 3
-  253 719.25 4 15 Center ACB8C9FF :
-  257 719.25 7.5 15 Center ACB8C9FF 2
-  264.5 719.25 7.5 15 Center ACB8C9FF 0
-layer
-  284 710.75 116 32 fill 243041FF r9
-  284 710.75 116 32 border 1 3E4958FF r9
-  290 718 104 17.5 Center F3F6FBFF 閲覧を終了
+  288 705.75 116 32 fill 243041FF r9
+  288 705.75 116 32 border 1 3E4958FF r9
+  294 713 104 17.5 Center F3F6FBFF 閲覧を終了
 surface Point(28.0, 848.0)
 card 28 848 300 40
 button Take(1) 218 854 104 28
@@ -1329,19 +1960,20 @@ text Caption Whole 410 | Window 5.1, k3f9a27c1.7 org.mozilla.firefox | Window 5.
 text Body Whole 492 | It can take images of this window. | It can take images of this window.
 text Body Whole 492 | You can keep working as usual. | You can keep working as usual.
 text Body Whole 492 | Control is not included. | Control is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow viewing | Allow viewing
 surface Point(370.0, 16.0)
-card 370 16 540 365.5
-button Deny 394 311.5 182 46
-button Allow 588 311.5 298 46
+card 370 16 540 382.5
+button Deny 394 328.5 182 46
+button Allow 588 328.5 298 46
 layer
-  0 0 540 365.5 shadow 00000066 44 16
-  0 0 540 365.5 shadow 0000004D 9 2
-  0 0 540 365.5 fill 111924FF r22
-  0 0 540 365.5 border 1 44678FFF r22
+  0 0 540 382.5 shadow 00000066 44 16
+  0 0 540 382.5 shadow 0000004D 9 2
+  0 0 540 382.5 fill 111924FF r22
+  0 0 540 382.5 border 1 44678FFF r22
   24 24 48 48 fill 1F3249FF r13.44
   34 34 28 28 Eye 64AEFFFF
   88 24 428 30 Start F3F6FBFF Allow window viewing?
@@ -1355,7 +1987,8 @@ layer
   24 172 492 17.5 Start F3F6FBFF It can take images of this window.
   24 193.5 492 17.5 Start ACB8C9FF You can keep working as usual.
   24 215 492 17.5 Start ACB8C9FF Control is not included.
-  24 262.5 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 262.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 279.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
 layer
   24 250.5 492 4 fill 2B384AFF r2
   24 250.5 393.6000061035156 4 fill 64AEFFFF r2
@@ -1364,13 +1997,13 @@ layer
   479.5 262.5 7.5 15 Center F3F6FBFF 4
   490 262.5 26 15 Start F3F6FBFF s left
 layer
-  24 295.5 182 46 fill 243041FF r12
-  24 295.5 182 46 border 1 3E4958FF r12
-  30 309.75 170 17.5 Center F3F6FBFF Deny
+  24 312.5 182 46 fill 243041FF r12
+  24 312.5 182 46 border 1 3E4958FF r12
+  30 326.75 170 17.5 Center F3F6FBFF Deny
 layer
-  218 295.5 298 46 fill 64AEFFFF r12
-  218 295.5 298 46 border 1 77B8FFFF r12
-  224 309.75 286 17.5 Center 07161CFF Allow viewing
+  218 312.5 298 46 fill 64AEFFFF r12
+  218 312.5 298 46 border 1 77B8FFFF r12
+  224 326.75 286 17.5 Center 07161CFF Allow viewing
 
 == en-view-desktop
 text Title Whole 428 | Allow desktop viewing? | Allow desktop viewing?
@@ -1380,19 +2013,20 @@ text Caption Whole 410 | All displays | All displays
 text Body Whole 492 | It can take images of all displays. | It can take images of all displays.
 text Body Whole 492 | You can keep working as usual. | You can keep working as usual.
 text Body Whole 492 | Control is not included. | Control is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Up to 30 min (can be extended) | Up to 30 min (can be extended)
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 5 min without use or 10 min away | Ends after 5 min without use or 10 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow viewing | Allow viewing
 surface Point(370.0, 16.0)
-card 370 16 540 365.5
-button Deny 394 311.5 182 46
-button Allow 588 311.5 298 46
+card 370 16 540 382.5
+button Deny 394 328.5 182 46
+button Allow 588 328.5 298 46
 layer
-  0 0 540 365.5 shadow 00000066 44 16
-  0 0 540 365.5 shadow 0000004D 9 2
-  0 0 540 365.5 fill 111924FF r22
-  0 0 540 365.5 border 1 44678FFF r22
+  0 0 540 382.5 shadow 00000066 44 16
+  0 0 540 382.5 shadow 0000004D 9 2
+  0 0 540 382.5 fill 111924FF r22
+  0 0 540 382.5 border 1 44678FFF r22
   24 24 48 48 fill 1F3249FF r13.44
   34 34 28 28 Eye 64AEFFFF
   88 24 428 30 Start F3F6FBFF Allow desktop viewing?
@@ -1406,7 +2040,8 @@ layer
   24 172 492 17.5 Start F3F6FBFF It can take images of all displays.
   24 193.5 492 17.5 Start ACB8C9FF You can keep working as usual.
   24 215 492 17.5 Start ACB8C9FF Control is not included.
-  24 262.5 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 262.5 382 15 Start ACB8C9FF Up to 30 min (can be extended)
+  24 279.5 492 15 Start ACB8C9FF Ends after 5 min without use or 10 min away
 layer
   24 250.5 492 4 fill 2B384AFF r2
   24 250.5 393.6000061035156 4 fill 64AEFFFF r2
@@ -1415,13 +2050,13 @@ layer
   479.5 262.5 7.5 15 Center F3F6FBFF 4
   490 262.5 26 15 Start F3F6FBFF s left
 layer
-  24 295.5 182 46 fill 243041FF r12
-  24 295.5 182 46 border 1 3E4958FF r12
-  30 309.75 170 17.5 Center F3F6FBFF Deny
+  24 312.5 182 46 fill 243041FF r12
+  24 312.5 182 46 border 1 3E4958FF r12
+  30 326.75 170 17.5 Center F3F6FBFF Deny
 layer
-  218 295.5 298 46 fill 64AEFFFF r12
-  218 295.5 298 46 border 1 77B8FFFF r12
-  224 309.75 286 17.5 Center 07161CFF Allow viewing
+  218 312.5 298 46 fill 64AEFFFF r12
+  218 312.5 298 46 border 1 77B8FFFF r12
+  224 326.75 286 17.5 Center 07161CFF Allow viewing
 
 == en-control-window
 text Title Whole 428 | Allow window control? | Allow window control?
@@ -1433,19 +2068,20 @@ text Body Whole 492 | You cannot use this window meanwhile. | You cannot use thi
 text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a pointer and keyboard of its own.
 text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow control | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -1461,7 +2097,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
   24 236.5 492 17.5 Start ACB8C9FF If an app cannot use them, its input looks like your own.
   24 258 492 17.5 Start ACB8C9FF Viewing the screen is not included.
-  24 305.5 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 305.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 322.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -1470,13 +2107,13 @@ layer
   479.5 305.5 7.5 15 Center F3F6FBFF 4
   490 305.5 26 15 Start F3F6FBFF s left
 layer
-  24 338.5 182 46 fill 243041FF r12
-  24 338.5 182 46 border 1 3E4958FF r12
-  30 352.75 170 17.5 Center F3F6FBFF Deny
+  24 355.5 182 46 fill 243041FF r12
+  24 355.5 182 46 border 1 3E4958FF r12
+  30 369.75 170 17.5 Center F3F6FBFF Deny
 layer
-  218 338.5 298 46 fill 08D4B3FF r12
-  218 338.5 298 46 border 1 26D9BCFF r12
-  224 352.75 286 17.5 Center 07161CFF Allow control
+  218 355.5 298 46 fill 08D4B3FF r12
+  218 355.5 298 46 border 1 26D9BCFF r12
+  224 369.75 286 17.5 Center 07161CFF Allow control
 
 == en-control-desktop
 text Title Whole 428 | Allow desktop control? | Allow desktop control?
@@ -1487,19 +2124,20 @@ text Body Whole 492 | It can click, scroll and type in every app. | It can click
 text Body Whole 492 | You cannot use your apps meanwhile. | You cannot use your apps meanwhile.
 text Body Whole 492 | To apps, its input looks like your own. | To apps, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Up to 30 min (can be extended) | Up to 30 min (can be extended)
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 5 min without use or 10 min away | Ends after 5 min without use or 10 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow control | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 387
-button Deny 394 333 182 46
-button Allow 588 333 298 46
+card 370 16 540 404
+button Deny 394 350 182 46
+button Allow 588 350 298 46
 layer
-  0 0 540 387 shadow 00000066 44 16
-  0 0 540 387 shadow 0000004D 9 2
-  0 0 540 387 fill 111924FF r22
-  0 0 540 387 border 1 7A633EFF r22
+  0 0 540 404 shadow 00000066 44 16
+  0 0 540 404 shadow 0000004D 9 2
+  0 0 540 404 fill 111924FF r22
+  0 0 540 404 border 1 7A633EFF r22
   24 24 48 48 fill 393022FF r13.44
   34 34 28 28 Display FFA317FF
   88 24 428 30 Start F3F6FBFF Allow desktop control?
@@ -1514,7 +2152,8 @@ layer
   24 193.5 492 17.5 Start ACB8C9FF You cannot use your apps meanwhile.
   24 215 492 17.5 Start ACB8C9FF To apps, its input looks like your own.
   24 236.5 492 17.5 Start ACB8C9FF Viewing the screen is not included.
-  24 284 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 284 382 15 Start ACB8C9FF Up to 30 min (can be extended)
+  24 301 492 15 Start ACB8C9FF Ends after 5 min without use or 10 min away
 layer
   24 272 492 4 fill 2B384AFF r2
   24 272 393.6000061035156 4 fill FFA317FF r2
@@ -1523,13 +2162,13 @@ layer
   479.5 284 7.5 15 Center F3F6FBFF 4
   490 284 26 15 Start F3F6FBFF s left
 layer
-  24 317 182 46 fill 243041FF r12
-  24 317 182 46 border 1 3E4958FF r12
-  30 331.25 170 17.5 Center F3F6FBFF Deny
+  24 334 182 46 fill 243041FF r12
+  24 334 182 46 border 1 3E4958FF r12
+  30 348.25 170 17.5 Center F3F6FBFF Deny
 layer
-  218 317 298 46 fill FFA317FF r12
-  218 317 298 46 border 1 FFAE33FF r12
-  224 331.25 286 17.5 Center 07161CFF Allow control
+  218 334 298 46 fill FFA317FF r12
+  218 334 298 46 border 1 FFAE33FF r12
+  224 348.25 286 17.5 Center 07161CFF Allow control
 
 == en-control-long-name
 text Title Whole 428 | Allow window control? | Allow window control?
@@ -1542,19 +2181,20 @@ text Body Whole 492 | You cannot use this window meanwhile. | You cannot use thi
 text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a pointer and keyboard of its own.
 text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow control | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 423.75
-button Deny 394 369.75 182 46
-button Allow 588 369.75 298 46
+card 370 16 540 440.75
+button Deny 394 386.75 182 46
+button Allow 588 386.75 298 46
 layer
-  0 0 540 423.75 shadow 00000066 44 16
-  0 0 540 423.75 shadow 0000004D 9 2
-  0 0 540 423.75 fill 111924FF r22
-  0 0 540 423.75 border 1 237475FF r22
+  0 0 540 440.75 shadow 00000066 44 16
+  0 0 540 440.75 shadow 0000004D 9 2
+  0 0 540 440.75 fill 111924FF r22
+  0 0 540 440.75 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -1571,7 +2211,8 @@ layer
   24 230.25 492 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
   24 251.75 492 17.5 Start ACB8C9FF If an app cannot use them, its input looks like your own.
   24 273.25 492 17.5 Start ACB8C9FF Viewing the screen is not included.
-  24 320.75 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 320.75 382 15 Start ACB8C9FF Until the agent returns access
+  24 337.75 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
 layer
   24 308.75 492 4 fill 2B384AFF r2
   24 308.75 393.6000061035156 4 fill 08D4B3FF r2
@@ -1580,13 +2221,13 @@ layer
   479.5 320.75 7.5 15 Center F3F6FBFF 4
   490 320.75 26 15 Start F3F6FBFF s left
 layer
-  24 353.75 182 46 fill 243041FF r12
-  24 353.75 182 46 border 1 3E4958FF r12
-  30 368 170 17.5 Center F3F6FBFF Deny
+  24 370.75 182 46 fill 243041FF r12
+  24 370.75 182 46 border 1 3E4958FF r12
+  30 385 170 17.5 Center F3F6FBFF Deny
 layer
-  218 353.75 298 46 fill 08D4B3FF r12
-  218 353.75 298 46 border 1 26D9BCFF r12
-  224 368 286 17.5 Center 07161CFF Allow control
+  218 370.75 298 46 fill 08D4B3FF r12
+  218 370.75 298 46 border 1 26D9BCFF r12
+  224 385 286 17.5 Center 07161CFF Allow control
 
 == en-conflict
 text Caption Ellipsis 148 | Agent #2 in control | Agent #2 in control
@@ -1601,31 +2242,34 @@ text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a poi
 text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
 text Caption Whole 468 | Allowing this ends the grants marked "Ends". | Allowing this ends the grants marked "Ends".
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Switch and allow | Switch and allow
-text Button Whole 356 | 1 controlled, 1 viewed | 1 controlled, 1 viewed
-text Button Whole 108 | Stop all | Stop all
-text Button Ellipsis 295.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 295.5 | Ends · 3.1 · Agent #2 · PID 41202 · existing seat | Ends - 3.1 - Agent #2 - PID 41202 - existing seat
+text Caption Whole 365 | Control 1 · View 1 | Control 1 - View 1
+text Button Whole 70 | Stop all | Stop all
+text Button Ellipsis 352 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 352 | Agent #2 · PID 41202 | Agent #2 - PID 41202
 text Button Whole 104 | Take back | Take back
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
-text Caption Ellipsis 295.5 | View · 5.1 · Agent #3 · PID 41203 · view screen | View - 5.1 - Agent #3 - PID 41203 - view screen
+text Caption Ellipsis 475 | Ends · 3.1 · existing seat | Ends - 3.1 - existing seat
+text Button Ellipsis 352 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Whole 352 | Agent #3 · PID 41203 | Agent #3 - PID 41203
 text Button Whole 104 | Stop viewing | Stop viewing
+text Caption Ellipsis 475 | View · 5.1 | View - 5.1
 surface Point(370.0, 16.0)
-card 370 16 540 459.5
-card 370 485.5 540 144
-button Deny 394 405.5 182 46
-button Allow 588 405.5 298 46
-button TakeAll 774 497.5 120 32
-button Take(1) 778 540.5 116 32
-button Take(2) 778 584.5 116 32
+card 370 16 540 476.5
+card 370 502.5 540 200
+button Deny 394 422.5 182 46
+button Allow 588 422.5 298 46
+button TakeAll 816 512.5 82 32
+button Take(1) 782 553.5 116 32
+button Take(2) 782 627.5 116 32
 layer
-  0 0 540 459.5 shadow 00000066 44 16
-  0 0 540 459.5 shadow 0000004D 9 2
-  0 0 540 459.5 fill 111924FF r22
-  0 0 540 459.5 border 1 237475FF r22
+  0 0 540 476.5 shadow 00000066 44 16
+  0 0 540 476.5 shadow 0000004D 9 2
+  0 0 540 476.5 fill 111924FF r22
+  0 0 540 476.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -1644,21 +2288,23 @@ layer
   24 293.5 492 33 fill 292723FF r14
   24 293.5 492 33 border 1 584220FF r14
   36 302.5 468 15 Start FFA317FF Allowing this ends the grants marked "Ends".
-  24 356.5 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
-  0 469.5 540 144 shadow 00000066 44 16
-  0 469.5 540 144 shadow 0000004D 9 2
-  0 469.5 540 144 fill 111924FF r20
-  0 469.5 540 144 border 1 324053FF r20
-  16 493.5 8 8 fill 08D4B3FF r4
-  36 488.75 356 17.5 Start F3F6FBFF 1 controlled, 1 viewed
-  16 523.5 34 34 fill 0F393CFF r9.52
-  23 530.5 20 20 Pointer 08D4B3FF
-  62 523.75 295.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 542.25 295.5 15 Start FFA317FF Ends · 3.1 · Agent #2 · PID 41202 · existing seat
-  16 567.5 34 34 fill 1F3249FF r9.52
-  23 574.5 20 20 Eye 64AEFFFF
-  62 567.75 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 586.25 295.5 15 Start 64AEFFFF View · 5.1 · Agent #3 · PID 41203 · view screen
+  24 356.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 373.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
+  0 486.5 540 200 shadow 00000066 44 16
+  0 486.5 540 200 shadow 0000004D 9 2
+  0 486.5 540 200 fill 111924FF r16
+  0 486.5 540 200 border 1 1F837EFF r16
+  12 505 365 15 Start F3F6FBFF Control 1 · View 1
+  12 536.5 34 34 fill 0F393CFF r9.52
+  19 543.5 20 20 Pointer 08D4B3FF
+  53 536.75 352 17.5 Start F3F6FBFF org.gnome.TextEditor
+  53 555.25 352 15 Start ACB8C9FF Agent #2 · PID 41202
+  53 579 475 15 Start FFA317FF Ends · 3.1 · existing seat
+  12 610.5 34 34 fill 1F3249FF r9.52
+  19 617.5 20 20 Eye 64AEFFFF
+  53 610.75 352 17.5 Start F3F6FBFF org.mozilla.firefox
+  53 629.25 352 15 Start ACB8C9FF Agent #3 · PID 41203
+  53 653 475 15 Start 64AEFFFF View · 5.1
 layer
   24 344.5 492 4 fill 2B384AFF r2
   24 344.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -1667,35 +2313,25 @@ layer
   479.5 356.5 7.5 15 Center F3F6FBFF 4
   490 356.5 26 15 Start F3F6FBFF s left
 layer
-  24 389.5 182 46 fill 243041FF r12
-  24 389.5 182 46 border 1 3E4958FF r12
-  30 403.75 170 17.5 Center F3F6FBFF Deny
+  24 406.5 182 46 fill 243041FF r12
+  24 406.5 182 46 border 1 3E4958FF r12
+  30 420.75 170 17.5 Center F3F6FBFF Deny
 layer
-  218 389.5 298 46 fill 08D4B3FF r12
-  218 389.5 298 46 border 1 26D9BCFF r12
-  224 403.75 286 17.5 Center 07161CFF Switch and allow
+  218 406.5 298 46 fill 08D4B3FF r12
+  218 406.5 298 46 border 1 26D9BCFF r12
+  224 420.75 286 17.5 Center 07161CFF Switch and allow
 layer
-  404 481.5 120 32 fill 243041FF r9
-  404 481.5 120 32 border 1 3E4958FF r9
-  410 488.75 108 17.5 Center F3F6FBFF Stop all
+  446 496.5 82 32 fill 243041FF r9
+  446 496.5 82 32 border 1 3E4958FF r9
+  452 503.75 70 17.5 Center F3F6FBFF Stop all
 layer
-  369.5 533 7.5 15 Center ACB8C9FF 4
-  377 533 4 15 Center ACB8C9FF :
-  381 533 7.5 15 Center ACB8C9FF 0
-  388.5 533 7.5 15 Center ACB8C9FF 5
+  412 537.5 116 32 fill 243041FF r9
+  412 537.5 116 32 border 1 3E4958FF r9
+  418 544.75 104 17.5 Center F3F6FBFF Take back
 layer
-  408 524.5 116 32 fill 243041FF r9
-  408 524.5 116 32 border 1 3E4958FF r9
-  414 531.75 104 17.5 Center F3F6FBFF Take back
-layer
-  369.5 577 7.5 15 Center ACB8C9FF 3
-  377 577 4 15 Center ACB8C9FF :
-  381 577 7.5 15 Center ACB8C9FF 2
-  388.5 577 7.5 15 Center ACB8C9FF 0
-layer
-  408 568.5 116 32 fill 243041FF r9
-  408 568.5 116 32 border 1 3E4958FF r9
-  414 575.75 104 17.5 Center F3F6FBFF Stop viewing
+  412 611.5 116 32 fill 243041FF r9
+  412 611.5 116 32 border 1 3E4958FF r9
+  418 618.75 104 17.5 Center F3F6FBFF Stop viewing
 
 == en-view-then-control
 text Title Whole 428 | Allow window control? | Allow window control?
@@ -1706,24 +2342,28 @@ text Body Whole 492 | It can click, scroll and type in this window. | It can cli
 text Body Whole 492 | You cannot use this window meanwhile. | You cannot use this window meanwhile.
 text Body Whole 492 | To apps, its input looks like your own. | To apps, its input looks like your own.
 text Body Whole 492 | It can already view this, and could then do both. | It can already view this, and could then do both.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow control | Allow control
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
-text Caption Ellipsis 295.5 | View · 5.1 · Agent #7 · PID 41207 · view screen | View - 5.1 - Agent #7 - PID 41207 - view screen
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 230 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Whole 42 | View | View
 text Button Whole 104 | Stop viewing | Stop viewing
+text Caption Whole 465 | Window 5.1, k3f9a27c1.7 org.mozilla.firefox | Window 5.1, k3f9a27c1.7 org.mozilla.firefox
+text Caption Whole 465 | Agent #7 · PID 41207 · view screen | Agent #7 - PID 41207 - view screen
 surface Point(370.0, 16.0)
-card 370 16 540 387
-card 370 413 540 58
-button Deny 394 333 182 46
-button Allow 588 333 298 46
-button Take(1) 778 426 116 32
+card 370 16 540 404
+card 370 430 540 94
+button Deny 394 350 182 46
+button Allow 588 350 298 46
+button Take(1) 782 440 116 32
 layer
-  0 0 540 387 shadow 00000066 44 16
-  0 0 540 387 shadow 0000004D 9 2
-  0 0 540 387 fill 111924FF r22
-  0 0 540 387 border 1 237475FF r22
+  0 0 540 404 shadow 00000066 44 16
+  0 0 540 404 shadow 0000004D 9 2
+  0 0 540 404 fill 111924FF r22
+  0 0 540 404 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -1738,15 +2378,19 @@ layer
   24 193.5 492 17.5 Start ACB8C9FF You cannot use this window meanwhile.
   24 215 492 17.5 Start ACB8C9FF To apps, its input looks like your own.
   24 236.5 492 17.5 Start ACB8C9FF It can already view this, and could then do both.
-  24 284 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
-  0 397 540 58 shadow 00000066 44 16
-  0 397 540 58 shadow 0000004D 9 2
-  0 397 540 58 fill 111924FF r20
-  0 397 540 58 border 1 4972A0FF r20
-  16 409 34 34 fill 1F3249FF r9.52
-  23 416 20 20 Eye 64AEFFFF
-  62 409.25 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 427.75 295.5 15 Start 64AEFFFF View · 5.1 · Agent #7 · PID 41207 · view screen
+  24 284 382 15 Start ACB8C9FF Until the agent returns access
+  24 301 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
+  0 414 540 94 shadow 00000066 44 16
+  0 414 540 94 shadow 0000004D 9 2
+  0 414 540 94 fill 111924FF r16
+  0 414 540 94 border 1 4972A0FF r16
+  12 430 44 20 fill 1A2432FF r7.5
+  12 430 44 20 border 1 64AEFFFF r7.5
+  12 432.5 44 15 Center F3F6FBFF #7
+  63 432.5 230 15 Start F3F6FBFF org.mozilla.firefox
+  300 432.5 42 15 Start 64AEFFFF View
+  63 464 465 15 Start ACB8C9FF Window 5.1, k3f9a27c1.7 org.mozilla.firefox
+  63 483 465 15 Start ACB8C9FF Agent #7 · PID 41207 · view screen
 layer
   24 272 492 4 fill 2B384AFF r2
   24 272 393.6000061035156 4 fill 08D4B3FF r2
@@ -1755,22 +2399,17 @@ layer
   479.5 284 7.5 15 Center F3F6FBFF 4
   490 284 26 15 Start F3F6FBFF s left
 layer
-  24 317 182 46 fill 243041FF r12
-  24 317 182 46 border 1 3E4958FF r12
-  30 331.25 170 17.5 Center F3F6FBFF Deny
+  24 334 182 46 fill 243041FF r12
+  24 334 182 46 border 1 3E4958FF r12
+  30 348.25 170 17.5 Center F3F6FBFF Deny
 layer
-  218 317 298 46 fill 08D4B3FF r12
-  218 317 298 46 border 1 26D9BCFF r12
-  224 331.25 286 17.5 Center 07161CFF Allow control
+  218 334 298 46 fill 08D4B3FF r12
+  218 334 298 46 border 1 26D9BCFF r12
+  224 348.25 286 17.5 Center 07161CFF Allow control
 layer
-  369.5 418.5 7.5 15 Center ACB8C9FF 4
-  377 418.5 4 15 Center ACB8C9FF :
-  381 418.5 7.5 15 Center ACB8C9FF 0
-  388.5 418.5 7.5 15 Center ACB8C9FF 5
-layer
-  408 410 116 32 fill 243041FF r9
-  408 410 116 32 border 1 3E4958FF r9
-  414 417.25 104 17.5 Center F3F6FBFF Stop viewing
+  412 424 116 32 fill 243041FF r9
+  412 424 116 32 border 1 3E4958FF r9
+  418 431.25 104 17.5 Center F3F6FBFF Stop viewing
 
 == en-asleep
 text Title Whole 428 | Allow window control? | Allow window control?
@@ -1782,19 +2421,20 @@ text Body Whole 492 | You cannot use this window meanwhile. | You cannot use thi
 text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a pointer and keyboard of its own.
 text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow control | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -1810,7 +2450,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
   24 236.5 492 17.5 Start ACB8C9FF If an app cannot use them, its input looks like your own.
   24 258 492 17.5 Start ACB8C9FF Viewing the screen is not included.
-  24 305.5 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 305.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 322.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -1819,13 +2460,13 @@ layer
   479.5 305.5 7.5 15 Center F3F6FBFF 4
   490 305.5 26 15 Start F3F6FBFF s left
 layer
-  24 338.5 182 46 fill 243041FF r12
-  24 338.5 182 46 border 1 3E4958FF r12
-  30 352.75 170 17.5 Center F3F6FBFF Deny
+  24 355.5 182 46 fill 243041FF r12
+  24 355.5 182 46 border 1 3E4958FF r12
+  30 369.75 170 17.5 Center F3F6FBFF Deny
 layer
-  218 338.5 298 46 fill 0E514FFF r12
-  218 338.5 298 46 border 1 2B6664FF r12
-  224 352.75 286 17.5 Center ACB8C9FF Allow control
+  218 355.5 298 46 fill 0E514FFF r12
+  218 355.5 298 46 border 1 2B6664FF r12
+  224 369.75 286 17.5 Center ACB8C9FF Allow control
 
 == en-hover
 text Title Whole 428 | Allow window control? | Allow window control?
@@ -1837,19 +2478,20 @@ text Body Whole 492 | You cannot use this window meanwhile. | You cannot use thi
 text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a pointer and keyboard of its own.
 text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow control | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -1865,7 +2507,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
   24 236.5 492 17.5 Start ACB8C9FF If an app cannot use them, its input looks like your own.
   24 258 492 17.5 Start ACB8C9FF Viewing the screen is not included.
-  24 305.5 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 305.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 322.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -1874,13 +2517,13 @@ layer
   479.5 305.5 7.5 15 Center F3F6FBFF 4
   490 305.5 26 15 Start F3F6FBFF s left
 layer
-  24 338.5 182 46 fill 243041FF r12
-  24 338.5 182 46 border 1 3E4958FF r12
-  30 352.75 170 17.5 Center F3F6FBFF Deny
+  24 355.5 182 46 fill 243041FF r12
+  24 355.5 182 46 border 1 3E4958FF r12
+  30 369.75 170 17.5 Center F3F6FBFF Deny
 layer
-  218 338.5 298 46 fill 30DBBFFF r12
-  218 338.5 298 46 border 1 49DFC7FF r12
-  224 352.75 286 17.5 Center 07161CFF Allow control
+  218 355.5 298 46 fill 30DBBFFF r12
+  218 355.5 298 46 border 1 49DFC7FF r12
+  224 369.75 286 17.5 Center 07161CFF Allow control
 
 == en-pressed
 text Title Whole 428 | Allow window control? | Allow window control?
@@ -1892,19 +2535,20 @@ text Body Whole 492 | You cannot use this window meanwhile. | You cannot use thi
 text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a pointer and keyboard of its own.
 text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow control | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -1920,7 +2564,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
   24 236.5 492 17.5 Start ACB8C9FF If an app cannot use them, its input looks like your own.
   24 258 492 17.5 Start ACB8C9FF Viewing the screen is not included.
-  24 305.5 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 305.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 322.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -1929,13 +2574,13 @@ layer
   479.5 305.5 7.5 15 Center F3F6FBFF 4
   490 305.5 26 15 Start F3F6FBFF s left
 layer
-  24 338.5 182 46 fill 243041FF r12
-  24 338.5 182 46 border 1 3E4958FF r12
-  30 352.75 170 17.5 Center F3F6FBFF Deny
+  24 355.5 182 46 fill 243041FF r12
+  24 355.5 182 46 border 1 3E4958FF r12
+  30 369.75 170 17.5 Center F3F6FBFF Deny
 layer
-  218 338.5 298 46 fill 06A58CFF r12
-  218 338.5 298 46 border 1 24B09AFF r12
-  224 352.75 286 17.5 Center 07161CFF Allow control
+  218 355.5 298 46 fill 06A58CFF r12
+  218 355.5 298 46 border 1 24B09AFF r12
+  224 369.75 286 17.5 Center 07161CFF Allow control
 
 == en-hover-deny
 text Title Whole 428 | Allow window control? | Allow window control?
@@ -1947,19 +2592,20 @@ text Body Whole 492 | You cannot use this window meanwhile. | You cannot use thi
 text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a pointer and keyboard of its own.
 text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Allow control | Allow control
 surface Point(370.0, 16.0)
-card 370 16 540 408.5
-button Deny 394 354.5 182 46
-button Allow 588 354.5 298 46
+card 370 16 540 425.5
+button Deny 394 371.5 182 46
+button Allow 588 371.5 298 46
 layer
-  0 0 540 408.5 shadow 00000066 44 16
-  0 0 540 408.5 shadow 0000004D 9 2
-  0 0 540 408.5 fill 111924FF r22
-  0 0 540 408.5 border 1 237475FF r22
+  0 0 540 425.5 shadow 00000066 44 16
+  0 0 540 425.5 shadow 0000004D 9 2
+  0 0 540 425.5 fill 111924FF r22
+  0 0 540 425.5 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -1975,7 +2621,8 @@ layer
   24 215 492 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
   24 236.5 492 17.5 Start ACB8C9FF If an app cannot use them, its input looks like your own.
   24 258 492 17.5 Start ACB8C9FF Viewing the screen is not included.
-  24 305.5 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 305.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 322.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
 layer
   24 293.5 492 4 fill 2B384AFF r2
   24 293.5 393.6000061035156 4 fill 08D4B3FF r2
@@ -1984,41 +2631,44 @@ layer
   479.5 305.5 7.5 15 Center F3F6FBFF 4
   490 305.5 26 15 Start F3F6FBFF s left
 layer
-  24 338.5 182 46 fill 47515FFF r12
-  24 338.5 182 46 border 1 5D6672FF r12
-  30 352.75 170 17.5 Center F3F6FBFF Deny
+  24 355.5 182 46 fill 47515FFF r12
+  24 355.5 182 46 border 1 5D6672FF r12
+  30 369.75 170 17.5 Center F3F6FBFF Deny
 layer
-  218 338.5 298 46 fill 08D4B3FF r12
-  218 338.5 298 46 border 1 26D9BCFF r12
-  224 352.75 286 17.5 Center 07161CFF Allow control
+  218 355.5 298 46 fill 08D4B3FF r12
+  218 355.5 298 46 border 1 26D9BCFF r12
+  224 369.75 286 17.5 Center 07161CFF Allow control
 
 == en-badge
 text Caption Ellipsis 148 | Agent #2 in control | Agent #2 in control
 text Button Whole 92 | Take back | Take back
-text Button Ellipsis 295.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 295.5 | Control · 3.1 · Agent #2 · PID 41202 · separate seat | Control - 3.1 - Agent #2 - PID 41202 - separate seat
-text Button Whole 104 | Take back | Take back
+text Caption Whole 72 | #2 | #2
+text Caption Ellipsis 240 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 52 | Control | Control
+text Button Whole 44 | List | List
+text Button Whole 84 | Take back | Take back
 surface Point(370.0, 16.0)
-card 370 16 540 58
-button Take(1) 778 29 116 32
+card 370 16 540 52
+button ToggleList 739 26 56 32
+button Take(1) 802 26 96 32
 layer
-  0 0 540 58 shadow 00000066 44 16
-  0 0 540 58 shadow 0000004D 9 2
-  0 0 540 58 fill 111924FF r20
-  0 0 540 58 border 1 1F837EFF r20
-  16 12 34 34 fill 0F393CFF r9.52
-  23 19 20 20 Pointer 08D4B3FF
-  62 12.25 295.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 30.75 295.5 15 Start 08D4B3FF Control · 3.1 · Agent #2 · PID 41202 · separate seat
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 1F837EFF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 08D4B3FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #2
+  63 18.5 240 15 Start F3F6FBFF org.gnome.TextEditor
+  310 18.5 52 15 Start 08D4B3FF Control
 layer
-  369.5 21.5 7.5 15 Center ACB8C9FF 4
-  377 21.5 4 15 Center ACB8C9FF :
-  381 21.5 7.5 15 Center ACB8C9FF 0
-  388.5 21.5 7.5 15 Center ACB8C9FF 5
+  369 10 56 32 fill 243041FF r9
+  369 10 56 32 border 1 3E4958FF r9
+  375 17.25 44 17.5 Center F3F6FBFF List
 layer
-  408 13 116 32 fill 243041FF r9
-  408 13 116 32 border 1 3E4958FF r9
-  414 20.25 104 17.5 Center F3F6FBFF Take back
+  432 10 96 32 fill 243041FF r9
+  432 10 96 32 border 1 3E4958FF r9
+  438 17.25 84 17.5 Center F3F6FBFF Take back
 surface Point(188.0, 268.0)
 card 188 268 300 40
 button Take(1) 378 274 104 28
@@ -2037,129 +2687,90 @@ layer
 == en-several
 text Caption Ellipsis 148 | Agent #2 in control | Agent #2 in control
 text Button Whole 92 | Take back | Take back
-text Button Whole 356 | 1 controlled, 2 viewed | 1 controlled, 2 viewed
-text Button Whole 108 | Stop all | Stop all
-text Button Ellipsis 295.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 295.5 | Control · 3.1 · Agent #2 · PID 41202 · separate seat | Control - 3.1 - Agent #2 - PID 41202 - separate seat
-text Button Whole 104 | Take back | Take back
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
-text Caption Ellipsis 295.5 | View · 5.1 · Agent #3 · PID 41203 · view screen | View - 5.1 - Agent #3 - PID 41203 - view screen
-text Button Whole 104 | Stop viewing | Stop viewing
-text Button Ellipsis 295.5 | Entire desktop | Entire desktop
-text Caption Ellipsis 295.5 | View · Agent #3 · PID 41203 · view screen | View - Agent #3 - PID 41203 - view screen
+text Caption Whole 365 | Control 1 · View 2 | Control 1 - View 2
+text Button Whole 44 | List | List
+text Button Whole 70 | Stop all | Stop all
 surface Point(370.0, 16.0)
-card 370 16 540 188
-button TakeAll 774 28 120 32
-button Take(1) 778 71 116 32
-button Take(2) 778 115 116 32
-button Take(3) 778 159 116 32
+card 370 16 540 52
+button ToggleList 753 26 56 32
+button TakeAll 816 26 82 32
 layer
-  0 0 540 188 shadow 00000066 44 16
-  0 0 540 188 shadow 0000004D 9 2
-  0 0 540 188 fill 111924FF r20
-  0 0 540 188 border 1 324053FF r20
-  16 24 8 8 fill 08D4B3FF r4
-  36 19.25 356 17.5 Start F3F6FBFF 1 controlled, 2 viewed
-  16 54 34 34 fill 0F393CFF r9.52
-  23 61 20 20 Pointer 08D4B3FF
-  62 54.25 295.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 72.75 295.5 15 Start 08D4B3FF Control · 3.1 · Agent #2 · PID 41202 · separate seat
-  16 98 34 34 fill 1F3249FF r9.52
-  23 105 20 20 Eye 64AEFFFF
-  62 98.25 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 116.75 295.5 15 Start 64AEFFFF View · 5.1 · Agent #3 · PID 41203 · view screen
-  16 142 34 34 fill 1F3249FF r9.52
-  23 149 20 20 Eye 64AEFFFF
-  62 142.25 295.5 17.5 Start F3F6FBFF Entire desktop
-  62 160.75 295.5 15 Start 64AEFFFF View · Agent #3 · PID 41203 · view screen
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 1F837EFF r16
+  12 18.5 365 15 Start F3F6FBFF Control 1 · View 2
 layer
-  404 12 120 32 fill 243041FF r9
-  404 12 120 32 border 1 3E4958FF r9
-  410 19.25 108 17.5 Center F3F6FBFF Stop all
+  383 10 56 32 fill 243041FF r9
+  383 10 56 32 border 1 3E4958FF r9
+  389 17.25 44 17.5 Center F3F6FBFF List
 layer
-  369.5 63.5 7.5 15 Center ACB8C9FF 4
-  377 63.5 4 15 Center ACB8C9FF :
-  381 63.5 7.5 15 Center ACB8C9FF 0
-  388.5 63.5 7.5 15 Center ACB8C9FF 5
-layer
-  408 55 116 32 fill 243041FF r9
-  408 55 116 32 border 1 3E4958FF r9
-  414 62.25 104 17.5 Center F3F6FBFF Take back
-layer
-  369.5 107.5 7.5 15 Center ACB8C9FF 3
-  377 107.5 4 15 Center ACB8C9FF :
-  381 107.5 7.5 15 Center ACB8C9FF 2
-  388.5 107.5 7.5 15 Center ACB8C9FF 0
-layer
-  408 99 116 32 fill 243041FF r9
-  408 99 116 32 border 1 3E4958FF r9
-  414 106.25 104 17.5 Center F3F6FBFF Stop viewing
-layer
-  369.5 151.5 7.5 15 Center ACB8C9FF 2
-  377 151.5 4 15 Center ACB8C9FF :
-  381 151.5 7.5 15 Center ACB8C9FF 3
-  388.5 151.5 7.5 15 Center ACB8C9FF 5
-layer
-  408 143 116 32 fill 243041FF r9
-  408 143 116 32 border 1 3E4958FF r9
-  414 150.25 104 17.5 Center F3F6FBFF Stop viewing
+  446 10 82 32 fill 243041FF r9
+  446 10 82 32 border 1 3E4958FF r9
+  452 17.25 70 17.5 Center F3F6FBFF Stop all
 
 == en-desktop-active
 text Caption Ellipsis 148 | Agent #2 in control | Agent #2 in control
 text Button Whole 92 | Take back | Take back
-text Button Ellipsis 295.5 | Entire desktop | Entire desktop
-text Caption Ellipsis 295.5 | Control · Agent #2 · PID 41202 · existing seat | Control - Agent #2 - PID 41202 - existing seat
-text Button Whole 104 | Take back | Take back
+text Caption Whole 72 | #2 | #2
+text Caption Whole 240 | Desktop | Desktop
+text Caption Whole 52 | Control | Control
+text Button Whole 44 | List | List
+text Button Whole 84 | Take back | Take back
 surface Point(370.0, 16.0)
-card 370 16 540 58
-button TakeAll 778 29 116 32
+card 370 16 540 52
+button ToggleList 739 26 56 32
+button Take(1) 802 26 96 32
 layer
-  0 0 540 58 shadow 00000066 44 16
-  0 0 540 58 shadow 0000004D 9 2
-  0 0 540 58 fill 111924FF r20
-  0 0 540 58 border 1 8E6D38FF r20
-  16 12 34 34 fill 393022FF r9.52
-  23 19 20 20 Display FFA317FF
-  62 12.25 295.5 17.5 Start F3F6FBFF Entire desktop
-  62 30.75 295.5 15 Start FFA317FF Control · Agent #2 · PID 41202 · existing seat
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #2
+  63 18.5 240 15 Start F3F6FBFF Desktop
+  310 18.5 52 15 Start FFA317FF Control
 layer
-  369.5 21.5 7.5 15 Center ACB8C9FF 4
-  377 21.5 4 15 Center ACB8C9FF :
-  381 21.5 7.5 15 Center ACB8C9FF 0
-  388.5 21.5 7.5 15 Center ACB8C9FF 5
+  369 10 56 32 fill 243041FF r9
+  369 10 56 32 border 1 3E4958FF r9
+  375 17.25 44 17.5 Center F3F6FBFF List
 layer
-  408 13 116 32 fill 243041FF r9
-  408 13 116 32 border 1 3E4958FF r9
-  414 20.25 104 17.5 Center F3F6FBFF Take back
+  432 10 96 32 fill 243041FF r9
+  432 10 96 32 border 1 3E4958FF r9
+  438 17.25 84 17.5 Center F3F6FBFF Take back
 
 == en-viewing
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
-text Caption Ellipsis 295.5 | View · 5.1 · Agent #2 · PID 41202 · view screen | View - 5.1 - Agent #2 - PID 41202 - view screen
+text Caption Whole 72 | #2 | #2
+text Caption Ellipsis 230 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Whole 42 | View | View
+text Button Whole 44 | List | List
 text Button Whole 104 | Stop viewing | Stop viewing
 surface Point(370.0, 16.0)
-card 370 16 540 58
-button Take(1) 778 29 116 32
+card 370 16 540 52
+button ToggleList 719 26 56 32
+button Take(1) 782 26 116 32
 layer
-  0 0 540 58 shadow 00000066 44 16
-  0 0 540 58 shadow 0000004D 9 2
-  0 0 540 58 fill 111924FF r20
-  0 0 540 58 border 1 4972A0FF r20
-  16 12 34 34 fill 1F3249FF r9.52
-  23 19 20 20 Eye 64AEFFFF
-  62 12.25 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 30.75 295.5 15 Start 64AEFFFF View · 5.1 · Agent #2 · PID 41202 · view screen
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 4972A0FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 64AEFFFF r7.5
+  12 18.5 44 15 Center F3F6FBFF #2
+  63 18.5 230 15 Start F3F6FBFF org.mozilla.firefox
+  300 18.5 42 15 Start 64AEFFFF View
 layer
-  369.5 21.5 7.5 15 Center ACB8C9FF 4
-  377 21.5 4 15 Center ACB8C9FF :
-  381 21.5 7.5 15 Center ACB8C9FF 0
-  388.5 21.5 7.5 15 Center ACB8C9FF 5
+  349 10 56 32 fill 243041FF r9
+  349 10 56 32 border 1 3E4958FF r9
+  355 17.25 44 17.5 Center F3F6FBFF List
 layer
-  408 13 116 32 fill 243041FF r9
-  408 13 116 32 border 1 3E4958FF r9
-  414 20.25 104 17.5 Center F3F6FBFF Stop viewing
+  412 10 116 32 fill 243041FF r9
+  412 10 116 32 border 1 3E4958FF r9
+  418 17.25 104 17.5 Center F3F6FBFF Stop viewing
 
 == en-notice
-text Body Ellipsis 300 | Control returned | Control returned
+text Body Whole 300 | Control returned | Control returned
 surface Point(370.0, 16.0)
 card 462 16 356 41.5
 layer
@@ -2181,19 +2792,20 @@ text Body Whole 416 | It uses a pointer and keyboard of its own. | It uses a poi
 text Body Whole 416 | If an app cannot use them, its input looks like  | If an app cannot use them, its input looks like
 text Body Whole 416 | your own. | your own.
 text Body Whole 416 | Viewing the screen is not included. | Viewing the screen is not included.
-text Caption Whole 306 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 306 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 416 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 123 | Deny | Deny
 text Button Whole 257 | Allow control | Allow control
 surface Point(16.0, 16.0)
-card 16 16 464 430
-button Deny 40 376 135 46
-button Allow 187 376 269 46
+card 16 16 464 447
+button Deny 40 393 135 46
+button Allow 187 393 269 46
 layer
-  0 0 464 430 shadow 00000066 44 16
-  0 0 464 430 shadow 0000004D 9 2
-  0 0 464 430 fill 111924FF r22
-  0 0 464 430 border 1 237475FF r22
+  0 0 464 447 shadow 00000066 44 16
+  0 0 464 447 shadow 0000004D 9 2
+  0 0 464 447 fill 111924FF r22
+  0 0 464 447 border 1 237475FF r22
   24 24 48 48 fill 0F393CFF r13.44
   34 34 28 28 Pointer 08D4B3FF
   88 28.375 352 21.25 Start F3F6FBFF Allow window control?
@@ -2207,10 +2819,11 @@ layer
   24 172 416 17.5 Start F3F6FBFF It can click, scroll and type in this window.
   24 193.5 416 17.5 Start ACB8C9FF You cannot use this window meanwhile.
   24 215 416 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
-  24 236.5 416 17.5 Start ACB8C9FF If an app cannot use them, its input looks like 
+  24 236.5 416 17.5 Start ACB8C9FF If an app cannot use them, its input looks like
   24 258 416 17.5 Start ACB8C9FF your own.
   24 279.5 416 17.5 Start ACB8C9FF Viewing the screen is not included.
-  24 327 306 15 Start ACB8C9FF Lasts 5 minutes once allowed
+  24 327 306 15 Start ACB8C9FF Until the agent returns access
+  24 344 416 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
 layer
   24 315 416 4 fill 2B384AFF r2
   24 315 332.79998779296875 4 fill 08D4B3FF r2
@@ -2219,13 +2832,13 @@ layer
   403.5 327 7.5 15 Center F3F6FBFF 4
   414 327 26 15 Start F3F6FBFF s left
 layer
-  24 360 135 46 fill 243041FF r12
-  24 360 135 46 border 1 3E4958FF r12
-  30 374.25 123 17.5 Center F3F6FBFF Deny
+  24 377 135 46 fill 243041FF r12
+  24 377 135 46 border 1 3E4958FF r12
+  30 391.25 123 17.5 Center F3F6FBFF Deny
 layer
-  171 360 269 46 fill 08D4B3FF r12
-  171 360 269 46 border 1 26D9BCFF r12
-  177 374.25 257 17.5 Center 07161CFF Allow control
+  171 377 269 46 fill 08D4B3FF r12
+  171 377 269 46 border 1 26D9BCFF r12
+  177 391.25 257 17.5 Center 07161CFF Allow control
 
 == en-narrowest
 text Caption Ellipsis 148 | Agent #2 in control | Agent #2 in control
@@ -2239,25 +2852,29 @@ text Body Whole 368 | You cannot use your apps meanwhile. | You cannot use your 
 text Body Whole 368 | To apps, its input looks like your own. | To apps, its input looks like your own.
 text Body Whole 368 | Viewing the screen is not included. | Viewing the screen is not included.
 text Caption Whole 344 | Allowing this ends the grants marked "Ends". | Allowing this ends the grants marked "Ends".
-text Caption Whole 258 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 258 | Up to 30 min (can be extended) | Up to 30 min (can be extended)
 text Caption Whole 48 | s left | s left
+text Caption Whole 368 | Ends after 5 min without use or 10 min away | Ends after 5 min without use or 10 min away
 text Button Whole 123 | Deny | Deny
 text Button Whole 209 | Switch and allow | Switch and allow
-text Button Ellipsis 171.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 171.5 | Ends · 3.1 · separate seat | Ends - 3.1 - separate seat
-text Caption Whole 171.5 | Agent #2 · PID 41202 | Agent #2 - PID 41202
-text Button Whole 104 | Take back | Take back
+text Caption Whole 72 | #2 | #2
+text Caption Ellipsis 116 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 52 | Control | Control
+text Button Whole 84 | Take back | Take back
+text Caption Whole 341 | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+text Caption Whole 341 | Agent #2 · PID 41202 · separate seat | Agent #2 - PID 41202 - separate seat
+text Caption Whole 341 | Ends | Ends
 surface Point(16.0, 16.0)
-card 16 16 416 438
-card 16 464 416 73.5
-button Deny 40 384 135 46
-button Allow 187 384 221 46
-button Take(1) 300 484.75 116 32
+card 16 16 416 455
+card 16 481 416 113
+button Deny 40 401 135 46
+button Allow 187 401 221 46
+button Take(1) 324 491 96 32
 layer
-  0 0 416 438 shadow 00000066 44 16
-  0 0 416 438 shadow 0000004D 9 2
-  0 0 416 438 fill 111924FF r22
-  0 0 416 438 border 1 7A633EFF r22
+  0 0 416 455 shadow 00000066 44 16
+  0 0 416 455 shadow 0000004D 9 2
+  0 0 416 455 fill 111924FF r22
+  0 0 416 455 border 1 7A633EFF r22
   24 24 48 48 fill 393022FF r13.44
   34 34 28 28 Display FFA317FF
   88 28.375 304 21.25 Start F3F6FBFF Allow desktop control?
@@ -2275,16 +2892,20 @@ layer
   24 272 368 33 fill 292723FF r14
   24 272 368 33 border 1 584220FF r14
   36 281 344 15 Start FFA317FF Allowing this ends the grants marked "Ends".
-  24 335 258 15 Start ACB8C9FF Lasts 5 minutes once allowed
-  0 448 416 73.5 shadow 00000066 44 16
-  0 448 416 73.5 shadow 0000004D 9 2
-  0 448 416 73.5 fill 111924FF r20
-  0 448 416 73.5 border 1 1F837EFF r20
-  16 467.75 34 34 fill 0F393CFF r9.52
-  23 474.75 20 20 Pointer 08D4B3FF
-  62 460 171.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 478.5 171.5 15 Start FFA317FF Ends · 3.1 · separate seat
-  62 494.5 171.5 15 Start ACB8C9FF Agent #2 · PID 41202
+  24 335 258 15 Start ACB8C9FF Up to 30 min (can be extended)
+  24 352 368 15 Start ACB8C9FF Ends after 5 min without use or 10 min away
+  0 465 416 113 shadow 00000066 44 16
+  0 465 416 113 shadow 0000004D 9 2
+  0 465 416 113 fill 111924FF r16
+  0 465 416 113 border 1 1F837EFF r16
+  12 481 44 20 fill 1A2432FF r7.5
+  12 481 44 20 border 1 08D4B3FF r7.5
+  12 483.5 44 15 Center F3F6FBFF #2
+  63 483.5 116 15 Start F3F6FBFF org.gnome.TextEditor
+  186 483.5 52 15 Start 08D4B3FF Control
+  63 515 341 15 Start ACB8C9FF Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+  63 534 341 15 Start ACB8C9FF Agent #2 · PID 41202 · separate seat
+  63 553 341 15 Start ACB8C9FF Ends
 layer
   24 323 368 4 fill 2B384AFF r2
   24 323 294.3999938964844 4 fill FFA317FF r2
@@ -2293,22 +2914,667 @@ layer
   355.5 335 7.5 15 Center F3F6FBFF 4
   366 335 26 15 Start F3F6FBFF s left
 layer
-  24 368 135 46 fill 243041FF r12
-  24 368 135 46 border 1 3E4958FF r12
-  30 382.25 123 17.5 Center F3F6FBFF Deny
+  24 385 135 46 fill 243041FF r12
+  24 385 135 46 border 1 3E4958FF r12
+  30 399.25 123 17.5 Center F3F6FBFF Deny
 layer
-  171 368 221 46 fill FFA317FF r12
-  171 368 221 46 border 1 FFAE33FF r12
-  177 382.25 209 17.5 Center 07161CFF Switch and allow
+  171 385 221 46 fill FFA317FF r12
+  171 385 221 46 border 1 FFAE33FF r12
+  177 399.25 209 17.5 Center 07161CFF Switch and allow
 layer
-  245.5 477.25 7.5 15 Center ACB8C9FF 4
-  253 477.25 4 15 Center ACB8C9FF :
-  257 477.25 7.5 15 Center ACB8C9FF 0
-  264.5 477.25 7.5 15 Center ACB8C9FF 5
+  308 475 96 32 fill 243041FF r9
+  308 475 96 32 border 1 3E4958FF r9
+  314 482.25 84 17.5 Center F3F6FBFF Take back
+
+== en-joint-window
+text Title Whole 428 | Allow viewing and control of  | Allow viewing and control of
+text Title Whole 428 | this window? | this window?
+text Caption Ellipsis 428 | Agent #7 · PID 41207 · separate seat | Agent #7 - PID 41207 - separate seat
+text Name Ellipsis 410 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 410 | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+text Body Whole 492 | It can take images of this window. | It can take images of this window.
+text Body Whole 492 | It can click, scroll and type in this window. | It can click, scroll and type in this window.
+text Body Whole 492 | You cannot use this window meanwhile. | You cannot use this window meanwhile.
+text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a pointer and keyboard of its own.
+text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
+text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
+text Button Whole 170 | Deny | Deny
+text Button Whole 286 | Allow viewing and control | Allow viewing and control
+surface Point(370.0, 16.0)
+card 370 16 540 458.5
+button Deny 394 404.5 182 46
+button Allow 588 404.5 298 46
 layer
-  284 468.75 116 32 fill 243041FF r9
-  284 468.75 116 32 border 1 3E4958FF r9
-  290 476 104 17.5 Center F3F6FBFF Take back
+  0 0 540 458.5 shadow 00000066 44 16
+  0 0 540 458.5 shadow 0000004D 9 2
+  0 0 540 458.5 fill 111924FF r22
+  0 0 540 458.5 border 1 237475FF r22
+  24 40.5 48 48 fill 0F393CFF r13.44
+  34 50.5 28 28 Pointer 08D4B3FF
+  88 24 428 30 Start F3F6FBFF Allow viewing and control of
+  88 57 428 30 Start F3F6FBFF this window?
+  88 90 428 15 Start ACB8C9FF Agent #7 · PID 41207 · separate seat
+  24 123 492 64 fill 1A2432FF r14
+  24 123 492 64 border 1 324053FF r14
+  38 135 40 40 fill 2B3440FF r11.2
+  46.5 143.5 23 23 Window ACB8C9FF
+  92 135.875 410 21.25 Start F3F6FBFF org.gnome.TextEditor
+  92 159.125 410 15 Start ACB8C9FF Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+  24 205 492 17.5 Start F3F6FBFF It can take images of this window.
+  24 226.5 492 17.5 Start F3F6FBFF It can click, scroll and type in this window.
+  24 248 492 17.5 Start ACB8C9FF You cannot use this window meanwhile.
+  24 269.5 492 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
+  24 291 492 17.5 Start ACB8C9FF If an app cannot use them, its input looks like your own.
+  24 338.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 355.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
+layer
+  24 326.5 492 4 fill 2B384AFF r2
+  24 326.5 393.6000061035156 4 fill 08D4B3FF r2
+layer
+  472 338.5 7.5 15 Center F3F6FBFF 2
+  479.5 338.5 7.5 15 Center F3F6FBFF 4
+  490 338.5 26 15 Start F3F6FBFF s left
+layer
+  24 388.5 182 46 fill 243041FF r12
+  24 388.5 182 46 border 1 3E4958FF r12
+  30 402.75 170 17.5 Center F3F6FBFF Deny
+layer
+  218 388.5 298 46 fill 08D4B3FF r12
+  218 388.5 298 46 border 1 26D9BCFF r12
+  224 402.75 286 17.5 Center 07161CFF Allow viewing and control
+
+== en-joint-desktop
+text Title Whole 428 | Allow viewing and control of  | Allow viewing and control of
+text Title Whole 428 | the desktop? | the desktop?
+text Caption Ellipsis 428 | Agent #7 · PID 41207 · existing seat | Agent #7 - PID 41207 - existing seat
+text Name Whole 410 | Entire desktop | Entire desktop
+text Caption Whole 410 | All displays | All displays
+text Body Whole 492 | It can take images of all displays. | It can take images of all displays.
+text Body Whole 492 | It can click, scroll and type in every app. | It can click, scroll and type in every app.
+text Body Whole 492 | You cannot use your apps meanwhile. | You cannot use your apps meanwhile.
+text Body Whole 492 | To apps, its input looks like your own. | To apps, its input looks like your own.
+text Caption Whole 382 | Up to 30 min (can be extended) | Up to 30 min (can be extended)
+text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 5 min without use or 10 min away | Ends after 5 min without use or 10 min away
+text Button Whole 170 | Deny | Deny
+text Button Whole 286 | Allow viewing and control | Allow viewing and control
+surface Point(370.0, 16.0)
+card 370 16 540 437
+button Deny 394 383 182 46
+button Allow 588 383 298 46
+layer
+  0 0 540 437 shadow 00000066 44 16
+  0 0 540 437 shadow 0000004D 9 2
+  0 0 540 437 fill 111924FF r22
+  0 0 540 437 border 1 7A633EFF r22
+  24 40.5 48 48 fill 393022FF r13.44
+  34 50.5 28 28 Display FFA317FF
+  88 24 428 30 Start F3F6FBFF Allow viewing and control of
+  88 57 428 30 Start F3F6FBFF the desktop?
+  88 90 428 15 Start ACB8C9FF Agent #7 · PID 41207 · existing seat
+  24 123 492 64 fill 1A2432FF r14
+  24 123 492 64 border 1 324053FF r14
+  38 135 40 40 fill 2B3440FF r11.2
+  46.5 143.5 23 23 Display ACB8C9FF
+  92 135.875 410 21.25 Start F3F6FBFF Entire desktop
+  92 159.125 410 15 Start ACB8C9FF All displays
+  24 205 492 17.5 Start F3F6FBFF It can take images of all displays.
+  24 226.5 492 17.5 Start F3F6FBFF It can click, scroll and type in every app.
+  24 248 492 17.5 Start ACB8C9FF You cannot use your apps meanwhile.
+  24 269.5 492 17.5 Start ACB8C9FF To apps, its input looks like your own.
+  24 317 382 15 Start ACB8C9FF Up to 30 min (can be extended)
+  24 334 492 15 Start ACB8C9FF Ends after 5 min without use or 10 min away
+layer
+  24 305 492 4 fill 2B384AFF r2
+  24 305 393.6000061035156 4 fill FFA317FF r2
+layer
+  472 317 7.5 15 Center F3F6FBFF 2
+  479.5 317 7.5 15 Center F3F6FBFF 4
+  490 317 26 15 Start F3F6FBFF s left
+layer
+  24 367 182 46 fill 243041FF r12
+  24 367 182 46 border 1 3E4958FF r12
+  30 381.25 170 17.5 Center F3F6FBFF Deny
+layer
+  218 367 298 46 fill FFA317FF r12
+  218 367 298 46 border 1 FFAE33FF r12
+  224 381.25 286 17.5 Center 07161CFF Allow viewing and control
+
+== en-joint-narrow
+text Name Whole 304 | Allow viewing and control of  | Allow viewing and control of
+text Name Whole 304 | the desktop? | the desktop?
+text Caption Ellipsis 304 | Agent #7 · PID 41207 · existing seat | Agent #7 - PID 41207 - existing seat
+text Name Whole 286 | Entire desktop | Entire desktop
+text Caption Whole 286 | All displays | All displays
+text Body Whole 368 | It can take images of all displays. | It can take images of all displays.
+text Body Whole 368 | It can click, scroll and type in every app. | It can click, scroll and type in every app.
+text Body Whole 368 | You cannot use your apps meanwhile. | You cannot use your apps meanwhile.
+text Body Whole 368 | To apps, its input looks like your own. | To apps, its input looks like your own.
+text Caption Whole 258 | Up to 30 min (can be extended) | Up to 30 min (can be extended)
+text Caption Whole 48 | s left | s left
+text Caption Whole 368 | Ends after 5 min without use or 10 min away | Ends after 5 min without use or 10 min away
+text Button Whole 92 | Deny | Deny
+text Button Whole 240 | Allow viewing and control | Allow viewing and control
+surface Point(16.0, 16.0)
+card 16 16 416 419.5
+button Deny 40 365.5 104 46
+button Allow 156 365.5 252 46
+layer
+  0 0 416 419.5 shadow 00000066 44 16
+  0 0 416 419.5 shadow 0000004D 9 2
+  0 0 416 419.5 fill 111924FF r22
+  0 0 416 419.5 border 1 7A633EFF r22
+  24 31.75 48 48 fill 393022FF r13.44
+  34 41.75 28 28 Display FFA317FF
+  88 24 304 21.25 Start F3F6FBFF Allow viewing and control of
+  88 48.25 304 21.25 Start F3F6FBFF the desktop?
+  88 72.5 304 15 Start ACB8C9FF Agent #7 · PID 41207 · existing seat
+  24 105.5 368 64 fill 1A2432FF r14
+  24 105.5 368 64 border 1 324053FF r14
+  38 117.5 40 40 fill 2B3440FF r11.2
+  46.5 126 23 23 Display ACB8C9FF
+  92 118.375 286 21.25 Start F3F6FBFF Entire desktop
+  92 141.625 286 15 Start ACB8C9FF All displays
+  24 187.5 368 17.5 Start F3F6FBFF It can take images of all displays.
+  24 209 368 17.5 Start F3F6FBFF It can click, scroll and type in every app.
+  24 230.5 368 17.5 Start ACB8C9FF You cannot use your apps meanwhile.
+  24 252 368 17.5 Start ACB8C9FF To apps, its input looks like your own.
+  24 299.5 258 15 Start ACB8C9FF Up to 30 min (can be extended)
+  24 316.5 368 15 Start ACB8C9FF Ends after 5 min without use or 10 min away
+layer
+  24 287.5 368 4 fill 2B384AFF r2
+  24 287.5 294.3999938964844 4 fill FFA317FF r2
+layer
+  348 299.5 7.5 15 Center F3F6FBFF 2
+  355.5 299.5 7.5 15 Center F3F6FBFF 4
+  366 299.5 26 15 Start F3F6FBFF s left
+layer
+  24 349.5 104 46 fill 243041FF r12
+  24 349.5 104 46 border 1 3E4958FF r12
+  30 363.75 92 17.5 Center F3F6FBFF Deny
+layer
+  140 349.5 252 46 fill FFA317FF r12
+  140 349.5 252 46 border 1 FFAE33FF r12
+  146 363.75 240 17.5 Center 07161CFF Allow viewing and control
+
+== en-compact
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 144 | Claude | Claude
+text Caption Ellipsis 62 | in control | in control
+text Button Whole 92 | Take back | Take back
+text Caption Ellipsis 116 | Claude | Claude
+text Caption Ellipsis 100 | Claude | Claude
+text Caption Ellipsis 133 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 52 | Control | Control
+text Button Whole 44 | List | List
+text Button Whole 84 | Take back | Take back
+surface Point(370.0, 16.0)
+card 370 16 540 52
+button ToggleList 739 26 56 32
+button Take(9) 802 26 96 32
+layer
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 1F837EFF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 08D4B3FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 100 15 Start ACB8C9FF Claude
+  170 18.5 133 15 Start F3F6FBFF org.gnome.TextEditor
+  310 18.5 52 15 Start 08D4B3FF Control
+layer
+  369 10 56 32 fill 243041FF r9
+  369 10 56 32 border 1 3E4958FF r9
+  375 17.25 44 17.5 Center F3F6FBFF List
+layer
+  432 10 96 32 fill 243041FF r9
+  432 10 96 32 border 1 3E4958FF r9
+  438 17.25 84 17.5 Center F3F6FBFF Take back
+
+== en-compact-desktop-narrow
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 144 | Claude | Claude
+text Caption Ellipsis 62 | in control | in control
+text Button Whole 92 | Take back | Take back
+text Caption Ellipsis 116 | Claude | Claude
+text Caption Whole 56 | Desktop | Desktop
+text Caption Whole 102 | View + control | View + control
+text Button Whole 44 | List | List
+text Button Whole 84 | Take back | Take back
+surface Point(16.0, 16.0)
+card 16 16 416 52
+button ToggleList 261 26 56 32
+button Take(9) 324 26 96 32
+layer
+  0 0 416 52 shadow 00000066 44 16
+  0 0 416 52 shadow 0000004D 9 2
+  0 0 416 52 fill 111924FF r16
+  0 0 416 52 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 56 15 Start F3F6FBFF Desktop
+  126 18.5 102 15 Start FFA317FF View + control
+layer
+  245 10 56 32 fill 243041FF r9
+  245 10 56 32 border 1 3E4958FF r9
+  251 17.25 44 17.5 Center F3F6FBFF List
+layer
+  308 10 96 32 fill 243041FF r9
+  308 10 96 32 border 1 3E4958FF r9
+  314 17.25 84 17.5 Center F3F6FBFF Take back
+
+== en-compact-desktop-open
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 144 | Claude | Claude
+text Caption Ellipsis 62 | in control | in control
+text Button Whole 92 | Take back | Take back
+text Caption Ellipsis 116 | Claude | Claude
+text Caption Whole 56 | Desktop | Desktop
+text Caption Whole 102 | View + control | View + control
+text Button Whole 44 | Close | Close
+text Button Whole 84 | Take back | Take back
+text Caption Whole 341 | Entire desktop · Agent #7 · PID 41207 ·  | Entire desktop - Agent #7 - PID 41207 -
+text Caption Whole 341 | separate seat | separate seat
+surface Point(16.0, 16.0)
+card 16 16 416 94
+button ToggleList 261 26 56 32
+button Take(9) 324 26 96 32
+layer
+  0 0 416 94 shadow 00000066 44 16
+  0 0 416 94 shadow 0000004D 9 2
+  0 0 416 94 fill 111924FF r16
+  0 0 416 94 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 56 15 Start F3F6FBFF Desktop
+  126 18.5 102 15 Start FFA317FF View + control
+  63 50 341 15 Start ACB8C9FF Entire desktop · Agent #7 · PID 41207 ·
+  63 69 341 15 Start ACB8C9FF separate seat
+layer
+  245 10 56 32 fill 243041FF r9
+  245 10 56 32 border 1 3E4958FF r9
+  251 17.25 44 17.5 Center F3F6FBFF Close
+layer
+  308 10 96 32 fill 243041FF r9
+  308 10 96 32 border 1 3E4958FF r9
+  314 17.25 84 17.5 Center F3F6FBFF Take back
+
+== en-compact-pair
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 144 | Claude | Claude
+text Caption Ellipsis 62 | in control | in control
+text Button Whole 92 | Take back | Take back
+text Caption Ellipsis 116 | Claude | Claude
+text Caption Ellipsis 100 | Claude | Claude
+text Caption Ellipsis 83 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 102 | View + control | View + control
+text Button Whole 44 | List | List
+text Button Whole 84 | Take back | Take back
+surface Point(370.0, 16.0)
+card 370 16 540 52
+button ToggleList 739 26 56 32
+button Take(9) 802 26 96 32
+layer
+  0 0 540 52 shadow 00000066 44 16
+  0 0 540 52 shadow 0000004D 9 2
+  0 0 540 52 fill 111924FF r16
+  0 0 540 52 border 1 1F837EFF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 08D4B3FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 100 15 Start ACB8C9FF Claude
+  170 18.5 83 15 Start F3F6FBFF org.gnome.TextEditor
+  260 18.5 102 15 Start 08D4B3FF View + control
+layer
+  369 10 56 32 fill 243041FF r9
+  369 10 56 32 border 1 3E4958FF r9
+  375 17.25 44 17.5 Center F3F6FBFF List
+layer
+  432 10 96 32 fill 243041FF r9
+  432 10 96 32 border 1 3E4958FF r9
+  438 17.25 84 17.5 Center F3F6FBFF Take back
+
+== en-partial
+text Caption Ellipsis 148 | Agent #7 in control | Agent #7 in control
+text Button Whole 92 | Take back | Take back
+text Title Whole 428 | Allow window control? | Allow window control?
+text Caption Ellipsis 428 | Agent #8 · PID 41208 · separate seat | Agent #8 - PID 41208 - separate seat
+text Name Ellipsis 410 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 410 | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+text Body Whole 492 | It can click, scroll and type in this window. | It can click, scroll and type in this window.
+text Body Whole 492 | You cannot use this window meanwhile. | You cannot use this window meanwhile.
+text Body Whole 492 | It uses a pointer and keyboard of its own. | It uses a pointer and keyboard of its own.
+text Body Whole 492 | If an app cannot use them, its input looks like your own. | If an app cannot use them, its input looks like your own.
+text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
+text Caption Whole 468 | Allowing this ends the grants marked "Ends". | Allowing this ends the grants marked "Ends".
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
+text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
+text Button Whole 170 | Deny | Deny
+text Button Whole 286 | Switch and allow | Switch and allow
+text Caption Whole 72 | #7 | #7
+text Caption Ellipsis 190 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 102 | View + control | View + control
+text Button Whole 84 | Take back | Take back
+text Caption Whole 465 | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor | Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+text Caption Whole 465 | Agent #7 · PID 41207 · separate seat | Agent #7 - PID 41207 - separate seat
+text Caption Whole 465 | Control ends | Control ends
+surface Point(370.0, 16.0)
+card 370 16 540 476.5
+card 370 502.5 540 113
+button Deny 394 422.5 182 46
+button Allow 588 422.5 298 46
+button Take(9) 802 512.5 96 32
+layer
+  0 0 540 476.5 shadow 00000066 44 16
+  0 0 540 476.5 shadow 0000004D 9 2
+  0 0 540 476.5 fill 111924FF r22
+  0 0 540 476.5 border 1 237475FF r22
+  24 24 48 48 fill 0F393CFF r13.44
+  34 34 28 28 Pointer 08D4B3FF
+  88 24 428 30 Start F3F6FBFF Allow window control?
+  88 57 428 15 Start ACB8C9FF Agent #8 · PID 41208 · separate seat
+  24 90 492 64 fill 1A2432FF r14
+  24 90 492 64 border 1 324053FF r14
+  38 102 40 40 fill 2B3440FF r11.2
+  46.5 110.5 23 23 Window ACB8C9FF
+  92 102.875 410 21.25 Start F3F6FBFF org.gnome.TextEditor
+  92 126.125 410 15 Start ACB8C9FF Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+  24 172 492 17.5 Start F3F6FBFF It can click, scroll and type in this window.
+  24 193.5 492 17.5 Start ACB8C9FF You cannot use this window meanwhile.
+  24 215 492 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
+  24 236.5 492 17.5 Start ACB8C9FF If an app cannot use them, its input looks like your own.
+  24 258 492 17.5 Start ACB8C9FF Viewing the screen is not included.
+  24 293.5 492 33 fill 292723FF r14
+  24 293.5 492 33 border 1 584220FF r14
+  36 302.5 468 15 Start FFA317FF Allowing this ends the grants marked "Ends".
+  24 356.5 382 15 Start ACB8C9FF Until the agent returns access
+  24 373.5 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
+  0 486.5 540 113 shadow 00000066 44 16
+  0 486.5 540 113 shadow 0000004D 9 2
+  0 486.5 540 113 fill 111924FF r16
+  0 486.5 540 113 border 1 1F837EFF r16
+  12 502.5 44 20 fill 1A2432FF r7.5
+  12 502.5 44 20 border 1 08D4B3FF r7.5
+  12 505 44 15 Center F3F6FBFF #7
+  63 505 190 15 Start F3F6FBFF org.gnome.TextEditor
+  260 505 102 15 Start 08D4B3FF View + control
+  63 536.5 465 15 Start ACB8C9FF Window 3.1, k3f9a27c1.4 org.gnome.TextEditor
+  63 555.5 465 15 Start ACB8C9FF Agent #7 · PID 41207 · separate seat
+  63 574.5 465 15 Start ACB8C9FF Control ends
+layer
+  24 344.5 492 4 fill 2B384AFF r2
+  24 344.5 393.6000061035156 4 fill 08D4B3FF r2
+layer
+  472 356.5 7.5 15 Center F3F6FBFF 2
+  479.5 356.5 7.5 15 Center F3F6FBFF 4
+  490 356.5 26 15 Start F3F6FBFF s left
+layer
+  24 406.5 182 46 fill 243041FF r12
+  24 406.5 182 46 border 1 3E4958FF r12
+  30 420.75 170 17.5 Center F3F6FBFF Deny
+layer
+  218 406.5 298 46 fill 08D4B3FF r12
+  218 406.5 298 46 border 1 26D9BCFF r12
+  224 420.75 286 17.5 Center 07161CFF Switch and allow
+layer
+  432 496.5 96 32 fill 243041FF r9
+  432 496.5 96 32 border 1 3E4958FF r9
+  438 503.75 84 17.5 Center F3F6FBFF Take back
+
+== en-open
+text Caption Ellipsis 148 | Agent #2 in control | Agent #2 in control
+text Button Whole 92 | Take back | Take back
+text Caption Whole 365 | Control 1 · View 2 | Control 1 - View 2
+text Button Whole 44 | Close | Close
+text Button Whole 70 | Stop all | Stop all
+text Button Ellipsis 352 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Whole 352 | Agent #2 · PID 41202 | Agent #2 - PID 41202
+text Button Whole 104 | Take back | Take back
+text Caption Ellipsis 475 | Control · 3.1 · separate seat | Control - 3.1 - separate seat
+text Button Ellipsis 352 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Whole 352 | Agent #3 · PID 41203 | Agent #3 - PID 41203
+text Button Whole 104 | Stop viewing | Stop viewing
+text Caption Ellipsis 475 | View · 5.1 | View - 5.1
+text Button Ellipsis 352 | Entire desktop | Entire desktop
+text Caption Ellipsis 475 | View | View
+surface Point(370.0, 16.0)
+card 370 16 540 274
+button ToggleList 753 26 56 32
+button TakeAll 816 26 82 32
+button Take(1) 782 67 116 32
+button Take(2) 782 141 116 32
+button Take(3) 782 215 116 32
+layer
+  0 0 540 274 shadow 00000066 44 16
+  0 0 540 274 shadow 0000004D 9 2
+  0 0 540 274 fill 111924FF r16
+  0 0 540 274 border 1 1F837EFF r16
+  12 18.5 365 15 Start F3F6FBFF Control 1 · View 2
+  12 50 34 34 fill 0F393CFF r9.52
+  19 57 20 20 Pointer 08D4B3FF
+  53 50.25 352 17.5 Start F3F6FBFF org.gnome.TextEditor
+  53 68.75 352 15 Start ACB8C9FF Agent #2 · PID 41202
+  53 92.5 475 15 Start 08D4B3FF Control · 3.1 · separate seat
+  12 124 34 34 fill 1F3249FF r9.52
+  19 131 20 20 Eye 64AEFFFF
+  53 124.25 352 17.5 Start F3F6FBFF org.mozilla.firefox
+  53 142.75 352 15 Start ACB8C9FF Agent #3 · PID 41203
+  53 166.5 475 15 Start 64AEFFFF View · 5.1
+  12 198 34 34 fill 1F3249FF r9.52
+  19 205 20 20 Eye 64AEFFFF
+  53 198.25 352 17.5 Start F3F6FBFF Entire desktop
+  53 216.75 352 15 Start ACB8C9FF Agent #3 · PID 41203
+  53 240.5 475 15 Start 64AEFFFF View
+layer
+  383 10 56 32 fill 243041FF r9
+  383 10 56 32 border 1 3E4958FF r9
+  389 17.25 44 17.5 Center F3F6FBFF Close
+layer
+  446 10 82 32 fill 243041FF r9
+  446 10 82 32 border 1 3E4958FF r9
+  452 17.25 70 17.5 Center F3F6FBFF Stop all
+layer
+  412 51 116 32 fill 243041FF r9
+  412 51 116 32 border 1 3E4958FF r9
+  418 58.25 104 17.5 Center F3F6FBFF Take back
+layer
+  412 125 116 32 fill 243041FF r9
+  412 125 116 32 border 1 3E4958FF r9
+  418 132.25 104 17.5 Center F3F6FBFF Stop viewing
+layer
+  412 199 116 32 fill 243041FF r9
+  412 199 116 32 border 1 3E4958FF r9
+  418 206.25 104 17.5 Center F3F6FBFF Stop viewing
+
+== en-closing-extend
+text Caption Ellipsis 148 | Agent #7 in control | Agent #7 in control
+text Button Whole 92 | Take back | Take back
+text Caption Whole 72 | #7 | #7
+text Caption Whole 240 | Desktop | Desktop
+text Caption Whole 52 | Control | Control
+text Button Whole 84 | Take back | Take back
+text Caption Whole 465 | Entire desktop · Agent #7 · PID 41207 · existing seat | Entire desktop - Agent #7 - PID 41207 - existing seat
+text Caption Whole 73 | Not in use | Not in use
+text Button Whole 72 | Extend | Extend
+surface Point(370.0, 16.0)
+card 370 16 540 111
+button Take(9) 802 26 96 32
+button Extend(9) 814 85 84 32
+layer
+  0 0 540 111 shadow 00000066 44 16
+  0 0 540 111 shadow 0000004D 9 2
+  0 0 540 111 fill 111924FF r16
+  0 0 540 111 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 240 15 Start F3F6FBFF Desktop
+  310 18.5 52 15 Start FFA317FF Control
+  63 50 465 15 Start ACB8C9FF Entire desktop · Agent #7 · PID 41207 · existing seat
+  63 77.5 73 15 Start FFA317FF Not in use
+layer
+  432 10 96 32 fill 243041FF r9
+  432 10 96 32 border 1 3E4958FF r9
+  438 17.25 84 17.5 Center F3F6FBFF Take back
+layer
+  143 77.5 7.5 15 Center ACB8C9FF 0
+  150.5 77.5 4 15 Center ACB8C9FF :
+  154.5 77.5 7.5 15 Center ACB8C9FF 4
+  162 77.5 7.5 15 Center ACB8C9FF 5
+layer
+  444 69 84 32 fill 243041FF r9
+  444 69 84 32 border 1 3E4958FF r9
+  450 76.25 72 17.5 Center F3F6FBFF Extend
+
+== en-closing-unused
+text Caption Ellipsis 148 | Agent #7 in control | Agent #7 in control
+text Button Whole 92 | Take back | Take back
+text Caption Whole 72 | #7 | #7
+text Caption Whole 240 | Desktop | Desktop
+text Caption Whole 52 | Control | Control
+text Button Whole 84 | Take back | Take back
+text Caption Whole 465 | Entire desktop · Agent #7 · PID 41207 · existing seat | Entire desktop - Agent #7 - PID 41207 - existing seat
+text Caption Whole 73 | Not in use | Not in use
+surface Point(370.0, 16.0)
+card 370 16 540 94
+button Take(9) 802 26 96 32
+layer
+  0 0 540 94 shadow 00000066 44 16
+  0 0 540 94 shadow 0000004D 9 2
+  0 0 540 94 fill 111924FF r16
+  0 0 540 94 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 240 15 Start F3F6FBFF Desktop
+  310 18.5 52 15 Start FFA317FF Control
+  63 50 465 15 Start ACB8C9FF Entire desktop · Agent #7 · PID 41207 · existing seat
+  63 69 73 15 Start FFA317FF Not in use
+layer
+  432 10 96 32 fill 243041FF r9
+  432 10 96 32 border 1 3E4958FF r9
+  438 17.25 84 17.5 Center F3F6FBFF Take back
+layer
+  143 69 7.5 15 Center ACB8C9FF 0
+  150.5 69 4 15 Center ACB8C9FF :
+  154.5 69 7.5 15 Center ACB8C9FF 4
+  162 69 7.5 15 Center ACB8C9FF 5
+
+== en-notice-unused
+text Body Whole 300 | Ended after 5 min without use. | Ended after 5 min without use.
+surface Point(370.0, 16.0)
+card 462 16 356 41.5
+layer
+  92 0 356 41.5 shadow 00000066 44 16
+  92 0 356 41.5 shadow 0000004D 9 2
+  92 0 356 41.5 fill 111924FF r19
+  92 0 356 41.5 border 1 324053FF r19
+  110 16.75 8 8 fill ACB8C9FF r4
+  130 12 300 17.5 Start F3F6FBFF Ended after 5 min without use.
+
+== en-closing-away
+text Caption Ellipsis 148 | Agent #7 in control | Agent #7 in control
+text Button Whole 92 | Take back | Take back
+text Caption Whole 72 | #7 | #7
+text Caption Whole 240 | Desktop | Desktop
+text Caption Whole 52 | Control | Control
+text Button Whole 84 | Take back | Take back
+text Caption Whole 465 | Entire desktop · Agent #7 · PID 41207 · existing seat | Entire desktop - Agent #7 - PID 41207 - existing seat
+text Caption Whole 94 | No user input | No user input
+surface Point(370.0, 16.0)
+card 370 16 540 94
+button Take(9) 802 26 96 32
+layer
+  0 0 540 94 shadow 00000066 44 16
+  0 0 540 94 shadow 0000004D 9 2
+  0 0 540 94 fill 111924FF r16
+  0 0 540 94 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 240 15 Start F3F6FBFF Desktop
+  310 18.5 52 15 Start FFA317FF Control
+  63 50 465 15 Start ACB8C9FF Entire desktop · Agent #7 · PID 41207 · existing seat
+  63 69 94 15 Start FFA317FF No user input
+layer
+  432 10 96 32 fill 243041FF r9
+  432 10 96 32 border 1 3E4958FF r9
+  438 17.25 84 17.5 Center F3F6FBFF Take back
+layer
+  164 69 7.5 15 Center ACB8C9FF 0
+  171.5 69 4 15 Center ACB8C9FF :
+  175.5 69 7.5 15 Center ACB8C9FF 4
+  183 69 7.5 15 Center ACB8C9FF 5
+
+== en-notice-away
+text Body Whole 300 | Ended after 10 min without input. | Ended after 10 min without input.
+surface Point(370.0, 16.0)
+card 462 16 356 41.5
+layer
+  92 0 356 41.5 shadow 00000066 44 16
+  92 0 356 41.5 shadow 0000004D 9 2
+  92 0 356 41.5 fill 111924FF r19
+  92 0 356 41.5 border 1 324053FF r19
+  110 16.75 8 8 fill ACB8C9FF r4
+  130 12 300 17.5 Start F3F6FBFF Ended after 10 min without input.
+
+== en-closing-limit
+text Caption Ellipsis 148 | Agent #7 in control | Agent #7 in control
+text Button Whole 92 | Take back | Take back
+text Caption Whole 72 | #7 | #7
+text Caption Whole 240 | Desktop | Desktop
+text Caption Whole 52 | Control | Control
+text Button Whole 84 | Take back | Take back
+text Caption Whole 465 | Entire desktop · Agent #7 · PID 41207 · existing seat | Entire desktop - Agent #7 - PID 41207 - existing seat
+text Caption Whole 109 | Near time limit | Near time limit
+text Button Whole 72 | Extend | Extend
+surface Point(370.0, 16.0)
+card 370 16 540 111
+button Take(9) 802 26 96 32
+button Extend(9) 814 85 84 32
+layer
+  0 0 540 111 shadow 00000066 44 16
+  0 0 540 111 shadow 0000004D 9 2
+  0 0 540 111 fill 111924FF r16
+  0 0 540 111 border 1 8E6D38FF r16
+  12 16 44 20 fill 1A2432FF r7.5
+  12 16 44 20 border 1 FFA317FF r7.5
+  12 18.5 44 15 Center F3F6FBFF #7
+  63 18.5 240 15 Start F3F6FBFF Desktop
+  310 18.5 52 15 Start FFA317FF Control
+  63 50 465 15 Start ACB8C9FF Entire desktop · Agent #7 · PID 41207 · existing seat
+  63 77.5 109 15 Start FFA317FF Near time limit
+layer
+  432 10 96 32 fill 243041FF r9
+  432 10 96 32 border 1 3E4958FF r9
+  438 17.25 84 17.5 Center F3F6FBFF Take back
+layer
+  179 77.5 7.5 15 Center ACB8C9FF 5
+  186.5 77.5 4 15 Center ACB8C9FF :
+  190.5 77.5 7.5 15 Center ACB8C9FF 0
+  198 77.5 7.5 15 Center ACB8C9FF 0
+layer
+  444 69 84 32 fill 243041FF r9
+  444 69 84 32 border 1 3E4958FF r9
+  450 76.25 72 17.5 Center F3F6FBFF Extend
+
+== en-notice-limit
+text Body Whole 300 | Access reached the 30 min limit. | Access reached the 30 min limit.
+surface Point(370.0, 16.0)
+card 462 16 356 41.5
+layer
+  92 0 356 41.5 shadow 00000066 44 16
+  92 0 356 41.5 shadow 0000004D 9 2
+  92 0 356 41.5 fill 111924FF r19
+  92 0 356 41.5 border 1 324053FF r19
+  110 16.75 8 8 fill ACB8C9FF r4
+  130 12 300 17.5 Start F3F6FBFF Access reached the 30 min limit.
 
 == en-named-short
 text Caption Whole 72 | #2 | #2
@@ -2327,33 +3593,36 @@ text Body Whole 492 | You cannot use this window meanwhile. | You cannot use thi
 text Body Whole 492 | To apps, its input looks like your own. | To apps, its input looks like your own.
 text Body Whole 492 | Viewing the screen is not included. | Viewing the screen is not included.
 text Caption Whole 468 | Allowing this ends the grants marked "Ends". | Allowing this ends the grants marked "Ends".
-text Caption Whole 382 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 382 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 492 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 170 | Deny | Deny
 text Button Whole 286 | Switch and allow | Switch and allow
-text Button Whole 356 | 1 controlled, 1 viewed | 1 controlled, 1 viewed
-text Button Whole 108 | Stop all | Stop all
-text Button Ellipsis 295.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 243.5 | Claude | Claude
-text Caption Ellipsis 295.5 | Ends · 3.1 · PID 41202 · existing seat | Ends - 3.1 - PID 41202 - existing seat
+text Caption Whole 365 | Control 1 · View 1 | Control 1 - View 1
+text Button Whole 70 | Stop all | Stop all
+text Button Ellipsis 352 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Ellipsis 193 | Claude | Claude
+text Caption Whole 100 | PID 41202 | PID 41202
 text Button Whole 104 | Take back | Take back
-text Button Ellipsis 295.5 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Ellipsis 475 | Ends · 3.1 · existing seat | Ends - 3.1 - existing seat
+text Button Ellipsis 352 | org.mozilla.firefox | org.mozilla.firefox
 text Caption Whole 72 | #1234 | #1234
-text Caption Ellipsis 295.5 | View · 5.1 · PID 4194304 | View - 5.1 - PID 4194304
+text Caption Whole 100 | PID 4194304 | PID 4194304
 text Button Whole 104 | Stop viewing | Stop viewing
+text Caption Ellipsis 475 | View · 5.1 | View - 5.1
 surface Point(370.0, 16.0)
-card 370 16 540 467
-card 370 493 540 197
-button Deny 394 413 182 46
-button Allow 588 413 298 46
-button TakeAll 774 505 120 32
-button Take(1) 778 561.25 116 32
-button Take(2) 778 631.75 116 32
+card 370 16 540 484
+card 370 510 540 221
+button Deny 394 430 182 46
+button Allow 588 430 298 46
+button TakeAll 816 520 82 32
+button Take(1) 782 566.25 116 32
+button Take(2) 782 650.75 116 32
 layer
-  0 0 540 467 shadow 00000066 44 16
-  0 0 540 467 shadow 0000004D 9 2
-  0 0 540 467 fill 111924FF r22
-  0 0 540 467 border 1 237475FF r22
+  0 0 540 484 shadow 00000066 44 16
+  0 0 540 484 shadow 0000004D 9 2
+  0 0 540 484 fill 111924FF r22
+  0 0 540 484 border 1 237475FF r22
   24 38.5 48 48 fill 0F393CFF r13.44
   34 48.5 28 28 Pointer 08D4B3FF
   88 24 428 30 Start F3F6FBFF Allow window control?
@@ -2375,29 +3644,31 @@ layer
   24 301 492 33 fill 292723FF r14
   24 301 492 33 border 1 584220FF r14
   36 310 468 15 Start FFA317FF Allowing this ends the grants marked "Ends".
-  24 364 382 15 Start ACB8C9FF Lasts 5 minutes once allowed
-  0 477 540 197 shadow 00000066 44 16
-  0 477 540 197 shadow 0000004D 9 2
-  0 477 540 197 fill 111924FF r20
-  0 477 540 197 border 1 324053FF r20
-  16 501 8 8 fill 08D4B3FF r4
-  36 496.25 356 17.5 Start F3F6FBFF 1 controlled, 1 viewed
-  16 544.25 34 34 fill 0F393CFF r9.52
-  23 551.25 20 20 Pointer 08D4B3FF
-  62 531 295.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 552.5 44 20 fill 1A2432FF r7.5
-  62 552.5 44 20 border 1 08D4B3FF r7.5
-  62 555 44 15 Center F3F6FBFF #2
-  114 555 243.5 15 Start F3F6FBFF Claude
-  62 576.5 295.5 15 Start FFA317FF Ends · 3.1 · PID 41202 · existing seat
-  16 614.75 34 34 fill 1F3249FF r9.52
-  23 621.75 20 20 Eye 64AEFFFF
-  62 601.5 295.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 623 44 20 fill 1A2432FF r7.5
-  62 623 44 20 border 1 64AEFFFF r7.5
-  62 625.5 44 15 Center F3F6FBFF #1234
-  114 625.5 243.5 15 Start F3F6FBFF Claude
-  62 647 295.5 15 Start 64AEFFFF View · 5.1 · PID 4194304
+  24 364 382 15 Start ACB8C9FF Until the agent returns access
+  24 381 492 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
+  0 494 540 221 shadow 00000066 44 16
+  0 494 540 221 shadow 0000004D 9 2
+  0 494 540 221 fill 111924FF r16
+  0 494 540 221 border 1 1F837EFF r16
+  12 512.5 365 15 Start F3F6FBFF Control 1 · View 1
+  12 549.25 34 34 fill 0F393CFF r9.52
+  19 556.25 20 20 Pointer 08D4B3FF
+  53 544 352 17.5 Start F3F6FBFF org.gnome.TextEditor
+  53 565.5 44 20 fill 1A2432FF r7.5
+  53 565.5 44 20 border 1 08D4B3FF r7.5
+  53 568 44 15 Center F3F6FBFF #2
+  105 568 193 15 Start F3F6FBFF Claude
+  305 568 100 15 Start ACB8C9FF PID 41202
+  53 597 475 15 Start FFA317FF Ends · 3.1 · existing seat
+  12 633.75 34 34 fill 1F3249FF r9.52
+  19 640.75 20 20 Eye 64AEFFFF
+  53 628.5 352 17.5 Start F3F6FBFF org.mozilla.firefox
+  53 650 44 20 fill 1A2432FF r7.5
+  53 650 44 20 border 1 64AEFFFF r7.5
+  53 652.5 44 15 Center F3F6FBFF #1234
+  105 652.5 193 15 Start F3F6FBFF Claude
+  305 652.5 100 15 Start ACB8C9FF PID 4194304
+  53 681.5 475 15 Start 64AEFFFF View · 5.1
 layer
   24 352 492 4 fill 2B384AFF r2
   24 352 393.6000061035156 4 fill 08D4B3FF r2
@@ -2406,35 +3677,25 @@ layer
   479.5 364 7.5 15 Center F3F6FBFF 4
   490 364 26 15 Start F3F6FBFF s left
 layer
-  24 397 182 46 fill 243041FF r12
-  24 397 182 46 border 1 3E4958FF r12
-  30 411.25 170 17.5 Center F3F6FBFF Deny
+  24 414 182 46 fill 243041FF r12
+  24 414 182 46 border 1 3E4958FF r12
+  30 428.25 170 17.5 Center F3F6FBFF Deny
 layer
-  218 397 298 46 fill 08D4B3FF r12
-  218 397 298 46 border 1 26D9BCFF r12
-  224 411.25 286 17.5 Center 07161CFF Switch and allow
+  218 414 298 46 fill 08D4B3FF r12
+  218 414 298 46 border 1 26D9BCFF r12
+  224 428.25 286 17.5 Center 07161CFF Switch and allow
 layer
-  404 489 120 32 fill 243041FF r9
-  404 489 120 32 border 1 3E4958FF r9
-  410 496.25 108 17.5 Center F3F6FBFF Stop all
+  446 504 82 32 fill 243041FF r9
+  446 504 82 32 border 1 3E4958FF r9
+  452 511.25 70 17.5 Center F3F6FBFF Stop all
 layer
-  369.5 553.75 7.5 15 Center ACB8C9FF 4
-  377 553.75 4 15 Center ACB8C9FF :
-  381 553.75 7.5 15 Center ACB8C9FF 0
-  388.5 553.75 7.5 15 Center ACB8C9FF 5
+  412 550.25 116 32 fill 243041FF r9
+  412 550.25 116 32 border 1 3E4958FF r9
+  418 557.5 104 17.5 Center F3F6FBFF Take back
 layer
-  408 545.25 116 32 fill 243041FF r9
-  408 545.25 116 32 border 1 3E4958FF r9
-  414 552.5 104 17.5 Center F3F6FBFF Take back
-layer
-  369.5 624.25 7.5 15 Center ACB8C9FF 3
-  377 624.25 4 15 Center ACB8C9FF :
-  381 624.25 7.5 15 Center ACB8C9FF 2
-  388.5 624.25 7.5 15 Center ACB8C9FF 0
-layer
-  408 615.75 116 32 fill 243041FF r9
-  408 615.75 116 32 border 1 3E4958FF r9
-  414 623 104 17.5 Center F3F6FBFF Stop viewing
+  412 634.75 116 32 fill 243041FF r9
+  412 634.75 116 32 border 1 3E4958FF r9
+  418 642 104 17.5 Center F3F6FBFF Stop viewing
 surface Point(28.0, 748.0)
 card 28 748 400 40
 button Take(1) 318 754 104 28
@@ -2473,35 +3734,36 @@ text Body Whole 368 | If an app cannot use them, its input looks  | If an app ca
 text Body Whole 368 | like your own. | like your own.
 text Body Whole 368 | Viewing the screen is not included. | Viewing the screen is not included.
 text Caption Whole 344 | Allowing this ends the grants marked "Ends". | Allowing this ends the grants marked "Ends".
-text Caption Whole 258 | Lasts 5 minutes once allowed | Lasts 5 minutes once allowed
+text Caption Whole 258 | Until the agent returns access | Until the agent returns access
 text Caption Whole 48 | s left | s left
+text Caption Whole 368 | Ends after 10 min without use or 30 min away | Ends after 10 min without use or 30 min away
 text Button Whole 123 | Deny | Deny
 text Button Whole 209 | Switch and allow | Switch and allow
-text Button Whole 232 | 1 controlled, 1 viewed | 1 controlled, 1 viewed
-text Button Whole 108 | Stop all | Stop all
-text Button Ellipsis 171.5 | org.gnome.TextEditor | org.gnome.TextEditor
-text Caption Ellipsis 119.5 | Claude | Claude
-text Caption Ellipsis 171.5 | Ends · 3.1 · existing seat | Ends - 3.1 - existing seat
-text Caption Whole 171.5 | PID 41202 | PID 41202
+text Caption Whole 241 | Control 1 · View 1 | Control 1 - View 1
+text Button Whole 70 | Stop all | Stop all
+text Button Ellipsis 228 | org.gnome.TextEditor | org.gnome.TextEditor
+text Caption Ellipsis 69 | Claude | Claude
+text Caption Whole 100 | PID 41202 | PID 41202
 text Button Whole 104 | Take back | Take back
-text Button Ellipsis 171.5 | org.mozilla.firefox | org.mozilla.firefox
+text Caption Ellipsis 351 | Ends · 3.1 · existing seat | Ends - 3.1 - existing seat
+text Button Ellipsis 228 | org.mozilla.firefox | org.mozilla.firefox
 text Caption Whole 72 | #1234 | #1234
-text Caption Ellipsis 171.5 | View · 5.1 | View - 5.1
-text Caption Whole 171.5 | PID 4194304 | PID 4194304
+text Caption Whole 100 | PID 4194304 | PID 4194304
 text Button Whole 104 | Stop viewing | Stop viewing
+text Caption Ellipsis 351 | View · 5.1 | View - 5.1
 surface Point(16.0, 16.0)
-card 16 16 416 516.5
-card 16 542.5 416 229
-button Deny 40 462.5 135 46
-button Allow 187 462.5 221 46
-button TakeAll 296 554.5 120 32
-button Take(1) 300 618.75 116 32
-button Take(2) 300 705.25 116 32
+card 16 16 416 533.5
+card 16 559.5 416 221
+button Deny 40 479.5 135 46
+button Allow 187 479.5 221 46
+button TakeAll 338 569.5 82 32
+button Take(1) 304 615.75 116 32
+button Take(2) 304 700.25 116 32
 layer
-  0 0 416 516.5 shadow 00000066 44 16
-  0 0 416 516.5 shadow 0000004D 9 2
-  0 0 416 516.5 fill 111924FF r22
-  0 0 416 516.5 border 1 237475FF r22
+  0 0 416 533.5 shadow 00000066 44 16
+  0 0 416 533.5 shadow 0000004D 9 2
+  0 0 416 533.5 fill 111924FF r22
+  0 0 416 533.5 border 1 237475FF r22
   24 34.125 48 48 fill 0F393CFF r13.44
   34 44.125 28 28 Pointer 08D4B3FF
   88 24 304 21.25 Start F3F6FBFF Allow window control?
@@ -2520,37 +3782,37 @@ layer
   24 207.5 368 17.5 Start F3F6FBFF It can click, scroll and type in this window.
   24 229 368 17.5 Start ACB8C9FF You cannot use this window meanwhile.
   24 250.5 368 17.5 Start ACB8C9FF It uses a pointer and keyboard of its own.
-  24 272 368 17.5 Start ACB8C9FF If an app cannot use them, its input looks 
+  24 272 368 17.5 Start ACB8C9FF If an app cannot use them, its input looks
   24 293.5 368 17.5 Start ACB8C9FF like your own.
   24 315 368 17.5 Start ACB8C9FF Viewing the screen is not included.
   24 350.5 368 33 fill 292723FF r14
   24 350.5 368 33 border 1 584220FF r14
   36 359.5 344 15 Start FFA317FF Allowing this ends the grants marked "Ends".
-  24 413.5 258 15 Start ACB8C9FF Lasts 5 minutes once allowed
-  0 526.5 416 229 shadow 00000066 44 16
-  0 526.5 416 229 shadow 0000004D 9 2
-  0 526.5 416 229 fill 111924FF r20
-  0 526.5 416 229 border 1 324053FF r20
-  16 550.5 8 8 fill 08D4B3FF r4
-  36 545.75 232 17.5 Start F3F6FBFF 1 controlled, 1 viewed
-  16 601.75 34 34 fill 0F393CFF r9.52
-  23 608.75 20 20 Pointer 08D4B3FF
-  62 580.5 171.5 17.5 Start F3F6FBFF org.gnome.TextEditor
-  62 602 44 20 fill 1A2432FF r7.5
-  62 602 44 20 border 1 08D4B3FF r7.5
-  62 604.5 44 15 Center F3F6FBFF #2
-  114 604.5 119.5 15 Start F3F6FBFF Claude
-  62 626 171.5 15 Start FFA317FF Ends · 3.1 · existing seat
-  62 642 171.5 15 Start ACB8C9FF PID 41202
-  16 688.25 34 34 fill 1F3249FF r9.52
-  23 695.25 20 20 Eye 64AEFFFF
-  62 667 171.5 17.5 Start F3F6FBFF org.mozilla.firefox
-  62 688.5 44 20 fill 1A2432FF r7.5
-  62 688.5 44 20 border 1 64AEFFFF r7.5
-  62 691 44 15 Center F3F6FBFF #1234
-  114 691 119.5 15 Start F3F6FBFF Claude
-  62 712.5 171.5 15 Start 64AEFFFF View · 5.1
-  62 728.5 171.5 15 Start ACB8C9FF PID 4194304
+  24 413.5 258 15 Start ACB8C9FF Until the agent returns access
+  24 430.5 368 15 Start ACB8C9FF Ends after 10 min without use or 30 min away
+  0 543.5 416 221 shadow 00000066 44 16
+  0 543.5 416 221 shadow 0000004D 9 2
+  0 543.5 416 221 fill 111924FF r16
+  0 543.5 416 221 border 1 1F837EFF r16
+  12 562 241 15 Start F3F6FBFF Control 1 · View 1
+  12 598.75 34 34 fill 0F393CFF r9.52
+  19 605.75 20 20 Pointer 08D4B3FF
+  53 593.5 228 17.5 Start F3F6FBFF org.gnome.TextEditor
+  53 615 44 20 fill 1A2432FF r7.5
+  53 615 44 20 border 1 08D4B3FF r7.5
+  53 617.5 44 15 Center F3F6FBFF #2
+  105 617.5 69 15 Start F3F6FBFF Claude
+  181 617.5 100 15 Start ACB8C9FF PID 41202
+  53 646.5 351 15 Start FFA317FF Ends · 3.1 · existing seat
+  12 683.25 34 34 fill 1F3249FF r9.52
+  19 690.25 20 20 Eye 64AEFFFF
+  53 678 228 17.5 Start F3F6FBFF org.mozilla.firefox
+  53 699.5 44 20 fill 1A2432FF r7.5
+  53 699.5 44 20 border 1 64AEFFFF r7.5
+  53 702 44 15 Center F3F6FBFF #1234
+  105 702 69 15 Start F3F6FBFF Claude
+  181 702 100 15 Start ACB8C9FF PID 4194304
+  53 731 351 15 Start 64AEFFFF View · 5.1
 layer
   24 401.5 368 4 fill 2B384AFF r2
   24 401.5 294.3999938964844 4 fill 08D4B3FF r2
@@ -2559,35 +3821,25 @@ layer
   355.5 413.5 7.5 15 Center F3F6FBFF 4
   366 413.5 26 15 Start F3F6FBFF s left
 layer
-  24 446.5 135 46 fill 243041FF r12
-  24 446.5 135 46 border 1 3E4958FF r12
-  30 460.75 123 17.5 Center F3F6FBFF Deny
+  24 463.5 135 46 fill 243041FF r12
+  24 463.5 135 46 border 1 3E4958FF r12
+  30 477.75 123 17.5 Center F3F6FBFF Deny
 layer
-  171 446.5 221 46 fill 08D4B3FF r12
-  171 446.5 221 46 border 1 26D9BCFF r12
-  177 460.75 209 17.5 Center 07161CFF Switch and allow
+  171 463.5 221 46 fill 08D4B3FF r12
+  171 463.5 221 46 border 1 26D9BCFF r12
+  177 477.75 209 17.5 Center 07161CFF Switch and allow
 layer
-  280 538.5 120 32 fill 243041FF r9
-  280 538.5 120 32 border 1 3E4958FF r9
-  286 545.75 108 17.5 Center F3F6FBFF Stop all
+  322 553.5 82 32 fill 243041FF r9
+  322 553.5 82 32 border 1 3E4958FF r9
+  328 560.75 70 17.5 Center F3F6FBFF Stop all
 layer
-  245.5 611.25 7.5 15 Center ACB8C9FF 4
-  253 611.25 4 15 Center ACB8C9FF :
-  257 611.25 7.5 15 Center ACB8C9FF 0
-  264.5 611.25 7.5 15 Center ACB8C9FF 5
+  288 599.75 116 32 fill 243041FF r9
+  288 599.75 116 32 border 1 3E4958FF r9
+  294 607 104 17.5 Center F3F6FBFF Take back
 layer
-  284 602.75 116 32 fill 243041FF r9
-  284 602.75 116 32 border 1 3E4958FF r9
-  290 610 104 17.5 Center F3F6FBFF Take back
-layer
-  245.5 697.75 7.5 15 Center ACB8C9FF 3
-  253 697.75 4 15 Center ACB8C9FF :
-  257 697.75 7.5 15 Center ACB8C9FF 2
-  264.5 697.75 7.5 15 Center ACB8C9FF 0
-layer
-  284 689.25 116 32 fill 243041FF r9
-  284 689.25 116 32 border 1 3E4958FF r9
-  290 696.5 104 17.5 Center F3F6FBFF Stop viewing
+  288 684.25 116 32 fill 243041FF r9
+  288 684.25 116 32 border 1 3E4958FF r9
+  294 691.5 104 17.5 Center F3F6FBFF Stop viewing
 surface Point(28.0, 848.0)
 card 28 848 300 40
 button Take(1) 218 854 104 28

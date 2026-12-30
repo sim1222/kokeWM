@@ -5,10 +5,10 @@ use std::time::Duration;
 
 use koke_time::MonoTime;
 
+use super::{Closing, EndsBy, Notice, Terms, deadlines::Deadlines, request::Request};
 use crate::{input::OutputId, wm::WindowId};
 
 pub(super) const REQUEST_TTL: Duration = Duration::from_secs(30);
-pub(super) const LEASE_TTL: Duration = Duration::from_secs(300);
 pub(super) const SHOW_TTL: Duration = Duration::from_secs(5);
 /// How long an app has to take the devices of a seat it may not know yet.
 const SEAT_WAIT: Duration = Duration::from_millis(500);
@@ -85,6 +85,9 @@ pub(crate) struct Grant {
     /// It was asked for with a separate seat and has the user's.
     pub(crate) fallback: bool,
     pub(crate) epoch: u64,
+    pub(crate) terms: Terms,
+    /// The other grant of a joint request. They are one while both live.
+    pub(crate) pair: Option<u64>,
     /// As in [`Bid`].
     pub(crate) sole: bool,
 }
@@ -118,6 +121,17 @@ impl Grant {
             || (self.controls() && self.scope.overlaps(next.scope))
     }
 
+    /// Whether approving the prompt replaces this grant, including either access of a joint request.
+    pub(crate) fn ended_by_request(&self, request: &Grant) -> bool {
+        let bid = request.bid();
+        self.ended_by(bid)
+            || (request.pair.is_some()
+                && self.ended_by(Bid {
+                    access: Access::Screen,
+                    ..bid
+                }))
+    }
+
     pub(crate) fn controls(&self) -> bool {
         self.access.kind() == AccessKind::Input
     }
@@ -127,7 +141,7 @@ impl Grant {
         self.access == Access::Input(SeatMode::Separate) && matches!(self.scope, Scope::Window(_))
     }
 
-    fn set_access(&mut self, access: Access, pid: u32) {
+    pub(super) fn set_access(&mut self, access: Access, pid: u32) {
         let device = match access {
             Access::Input(SeatMode::Existing) => "existing seat",
             Access::Input(SeatMode::Separate) => "separate seat",
@@ -144,7 +158,7 @@ pub(super) enum Ending {
     Denied,
     TakenBack,
     Returned,
-    Expired,
+    Expired(EndsBy),
     Unanswered,
     /// Another grant for the same target was allowed.
     Replaced,
@@ -167,7 +181,9 @@ impl Ending {
             Self::Denied => "denied",
             Self::TakenBack | Self::TurnedOff => "taken_back",
             Self::Returned | Self::Disconnected => "returned",
-            Self::Expired => "expired",
+            Self::Expired(EndsBy::Limit) => "expired",
+            Self::Expired(EndsBy::Unused) => "unused",
+            Self::Expired(EndsBy::Away) => "away",
             Self::Unanswered => "unanswered",
             Self::Replaced => "replaced",
             Self::PromptOutdated => "prompt_outdated",
@@ -189,7 +205,7 @@ impl Ending {
             | Self::Replaced
             | Self::PromptOutdated => "Control returned",
             Self::Returned => "Agent returned control",
-            Self::Expired => "Access expired",
+            Self::Expired(_) => "Access expired",
             Self::TargetUnavailable => "Target unavailable",
             Self::WindowClosed => "Window closed",
             Self::SeatUnavailable | Self::SeatUnsupported => "Agent seat unavailable",
@@ -230,7 +246,7 @@ impl Remaining {
 #[derive(Debug)]
 pub(super) struct Lease {
     pub(super) grant: Grant,
-    pub(super) expires: MonoTime,
+    pub(super) deadlines: Deadlines,
     /// Until when it may take to be on screen and have its devices; `None` once it has.
     pub(super) awaiting: Option<MonoTime>,
     /// Until when its app may take the devices of a separate seat.
@@ -261,6 +277,7 @@ pub(crate) enum Authority {
 
 #[derive(Debug, Default)]
 pub(crate) struct Control {
+    pub(super) suspend: crate::app::wake::SuspendWatch,
     /// Set once at the start of a session made for agents.
     pub(super) dedicated: Option<Authority>,
     pub(super) no_presentation: bool,
@@ -270,10 +287,11 @@ pub(crate) struct Control {
     next_grant: u64,
     pub(super) peers: BTreeMap<u64, Peer>,
     pub(super) revision: u64,
-    pub(super) pending: Option<(Grant, MonoTime)>,
-    pub(super) queue: VecDeque<(Grant, MonoTime)>,
+    pub(super) pending: Option<(Request, MonoTime)>,
+    pub(super) queue: VecDeque<(Request, MonoTime)>,
     pub(super) active: BTreeMap<u64, Lease>,
-    pub(super) notice: Option<(String, MonoTime)>,
+    pub(super) notice: Option<(Notice, MonoTime)>,
+    pub(super) expanded: bool,
     pub(super) outputs: u64,
     pub(super) visible: BTreeSet<OutputId>,
     pub(super) retired: Vec<Grant>,
@@ -332,7 +350,11 @@ impl Control {
 
     /// Whether someone controls, or already asked to control, part of `scope`.
     pub(super) fn claimed(&self, scope: Scope) -> bool {
-        let requests = self.pending.iter().chain(&self.queue).map(|(g, _)| g);
+        let requests = self
+            .pending
+            .iter()
+            .chain(&self.queue)
+            .map(|(r, _)| &r.primary);
         (self.active.values().map(|l| &l.grant))
             .chain(requests)
             .any(|g| g.controls() && g.scope.overlaps(scope))
@@ -348,11 +370,14 @@ impl Control {
         self.pending
             .iter()
             .chain(&self.queue)
-            .map(|(g, _)| g)
+            .map(|(r, _)| &r.primary)
             .find(|g| g.peer == peer)
     }
 
     pub(super) fn changed(&mut self) {
+        if self.active.is_empty() {
+            self.expanded = false;
+        }
         self.revision += 1;
         self.visible.clear();
         self.allow_from = None;
@@ -367,14 +392,56 @@ impl Control {
         self.allow_from.is_some_and(|at| now >= at)
     }
 
-    /// The time left of the prompt and of each grant, by the grant's number.
+    /// The time left of the prompt, by its grant number.
     pub(super) fn left(&self, now: MonoTime) -> BTreeMap<u64, Remaining> {
-        let prompt = (self.pending.iter())
-            .map(|(grant, until)| (grant.id, Remaining::new(now, *until, REQUEST_TTL)));
-        (self.active.iter())
-            .map(|(&id, lease)| (id, Remaining::new(now, lease.expires, LEASE_TTL)))
-            .chain(prompt)
+        self.pending
+            .iter()
+            .map(|(grant, until)| (grant.primary.id, Remaining::new(now, *until, REQUEST_TTL)))
             .collect()
+    }
+
+    pub(super) fn closing(&self, now: MonoTime) -> BTreeMap<u64, Closing> {
+        self.active
+            .iter()
+            .filter(|(_, l)| l.awaiting.is_none())
+            .filter_map(|(&id, l)| Some((id, l.deadlines.closing(now)?)))
+            .collect()
+    }
+
+    pub(super) fn used(&mut self, id: u64, now: MonoTime) {
+        let Some(source) = self.active.get(&id) else {
+            return;
+        };
+        if source.awaiting.is_some() || now >= source.deadlines.next().at {
+            return;
+        }
+        let (peer, scope) = (source.grant.peer, source.grant.scope);
+        for lease in self.active.values_mut() {
+            if lease.awaiting.is_none() && lease.grant.peer == peer && lease.grant.scope == scope {
+                lease.deadlines.used(now);
+            }
+        }
+    }
+
+    pub(super) fn present(&mut self, now: MonoTime) {
+        for lease in self.active.values_mut() {
+            lease.deadlines.present(now);
+        }
+    }
+
+    pub(super) fn extend(&mut self, id: u64, now: MonoTime) {
+        let Some(lease) = self.active.get_mut(&id) else {
+            return;
+        };
+        if lease.awaiting.is_none() && lease.deadlines.extend(now) {
+            let peer = lease.grant.peer;
+            if let Some(pair) = lease.grant.pair
+                && let Some(other) = self.active.get_mut(&pair)
+            {
+                other.deadlines.extend(now);
+            }
+            self.touch(peer);
+        }
     }
 
     fn touch(&mut self, peer: u64) {
@@ -397,7 +464,7 @@ impl Control {
     /// The request shown, or the grant not yet active, uses the user's seat instead of the
     /// separate one it was asked for with. Its time goes on.
     pub(super) fn fall_back(&mut self, id: u64) {
-        let pending = self.pending.iter_mut().map(|(grant, _)| grant);
+        let pending = self.pending.iter_mut().map(|(r, _)| &mut r.primary);
         let active = self.active.values_mut().map(|lease| &mut lease.grant);
         let Some(grant) = pending.chain(active).find(|g| g.id == id) else {
             return;
@@ -410,6 +477,7 @@ impl Control {
         self.changed();
     }
 
+    #[cfg(test)]
     pub(super) fn request(
         &mut self,
         peer: u64,
@@ -417,52 +485,72 @@ impl Control {
         access: Access,
         now: MonoTime,
     ) -> Result<Grant, &'static str> {
+        let terms = Terms::for_scope(&Default::default(), scope, self.dedicated.is_some());
+        self.submit(peer, scope, access, false, terms, now)
+    }
+
+    pub(super) fn submit(
+        &mut self,
+        peer: u64,
+        scope: Scope,
+        access: Access,
+        joint: bool,
+        terms: Terms,
+        now: MonoTime,
+    ) -> Result<Grant, &'static str> {
         let &Peer { pid, v2, .. } = self.peers.get(&peer).ok_or("unknown peer")?;
         if self.quiet_until.is_some_and(|until| now < until) || self.requested(peer).is_some() {
             return Err("busy");
         }
-        // A client can queue commands before consent. Keep the epoch unpredictable
-        // until the new panel has been presented and exact in JSON numbers.
-        let mut bytes = [0; 8];
-        if rustix::rand::getrandom(&mut bytes, rustix::rand::GetRandomFlags::empty())
-            != Ok(bytes.len())
-        {
-            return Err("cannot create grant");
-        }
-        let mut grant = Grant {
-            id: self.next_grant + 1,
+        let bid = Bid {
             peer,
-            label: String::new(),
             scope,
             access,
-            fallback: false,
-            epoch: u64::from_ne_bytes(bytes) >> 11,
             sole: !v2,
         };
-        grant.set_access(access, pid);
-        let mut own = 0;
-        let mut all = 0;
-        for lease in self
-            .active
-            .values()
-            .filter(|l| !l.grant.ended_by(grant.bid()))
-        {
-            all += 1;
-            own +=
-                usize::from(lease.grant.peer == peer && lease.grant.access.kind() == access.kind());
-        }
-        // Every request may be approved, so each already holds a place.
-        let requests = self.pending.iter().chain(&self.queue).map(|(g, _)| g);
-        all += requests.filter(|g| !g.ended_by(grant.bid())).count();
-        if own >= MAX_PER_ACCESS || all >= MAX_ACTIVE {
-            return Err("grant limit");
-        }
-        self.next_grant = grant.id;
-        self.queue
-            .push_back((grant.clone(), deadline(now, QUEUE_TTL)));
+        let request = Request::new(self.next_grant, pid, bid, terms, joint)?;
+        self.reserve(&request)?;
+        let grant = request.primary.clone();
+        self.next_grant = grant.pair.unwrap_or(grant.id);
+        self.queue.push_back((request, deadline(now, QUEUE_TTL)));
         self.touch(peer);
         self.promote(now);
         Ok(grant)
+    }
+
+    /// Each request reserves every slot it could occupy after replacing earlier grants.
+    fn reserve(&self, request: &Request) -> Result<(), &'static str> {
+        let retained = self
+            .active
+            .values()
+            .map(|lease| &lease.grant)
+            .filter(|grant| !grant.ended_by_request(&request.primary));
+        let reserved = self
+            .pending
+            .iter()
+            .chain(&self.queue)
+            .flat_map(|(earlier, _)| earlier.grants())
+            .count();
+        if retained.clone().count() + reserved + request.grants().count() > MAX_ACTIVE {
+            return Err("grant limit");
+        }
+        // A peer has at most one outstanding request, so only active grants count here.
+        for grant in request.grants() {
+            let own_kind = retained
+                .clone()
+                .filter(|g| g.peer == grant.peer && g.access.kind() == grant.access.kind());
+            if own_kind.count() >= MAX_PER_ACCESS {
+                return Err("grant limit");
+            }
+            if self
+                .active
+                .values()
+                .any(|l| l.grant.peer == grant.peer && l.grant.epoch == grant.epoch)
+            {
+                return Err("cannot create grant");
+            }
+        }
+        Ok(())
     }
 
     /// Show the next request once nothing else waits for the user or for a frame.
@@ -473,36 +561,38 @@ impl Control {
         {
             return;
         }
-        if let Some((grant, _)) = self.queue.pop_front() {
-            self.touch(grant.peer);
-            self.pending = Some((grant, deadline(now, REQUEST_TTL)));
+        if let Some((request, _)) = self.queue.pop_front() {
+            self.touch(request.primary.peer);
+            self.pending = Some((request, deadline(now, REQUEST_TTL)));
             self.notice = None;
             self.changed();
         }
     }
 
     pub(super) fn approve(&mut self, now: MonoTime) {
-        let Some((grant, _)) = self.pending.take() else {
+        let Some((request, _)) = self.pending.take() else {
             return;
         };
         let ended: Vec<u64> = self
             .active
             .iter()
-            .filter_map(|(&id, l)| l.grant.ended_by(grant.bid()).then_some(id))
+            .filter_map(|(&id, l)| l.grant.ended_by_request(&request.primary).then_some(id))
             .collect();
         for id in ended {
             self.retire(id, Ending::Replaced);
         }
-        self.touch(grant.peer);
-        self.active.insert(
-            grant.id,
-            Lease {
-                grant,
-                expires: deadline(now, LEASE_TTL),
-                awaiting: Some(deadline(now, SHOW_TTL)),
-                seat_until: deadline(now, SEAT_WAIT),
-            },
-        );
+        self.touch(request.primary.peer);
+        for grant in request.into_grants() {
+            self.active.insert(
+                grant.id,
+                Lease {
+                    deadlines: Deadlines::new(now, grant.terms),
+                    grant,
+                    awaiting: Some(deadline(now, SHOW_TTL)),
+                    seat_until: deadline(now, SEAT_WAIT),
+                },
+            );
+        }
         self.changed();
     }
 
@@ -512,9 +602,15 @@ impl Control {
     }
 
     fn drop_pending(&mut self, ending: Ending) {
-        if let Some((grant, _)) = self.pending.take() {
-            self.ended(&grant, ending);
+        if let Some((request, _)) = self.pending.take() {
+            self.end_request(request, ending);
             self.changed();
+        }
+    }
+
+    fn end_request(&mut self, request: Request, ending: Ending) {
+        for grant in request.grants() {
+            self.ended(grant, ending);
         }
     }
 
@@ -525,18 +621,45 @@ impl Control {
         Some(grant)
     }
 
+    /// A button in an older frame may still name the returned half of a pair.
+    pub(super) fn reclaim(&mut self, id: u64, now: MonoTime) {
+        if let Some(lease) = self
+            .active
+            .values()
+            .find(|l| l.grant.id == id || l.grant.pair == Some(id))
+        {
+            self.take(Some(lease.grant.id), Ending::TakenBack, now);
+        }
+    }
+
     /// End one grant, or every grant and request.
     pub(super) fn take(&mut self, only: Option<u64>, ending: Ending, now: MonoTime) {
+        let expiry = match ending {
+            Ending::Expired(by) => only
+                .and_then(|id| self.active.get(&id))
+                .map(|lease| (by, (lease.deadlines.next().span.as_secs() / 60) as u32)),
+            _ => None,
+        };
         if let Some(id) = only {
-            let Some(ended) = self.retire(id, ending) else {
+            let Some(lease) = self.active.get(&id) else {
                 return;
             };
-            // The prompt named the old owner set. Unrelated prompts are only confirmed anew.
-            if self
-                .pending
-                .as_ref()
-                .is_some_and(|(next, _)| ended.ended_by(next.bid()))
-            {
+            let together = ending != Ending::Returned || lease.awaiting.is_some();
+            let mate = lease.grant.pair.filter(|_| together);
+            let mut outdated = false;
+            let (first, second) = match mate {
+                Some(other) if other < id => (other, Some(id)),
+                _ => (id, mate),
+            };
+            for member in std::iter::once(first).chain(second) {
+                if let Some(ended) = self.retire(member, ending) {
+                    outdated |= self
+                        .pending
+                        .as_ref()
+                        .is_some_and(|(r, _)| ended.ended_by_request(&r.primary));
+                }
+            }
+            if outdated {
                 self.drop_pending(Ending::PromptOutdated);
             }
         } else {
@@ -550,26 +673,38 @@ impl Control {
             self.drop_requests(asked, |_| true);
         }
         let until = deadline(now, Duration::from_secs(3));
-        self.notice = Some((ending.notice().to_owned(), until));
+        let notice = Notice {
+            text: ending.notice(),
+            expiry,
+        };
+        self.notice = Some((notice, until));
         self.changed();
     }
 
     /// Drop the requests, shown or queued, that `gone` selects.
     pub(super) fn drop_requests(&mut self, ending: Ending, gone: impl Fn(&Grant) -> bool) {
-        if self.pending.as_ref().is_some_and(|(g, _)| gone(g)) {
+        if self
+            .pending
+            .as_ref()
+            .is_some_and(|(r, _)| r.grants().any(&gone))
+        {
             self.drop_pending(ending);
         }
         let queue = std::mem::take(&mut self.queue);
-        let (ended, kept): (VecDeque<_>, _) = queue.into_iter().partition(|(g, _)| gone(g));
+        let (ended, kept): (VecDeque<_>, _) =
+            queue.into_iter().partition(|(r, _)| r.grants().any(&gone));
         self.queue = kept;
-        for (grant, _) in ended {
-            self.ended(&grant, ending);
+        for (request, _) in ended {
+            self.end_request(request, ending);
         }
     }
 
     /// End a request or grant of `peer`'s own; whether it had one of that number.
     pub(super) fn withdraw(&mut self, peer: u64, id: u64, now: MonoTime) -> bool {
-        if self.requested(peer).is_some_and(|g| g.id == id) {
+        if self
+            .requested(peer)
+            .is_some_and(|g| g.id == id || g.pair == Some(id))
+        {
             self.drop_requests(Ending::Returned, |g| g.id == id);
             return true;
         }
@@ -606,23 +741,28 @@ impl Control {
         {
             self.drop_pending(Ending::Unanswered);
         }
-        while let Some((grant, _)) = self.queue.pop_front_if(|(_, until)| now >= *until) {
-            self.ended(&grant, Ending::Unanswered);
+        while let Some((request, _)) = self.queue.pop_front_if(|(_, until)| now >= *until) {
+            self.end_request(request, Ending::Unanswered);
         }
         if self.notice.as_ref().is_some_and(|(_, until)| now >= *until) {
             self.notice = None;
             self.changed();
         }
-        let out = |(&id, l): (&u64, &Lease)| (now >= l.expires).then_some(id);
-        while let Some(id) = self.active.iter().find_map(out) {
-            self.take(Some(id), Ending::Expired, now);
+        let out = |(&id, l): (&u64, &Lease)| {
+            let due = l.deadlines.next();
+            (now >= due.at).then_some((id, due.by))
+        };
+        while let Some((id, by)) = self.active.iter().find_map(out) {
+            self.take(Some(id), Ending::Expired(by), now);
         }
         self.promote(now);
     }
 
-    /// The one grant that was allowed but is not active yet: the next prompt waits for it.
+    /// The primary of the single approval still preparing its devices and frames.
     pub(super) fn awaited(&self) -> Option<&Lease> {
-        self.active.values().find(|l| l.awaiting.is_some())
+        self.active
+            .values()
+            .find(|l| l.awaiting.is_some() && (l.grant.controls() || l.grant.pair.is_none()))
     }
 
     pub(super) fn activate(&mut self, outputs: impl IntoIterator<Item = OutputId>) {
@@ -630,10 +770,15 @@ impl Control {
         if outputs.peek().is_none() || !outputs.all(|id| self.visible(id)) {
             return;
         }
-        let shown = self.active.values_mut().find(|l| l.awaiting.is_some());
-        if let Some(lease) = shown {
-            lease.awaiting = None;
+        if let Some(lease) = self.awaited() {
             let peer = lease.grant.peer;
+            let members = [Some(lease.grant.id), lease.grant.pair];
+            for id in members.into_iter().flatten() {
+                self.active
+                    .get_mut(&id)
+                    .expect("approval still preparing")
+                    .awaiting = None;
+            }
             self.touch(peer);
         }
     }

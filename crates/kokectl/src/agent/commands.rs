@@ -554,24 +554,35 @@ fn offer(stream: UnixStream, request: &Value) -> anyhow::Result<()> {
     if request["access"].is_null() {
         ask_plain(stream, request)?;
     } else {
-        Connection::open(stream, Endpoint::Host.environment(), None)?
-            .call(request.clone(), crate::TIMEOUT)?;
+        let mut connection = Connection::open(stream, Endpoint::Host.environment(), None)?;
+        if request["access"] == "both" && !connection.supports_joint_request() {
+            anyhow::bail!("this kokeWM does not support joint_request for --access both");
+        }
+        connection.call(request.clone(), crate::TIMEOUT)?;
     }
-    println!("Control proposed. Waiting for physical approval.");
+    let access = match request["access"].as_str() {
+        Some("both") => "Viewing and control",
+        Some("screen") => "Viewing",
+        _ => "Control",
+    };
+    println!("{access} proposed. Waiting for physical approval.");
     Ok(())
 }
 
 impl Open {
     /// Its grants, seeing before acting.
-    fn wanted(&self) -> Vec<Wanted> {
+    fn wanted(&self, joint: bool) -> Vec<Wanted> {
         let wanted = |access: &'static str| {
             let mut request = object([("op", "request".into()), ("access", access.into())]);
             target(&mut request, self.window.as_deref());
-            if access == "input" {
+            if access != "screen" {
                 request["seat"] = self.seat.unwrap_or(DEFAULT_SEAT).into();
             }
             Wanted { access, request }
         };
+        if joint && self.screen && self.input {
+            return vec![wanted("both")];
+        }
         let screen = self.screen.then(|| wanted("screen"));
         screen
             .into_iter()
@@ -661,7 +672,7 @@ fn serve(open: &Open) -> Outcome {
     let ended = broker::run(
         &open.endpoint,
         open.name.as_deref(),
-        open.wanted(),
+        |joint| open.wanted(joint),
         |opened| {
             // It holds on to no directory of the caller's.
             std::env::set_current_dir("/")?;
@@ -772,17 +783,18 @@ fn act(handle: &str, request: &Value, show: &Show) -> anyhow::Result<()> {
 }
 
 fn print_status(answer: &Value) {
-    println!("GRANT\tACCESS\tSTATE\tSECONDS\tTARGET");
+    println!("GRANT\tACCESS\tSTATE\tSECONDS\tTARGET\tENDS_BY");
     for grant in answer["grants"].as_array().into_iter().flatten() {
         let seconds = grant["expires_ms"]
             .as_u64()
             .map_or("-".into(), |ms| (ms / 1000).to_string());
         println!(
-            "{}\t{}\t{}\t{seconds}\t{}",
+            "{}\t{}\t{}\t{seconds}\t{}\t{}",
             grant["grant"],
             grant["access"].as_str().unwrap_or("-"),
             grant["state"].as_str().unwrap_or("-"),
             grant["target"]["window"].as_str().unwrap_or("desktop"),
+            grant["ends_by"].as_str().unwrap_or("-"),
         );
     }
     for ended in answer["ended"].as_array().into_iter().flatten() {

@@ -12,6 +12,7 @@ use super::{forward_requests, mediate, sandbox};
 fn only_canonical_agent_operations_cross_the_relay() {
     for invalid in [
         r#"{"op":"offer","peer":1,"desktop":true}"#,
+        r#"{"op":"offer","peer":1,"desktop":true,"access":"both"}"#,
         r#"{"op":"list"}"#,
         r#"{"op":"allow"}"#,
         r#"{"op":"launch","argv":["sh"]}"#,
@@ -48,6 +49,7 @@ fn only_canonical_agent_operations_cross_the_relay() {
 #[test]
 fn requests_preserve_the_seat_choice_or_its_absence() {
     for request in [
+        r#"{"access":"both","desktop":true,"op":"request","seat":"existing"}"#,
         r#"{"desktop":true,"op":"request"}"#,
         r#"{"op":"request","window":"00000001.1"}"#,
         r#"{"desktop":true,"op":"request","seat":"separate"}"#,
@@ -214,9 +216,8 @@ fn a_lost_server_ends_a_waiting_agent() {
 /// The isolated agent has pipes, which carry no file descriptors.
 #[test]
 fn no_reply_tells_an_isolated_agent_that_files_are_handed_over() {
-    let told = r#"{"capabilities":["observe","image_fd","wait"],"environment":"dedicated","id":1,"ok":true}"#;
-    let passed =
-        r#"{"capabilities":["observe","wait"],"environment":"dedicated","id":1,"ok":true}"#;
+    let told = r#"{"capabilities":["observe","joint_request","image_fd","wait"],"environment":"dedicated","id":1,"ok":true}"#;
+    let passed = r#"{"capabilities":["observe","joint_request","wait"],"environment":"dedicated","id":1,"ok":true}"#;
     let script = format!(
         r#"
 echo '{{"id":1,"op":"hello","version":2}}'

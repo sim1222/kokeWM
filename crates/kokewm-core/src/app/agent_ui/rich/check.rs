@@ -5,6 +5,7 @@
 use super::Surface;
 use crate::app::agent::{Decision, Panel, Scope};
 use crate::app::agent_ui::Area;
+use crate::app::agent_ui::rows::{forced, rows};
 use crate::app::agent_ui::template::Data;
 
 /// Between two sums of the same lengths.
@@ -31,13 +32,42 @@ pub(super) fn cards(surface: &Surface, panel: &Panel, read: &[Data]) -> Result<(
             return Err("a request without all of who asks for what");
         }
     }
-    let sole = matches!(&panel.active[..], [g] if g.controls() && g.scope == Scope::Desktop);
-    let ends = |id| match sole {
-        true => count(Decision::TakeAll),
-        false => count(Decision::Take(id)),
-    };
-    if !panel.active.iter().all(|grant| ends(grant.id) == 1) {
-        return Err("not one way to end each grant");
+    let entries: Vec<_> = rows(panel).collect();
+    let many = entries.len() > 1;
+    let expanded = panel.expanded || forced(panel);
+    let mut expected = 2 * asked;
+    if !entries.is_empty() && !forced(panel) {
+        expected += 1;
+        if count(Decision::ToggleList) != 1 {
+            return Err("missing list toggle");
+        }
+    }
+    if many {
+        expected += 1;
+        if count(Decision::TakeAll) != 1 {
+            return Err("missing global take-back");
+        }
+    }
+    if !many || expanded {
+        for row in entries {
+            expected += 1;
+            if count(Decision::Take(row.grant.id)) != 1 {
+                return Err("not one way to end each row");
+            }
+            if panel
+                .closing
+                .get(&row.grant.id)
+                .is_some_and(|c| c.extendable)
+            {
+                expected += 1;
+                if count(Decision::Extend(row.grant.id)) != 1 {
+                    return Err("missing extension");
+                }
+            }
+        }
+    }
+    if expected != surface.decisions.len() {
+        return Err("unexpected controls");
     }
     places(surface)
 }

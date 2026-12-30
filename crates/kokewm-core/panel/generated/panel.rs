@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Generated from crates/kokewm-core/panel/Koke.AgentPanel by scripts/agent-panel.sh regen.
 // Do not edit.
-// source-sha256: 843458fc1f595f35dc9ef8923dc139042fcf708fa8f801c8a347024006212579
-// body-sha256: 7ff60bab778fb053d820a597a1b3f74c2c6146632c15fea5940e09035c02272c
+// source-sha256: 6573899b2574f9903be3a90408c3511f24e3e4539328e0ffb24d061f10cdcafc
+// body-sha256: 3291a4f2a5af6d4e535dddfc9864d981cd6f23d0ddb9e735d31d67d497a71711
 pub(super) const PANEL: PanelDefinition = PanelDefinition {
     accents: Palette { view: Color(0x64AEFFFF), control: Color(0x08D4B3FF), desktop: Color(0xFFA317FF) },
     motion: ButtonMotion {
@@ -173,6 +173,36 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                             children: &[
                                                 Part::Choose(&[
                                                     Case {
+                                                        when: &[(Fact::Joint, true), (Fact::Desktop, true)],
+                                                        children: &[
+                                                            Part::Label {
+                                                                text: Say::Words { ja: "デスクトップの閲覧と操作を許可しますか？", en: "Allow viewing and control of the desktop?" },
+                                                                font: Type::Name,
+                                                                width: Extent { full: true, px: -112.0 },
+                                                                room: None,
+                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                align: TextAlign::Start,
+                                                                fit: Fit::Whole,
+                                                                wrap: true,
+                                                            },
+                                                        ],
+                                                    },
+                                                    Case {
+                                                        when: &[(Fact::Joint, true)],
+                                                        children: &[
+                                                            Part::Label {
+                                                                text: Say::Words { ja: "ウィンドウの閲覧と操作を許可しますか？", en: "Allow viewing and control of this window?" },
+                                                                font: Type::Name,
+                                                                width: Extent { full: true, px: -112.0 },
+                                                                room: None,
+                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                align: TextAlign::Start,
+                                                                fit: Fit::Whole,
+                                                                wrap: true,
+                                                            },
+                                                        ],
+                                                    },
+                                                    Case {
                                                         when: &[(Fact::Controls, true), (Fact::Desktop, false)],
                                                         children: &[
                                                             Part::Label {
@@ -239,6 +269,36 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                             when: &[],
                                             children: &[
                                                 Part::Choose(&[
+                                                    Case {
+                                                        when: &[(Fact::Joint, true), (Fact::Desktop, true)],
+                                                        children: &[
+                                                            Part::Label {
+                                                                text: Say::Words { ja: "デスクトップの閲覧と操作を許可しますか？", en: "Allow viewing and control of the desktop?" },
+                                                                font: Type::Title,
+                                                                width: Extent { full: true, px: -112.0 },
+                                                                room: None,
+                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                align: TextAlign::Start,
+                                                                fit: Fit::Whole,
+                                                                wrap: true,
+                                                            },
+                                                        ],
+                                                    },
+                                                    Case {
+                                                        when: &[(Fact::Joint, true)],
+                                                        children: &[
+                                                            Part::Label {
+                                                                text: Say::Words { ja: "ウィンドウの閲覧と操作を許可しますか？", en: "Allow viewing and control of this window?" },
+                                                                font: Type::Title,
+                                                                width: Extent { full: true, px: -112.0 },
+                                                                room: None,
+                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                align: TextAlign::Start,
+                                                                fit: Fit::Whole,
+                                                                wrap: true,
+                                                            },
+                                                        ],
+                                                    },
                                                     Case {
                                                         when: &[(Fact::Controls, true), (Fact::Desktop, false)],
                                                         children: &[
@@ -594,6 +654,38 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                         children: &[
                             Part::Choose(&[
                                 Case {
+                                    when: &[(Fact::Joint, true), (Fact::Desktop, true)],
+                                    children: &[
+                                        Part::Label {
+                                            text: Say::Words { ja: "すべてのディスプレイの表示内容を画像で取得できます", en: "It can take images of all displays." },
+                                            font: Type::Body,
+                                            width: Extent { full: true, px: -48.0 },
+                                            room: None,
+                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            align: TextAlign::Start,
+                                            fit: Fit::Whole,
+                                            wrap: true,
+                                        },
+                                    ],
+                                },
+                                Case {
+                                    when: &[(Fact::Joint, true)],
+                                    children: &[
+                                        Part::Label {
+                                            text: Say::Words { ja: "このウィンドウの表示内容を画像で取得できます", en: "It can take images of this window." },
+                                            font: Type::Body,
+                                            width: Extent { full: true, px: -48.0 },
+                                            room: None,
+                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            align: TextAlign::Start,
+                                            fit: Fit::Whole,
+                                            wrap: true,
+                                        },
+                                    ],
+                                },
+                            ]),
+                            Part::Choose(&[
+                                Case {
                                     when: &[(Fact::Controls, true), (Fact::Desktop, false)],
                                     children: &[
                                         Part::Label {
@@ -758,6 +850,7 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                 },
                             ]),
                             Part::Choose(&[
+                                Case { when: &[(Fact::Joint, true)], children: &[] },
                                 Case {
                                     when: &[(Fact::Controls, true), (Fact::OtherWhole, true)],
                                     children: &[
@@ -920,10 +1013,10 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                             },
                             Part::Box {
                                 style: BoxStyle {
-                                    direction: Direction::Row,
-                                    align: Align::Center,
-                                    justify: Justify::SpaceBetween,
-                                    gap: 0.0,
+                                    direction: Direction::Column,
+                                    align: Align::Stretch,
+                                    justify: Justify::Start,
+                                    gap: 2.0,
                                     padding: [0.0, 0.0, 0.0, 0.0],
                                     radius: 0.0,
                                     border: 0.0,
@@ -936,22 +1029,12 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                 layer: false,
                                 card: false,
                                 children: &[
-                                    Part::Label {
-                                        text: Say::Words { ja: "許可すると 5 分間有効", en: "Lasts 5 minutes once allowed" },
-                                        font: Type::Caption,
-                                        width: Extent { full: true, px: -158.0 },
-                                        room: None,
-                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                        align: TextAlign::Start,
-                                        fit: Fit::Whole,
-                                        wrap: false,
-                                    },
                                     Part::Box {
                                         style: BoxStyle {
                                             direction: Direction::Row,
                                             align: Align::Center,
-                                            justify: Justify::Start,
-                                            gap: 3.0,
+                                            justify: Justify::SpaceBetween,
+                                            gap: 0.0,
                                             padding: [0.0, 0.0, 0.0, 0.0],
                                             radius: 0.0,
                                             border: 0.0,
@@ -961,25 +1044,47 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                         height: None,
                                         fill: None,
                                         edge: None,
-                                        layer: true,
+                                        layer: false,
                                         card: false,
                                         children: &[
-                                            Part::Label {
-                                                text: Say::Words { ja: "残り", en: "" },
-                                                font: Type::Caption,
-                                                width: Extent { full: false, px: 28.0 },
-                                                room: None,
-                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                align: TextAlign::End,
-                                                fit: Fit::Whole,
-                                                wrap: false,
-                                            },
+                                            Part::Choose(&[
+                                                Case {
+                                                    when: &[(Fact::HasLimit, true)],
+                                                    children: &[
+                                                        Part::Label {
+                                                            text: Say::Words { ja: "最長 {Limit} 分（延長できます）", en: "Up to {Limit} min (can be extended)" },
+                                                            font: Type::Caption,
+                                                            width: Extent { full: true, px: -158.0 },
+                                                            room: None,
+                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                            align: TextAlign::Start,
+                                                            fit: Fit::Whole,
+                                                            wrap: true,
+                                                        },
+                                                    ],
+                                                },
+                                                Case {
+                                                    when: &[],
+                                                    children: &[
+                                                        Part::Label {
+                                                            text: Say::Words { ja: "エージェントが返却するまで有効", en: "Until the agent returns access" },
+                                                            font: Type::Caption,
+                                                            width: Extent { full: true, px: -158.0 },
+                                                            room: None,
+                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                            align: TextAlign::Start,
+                                                            fit: Fit::Whole,
+                                                            wrap: true,
+                                                        },
+                                                    ],
+                                                },
+                                            ]),
                                             Part::Box {
                                                 style: BoxStyle {
                                                     direction: Direction::Row,
                                                     align: Align::Center,
                                                     justify: Justify::Start,
-                                                    gap: 0.0,
+                                                    gap: 3.0,
                                                     padding: [0.0, 0.0, 0.0, 0.0],
                                                     radius: 0.0,
                                                     border: 0.0,
@@ -989,51 +1094,298 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                 height: None,
                                                 fill: None,
                                                 edge: None,
-                                                layer: false,
+                                                layer: true,
                                                 card: false,
                                                 children: &[
-                                                    Part::Figures { clock: Clock::Seconds, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xF3F6FBFF)) },
+                                                    Part::Label {
+                                                        text: Say::Words { ja: "残り", en: "" },
+                                                        font: Type::Caption,
+                                                        width: Extent { full: false, px: 28.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        align: TextAlign::End,
+                                                        fit: Fit::Whole,
+                                                        wrap: false,
+                                                    },
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::Start,
+                                                            gap: 0.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
+                                                        },
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Figures { clock: Clock::Seconds, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xF3F6FBFF)) },
+                                                        ],
+                                                    },
+                                                    Part::Choose(&[
+                                                        Case {
+                                                            when: &[(Fact::Japanese, true)],
+                                                            children: &[
+                                                                Part::Label {
+                                                                    text: Say::Words { ja: "秒", en: "s left" },
+                                                                    font: Type::Caption,
+                                                                    width: Extent { full: false, px: 12.0 },
+                                                                    room: Some(34.0),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                    align: TextAlign::Start,
+                                                                    fit: Fit::Whole,
+                                                                    wrap: false,
+                                                                },
+                                                            ],
+                                                        },
+                                                        Case {
+                                                            when: &[],
+                                                            children: &[
+                                                                Part::Label {
+                                                                    text: Say::Words { ja: "秒", en: "s left" },
+                                                                    font: Type::Caption,
+                                                                    width: Extent { full: false, px: 26.0 },
+                                                                    room: Some(48.0),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                    align: TextAlign::Start,
+                                                                    fit: Fit::Whole,
+                                                                    wrap: false,
+                                                                },
+                                                            ],
+                                                        },
+                                                    ]),
                                                 ],
                                             },
-                                            Part::Choose(&[
-                                                Case {
-                                                    when: &[(Fact::Japanese, true)],
-                                                    children: &[
-                                                        Part::Label {
-                                                            text: Say::Words { ja: "秒", en: "s left" },
-                                                            font: Type::Caption,
-                                                            width: Extent { full: false, px: 12.0 },
-                                                            room: Some(34.0),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                            align: TextAlign::Start,
-                                                            fit: Fit::Whole,
-                                                            wrap: false,
-                                                        },
-                                                    ],
-                                                },
-                                                Case {
-                                                    when: &[],
-                                                    children: &[
-                                                        Part::Label {
-                                                            text: Say::Words { ja: "秒", en: "s left" },
-                                                            font: Type::Caption,
-                                                            width: Extent { full: false, px: 26.0 },
-                                                            room: Some(48.0),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                            align: TextAlign::Start,
-                                                            fit: Fit::Whole,
-                                                            wrap: false,
-                                                        },
-                                                    ],
-                                                },
-                                            ]),
                                         ],
                                     },
+                                    Part::Choose(&[
+                                        Case {
+                                            when: &[(Fact::HasAway, true)],
+                                            children: &[
+                                                Part::Label {
+                                                    text: Say::Words {
+                                                        ja: "{Unused} 分使われないか、{Away} 分離席すると終了",
+                                                        en: "Ends after {Unused} min without use or {Away} min away",
+                                                    },
+                                                    font: Type::Caption,
+                                                    width: Extent { full: true, px: -48.0 },
+                                                    room: None,
+                                                    ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                    align: TextAlign::Start,
+                                                    fit: Fit::Whole,
+                                                    wrap: true,
+                                                },
+                                            ],
+                                        },
+                                        Case {
+                                            when: &[],
+                                            children: &[
+                                                Part::Label {
+                                                    text: Say::Words { ja: "{Unused} 分使われないと終了", en: "Ends after {Unused} min without use" },
+                                                    font: Type::Caption,
+                                                    width: Extent { full: true, px: -48.0 },
+                                                    room: None,
+                                                    ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                    align: TextAlign::Start,
+                                                    fit: Fit::Whole,
+                                                    wrap: true,
+                                                },
+                                            ],
+                                        },
+                                    ]),
                                 ],
                             },
                         ],
                     },
                     Part::Choose(&[
+                        Case {
+                            when: &[(Fact::Joint, true), (Fact::Narrow, true)],
+                            children: &[
+                                Part::Box {
+                                    style: BoxStyle {
+                                        direction: Direction::Row,
+                                        align: Align::Center,
+                                        justify: Justify::Start,
+                                        gap: 12.0,
+                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                        radius: 0.0,
+                                        border: 0.0,
+                                        shadows: &[],
+                                    },
+                                    width: None,
+                                    height: None,
+                                    fill: None,
+                                    edge: None,
+                                    layer: false,
+                                    card: false,
+                                    children: &[
+                                        Part::Button {
+                                            act: Act::Deny,
+                                            text: Say::Words { ja: "拒否", en: "Deny" },
+                                            width: Extent { full: false, px: 104.0 },
+                                            height: 46.0,
+                                            radius: 12.0,
+                                            rest: Look {
+                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            },
+                                            hover: Look {
+                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            },
+                                            pressed: Look {
+                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            },
+                                            asleep: Look {
+                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                            },
+                                        },
+                                        Part::Choose(&[
+                                            Case {
+                                                when: &[(Fact::Conflict, true)],
+                                                children: &[
+                                                    Part::Button {
+                                                        act: Act::Allow,
+                                                        text: Say::Words { ja: "切り替えて許可", en: "Switch and allow" },
+                                                        width: Extent { full: true, px: -164.0 },
+                                                        height: 46.0,
+                                                        radius: 12.0,
+                                                        rest: Look {
+                                                            fill: Tone::Accent,
+                                                            edge: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        hover: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        pressed: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        asleep: Look {
+                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        },
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::Joint, true)],
+                                                children: &[
+                                                    Part::Button {
+                                                        act: Act::Allow,
+                                                        text: Say::Words { ja: "閲覧と操作を許可", en: "Allow viewing and control" },
+                                                        width: Extent { full: true, px: -164.0 },
+                                                        height: 46.0,
+                                                        radius: 12.0,
+                                                        rest: Look {
+                                                            fill: Tone::Accent,
+                                                            edge: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        hover: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        pressed: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        asleep: Look {
+                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        },
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::Controls, true)],
+                                                children: &[
+                                                    Part::Button {
+                                                        act: Act::Allow,
+                                                        text: Say::Words { ja: "操作を許可", en: "Allow control" },
+                                                        width: Extent { full: true, px: -164.0 },
+                                                        height: 46.0,
+                                                        radius: 12.0,
+                                                        rest: Look {
+                                                            fill: Tone::Accent,
+                                                            edge: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        hover: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        pressed: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        asleep: Look {
+                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        },
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[],
+                                                children: &[
+                                                    Part::Button {
+                                                        act: Act::Allow,
+                                                        text: Say::Words { ja: "閲覧を許可", en: "Allow viewing" },
+                                                        width: Extent { full: true, px: -164.0 },
+                                                        height: 46.0,
+                                                        radius: 12.0,
+                                                        rest: Look {
+                                                            fill: Tone::Accent,
+                                                            edge: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        hover: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        pressed: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        asleep: Look {
+                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        },
+                                                    },
+                                                ],
+                                            },
+                                        ]),
+                                    ],
+                                },
+                            ],
+                        },
                         Case {
                             when: &[(Fact::Narrow, true)],
                             children: &[
@@ -1089,6 +1441,38 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                     Part::Button {
                                                         act: Act::Allow,
                                                         text: Say::Words { ja: "切り替えて許可", en: "Switch and allow" },
+                                                        width: Extent { full: true, px: -195.0 },
+                                                        height: 46.0,
+                                                        radius: 12.0,
+                                                        rest: Look {
+                                                            fill: Tone::Accent,
+                                                            edge: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        hover: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        pressed: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        asleep: Look {
+                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        },
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::Joint, true)],
+                                                children: &[
+                                                    Part::Button {
+                                                        act: Act::Allow,
+                                                        text: Say::Words { ja: "閲覧と操作を許可", en: "Allow viewing and control" },
                                                         width: Extent { full: true, px: -195.0 },
                                                         height: 46.0,
                                                         radius: 12.0,
@@ -1266,6 +1650,38 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                 ],
                                             },
                                             Case {
+                                                when: &[(Fact::Joint, true)],
+                                                children: &[
+                                                    Part::Button {
+                                                        act: Act::Allow,
+                                                        text: Say::Words { ja: "閲覧と操作を許可", en: "Allow viewing and control" },
+                                                        width: Extent { full: true, px: -242.0 },
+                                                        height: 46.0,
+                                                        radius: 12.0,
+                                                        rest: Look {
+                                                            fill: Tone::Accent,
+                                                            edge: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        hover: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        pressed: Look {
+                                                            fill: Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Accent, &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0x07161CFF)),
+                                                        },
+                                                        asleep: Look {
+                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3),
+                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        },
+                                                    },
+                                                ],
+                                            },
+                                            Case {
                                                 when: &[(Fact::Controls, true)],
                                                 children: &[
                                                     Part::Button {
@@ -1339,48 +1755,48 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
             },
         ],
     },
-    active: Part::Choose(&[
-        Case {
-            when: &[(Fact::Many, true)],
-            children: &[
-                Part::Box {
-                    style: BoxStyle {
-                        direction: Direction::Column,
-                        align: Align::Stretch,
-                        justify: Justify::Center,
-                        gap: 0.0,
-                        padding: [12.0, 16.0, 12.0, 16.0],
-                        radius: 20.0,
-                        border: 1.0,
-                        shadows: &[
-                            Shade { color: Color(0x00000066), radius: 44.0, x: 0.0, y: 16.0 },
-                            Shade { color: Color(0x0000004D), radius: 9.0, x: 0.0, y: 2.0 },
-                        ],
-                    },
-                    width: Some(Extent { full: true, px: 0.0 }),
-                    height: None,
-                    fill: Some(Tone::Fixed(Color(0x111924FF))),
-                    edge: Some(Tone::Fixed(Color(0x324053FF))),
-                    layer: false,
-                    card: true,
-                    children: &[
-                        Part::Box {
-                            style: BoxStyle {
-                                direction: Direction::Column,
-                                align: Align::Stretch,
-                                justify: Justify::Start,
-                                gap: 10.0,
-                                padding: [0.0, 0.0, 0.0, 0.0],
-                                radius: 0.0,
-                                border: 0.0,
-                                shadows: &[],
-                            },
-                            width: None,
-                            height: None,
-                            fill: None,
-                            edge: None,
-                            layer: false,
-                            card: false,
+    active: Part::Box {
+        style: BoxStyle {
+            direction: Direction::Column,
+            align: Align::Stretch,
+            justify: Justify::Center,
+            gap: 0.0,
+            padding: [10.0, 12.0, 10.0, 12.0],
+            radius: 16.0,
+            border: 1.0,
+            shadows: &[
+                Shade { color: Color(0x00000066), radius: 44.0, x: 0.0, y: 16.0 },
+                Shade { color: Color(0x0000004D), radius: 9.0, x: 0.0, y: 2.0 },
+            ],
+        },
+        width: Some(Extent { full: true, px: 0.0 }),
+        height: None,
+        fill: Some(Tone::Fixed(Color(0x111924FF))),
+        edge: Some(Tone::Mix(&Tone::Fixed(Color(0x324053FF)), &Tone::Accent, 0.45)),
+        layer: false,
+        card: true,
+        children: &[
+            Part::Box {
+                style: BoxStyle {
+                    direction: Direction::Column,
+                    align: Align::Stretch,
+                    justify: Justify::Start,
+                    gap: 8.0,
+                    padding: [0.0, 0.0, 0.0, 0.0],
+                    radius: 0.0,
+                    border: 0.0,
+                    shadows: &[],
+                },
+                width: None,
+                height: None,
+                fill: None,
+                edge: None,
+                layer: false,
+                card: false,
+                children: &[
+                    Part::Choose(&[
+                        Case {
+                            when: &[(Fact::Many, true)],
                             children: &[
                                 Part::Box {
                                     style: BoxStyle {
@@ -1400,12 +1816,132 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                     layer: false,
                                     card: false,
                                     children: &[
+                                        Part::Choose(&[
+                                            Case {
+                                                when: &[(Fact::AnyJoint, true), (Fact::AnyControls, true), (Fact::AnyViews, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Join(&[
+                                                            Say::Words { ja: "閲覧・操作 {Joint} 件", en: "View + control {Joint}" },
+                                                            Say::Words { ja: "操作 {Controls} 件", en: "Control {Controls}" },
+                                                            Say::Words { ja: "閲覧 {Views} 件", en: "View {Views}" },
+                                                        ]),
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -175.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: false,
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::AnyJoint, true), (Fact::AnyControls, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Join(&[
+                                                            Say::Words { ja: "閲覧・操作 {Joint} 件", en: "View + control {Joint}" },
+                                                            Say::Words { ja: "操作 {Controls} 件", en: "Control {Controls}" },
+                                                        ]),
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -175.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: false,
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::AnyJoint, true), (Fact::AnyViews, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Join(&[
+                                                            Say::Words { ja: "閲覧・操作 {Joint} 件", en: "View + control {Joint}" },
+                                                            Say::Words { ja: "閲覧 {Views} 件", en: "View {Views}" },
+                                                        ]),
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -175.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: false,
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::AnyJoint, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Words { ja: "閲覧・操作 {Joint} 件", en: "View + control {Joint}" },
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -175.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: false,
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::AnyControls, true), (Fact::AnyViews, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Join(&[
+                                                            Say::Words { ja: "操作 {Controls} 件", en: "Control {Controls}" },
+                                                            Say::Words { ja: "閲覧 {Views} 件", en: "View {Views}" },
+                                                        ]),
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -175.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: false,
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::AnyControls, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Words { ja: "操作 {Controls} 件", en: "Control {Controls}" },
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -175.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: false,
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Words { ja: "閲覧 {Views} 件", en: "View {Views}" },
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -175.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: false,
+                                                    },
+                                                ],
+                                            },
+                                        ]),
                                         Part::Box {
                                             style: BoxStyle {
                                                 direction: Direction::Row,
                                                 align: Align::Center,
                                                 justify: Justify::Start,
-                                                gap: 12.0,
+                                                gap: 7.0,
                                                 padding: [0.0, 0.0, 0.0, 0.0],
                                                 radius: 0.0,
                                                 border: 0.0,
@@ -1418,348 +1954,364 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                             layer: false,
                                             card: false,
                                             children: &[
-                                                Part::Box {
-                                                    style: BoxStyle {
-                                                        direction: Direction::Row,
-                                                        align: Align::Stretch,
-                                                        justify: Justify::Start,
-                                                        gap: 0.0,
-                                                        padding: [0.0, 0.0, 0.0, 0.0],
-                                                        radius: 4.0,
-                                                        border: 0.0,
-                                                        shadows: &[],
-                                                    },
-                                                    width: Some(Extent { full: false, px: 8.0 }),
-                                                    height: Some(8.0),
-                                                    fill: Some(Tone::Accent),
-                                                    edge: None,
-                                                    layer: false,
-                                                    card: false,
-                                                    children: &[],
-                                                },
                                                 Part::Choose(&[
+                                                    Case { when: &[(Fact::Forced, true)], children: &[] },
                                                     Case {
-                                                        when: &[(Fact::AnyControls, true), (Fact::AnyViews, true)],
+                                                        when: &[(Fact::Expanded, true)],
                                                         children: &[
-                                                            Part::Label {
-                                                                text: Say::Words { ja: "操作中 {Controls} 件 · 閲覧中 {Views} 件", en: "{Controls} controlled, {Views} viewed" },
-                                                                font: Type::Button,
-                                                                width: Extent { full: true, px: -184.0 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Whole,
-                                                                wrap: false,
-                                                            },
-                                                        ],
-                                                    },
-                                                    Case {
-                                                        when: &[(Fact::AnyControls, true)],
-                                                        children: &[
-                                                            Part::Label {
-                                                                text: Say::Words { ja: "エージェントが {Controls} 件を操作中", en: "{Controls} under agent control" },
-                                                                font: Type::Button,
-                                                                width: Extent { full: true, px: -184.0 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Whole,
-                                                                wrap: false,
+                                                            Part::Button {
+                                                                act: Act::ToggleList,
+                                                                text: Say::Words { ja: "閉じる", en: "Close" },
+                                                                width: Extent { full: false, px: 56.0 },
+                                                                height: 32.0,
+                                                                radius: 9.0,
+                                                                rest: Look {
+                                                                    fill: Tone::Fixed(Color(0x243041FF)),
+                                                                    edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                hover: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                pressed: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                asleep: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                },
                                                             },
                                                         ],
                                                     },
                                                     Case {
                                                         when: &[],
                                                         children: &[
-                                                            Part::Label {
-                                                                text: Say::Words { ja: "エージェントが {Views} 件を閲覧中", en: "{Views} viewed by agents" },
-                                                                font: Type::Button,
-                                                                width: Extent { full: true, px: -184.0 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Whole,
-                                                                wrap: false,
+                                                            Part::Button {
+                                                                act: Act::ToggleList,
+                                                                text: Say::Words { ja: "一覧", en: "List" },
+                                                                width: Extent { full: false, px: 56.0 },
+                                                                height: 32.0,
+                                                                radius: 9.0,
+                                                                rest: Look {
+                                                                    fill: Tone::Fixed(Color(0x243041FF)),
+                                                                    edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                hover: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                pressed: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                asleep: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                },
                                                             },
                                                         ],
                                                     },
                                                 ]),
+                                                Part::Button {
+                                                    act: Act::TakeAll,
+                                                    text: Say::Words { ja: "すべて終了", en: "Stop all" },
+                                                    width: Extent { full: false, px: 82.0 },
+                                                    height: 32.0,
+                                                    radius: 9.0,
+                                                    rest: Look {
+                                                        fill: Tone::Fixed(Color(0x243041FF)),
+                                                        edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                    },
+                                                    hover: Look {
+                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                    },
+                                                    pressed: Look {
+                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                    },
+                                                    asleep: Look {
+                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                    },
+                                                },
                                             ],
-                                        },
-                                        Part::Button {
-                                            act: Act::TakeAll,
-                                            text: Say::Words { ja: "すべて終了", en: "Stop all" },
-                                            width: Extent { full: false, px: 120.0 },
-                                            height: 32.0,
-                                            radius: 9.0,
-                                            rest: Look {
-                                                fill: Tone::Fixed(Color(0x243041FF)),
-                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                            },
-                                            hover: Look {
-                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
-                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                            },
-                                            pressed: Look {
-                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
-                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                            },
-                                            asleep: Look {
-                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
-                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                            },
                                         },
                                     ],
                                 },
-                                Part::Each(&Part::Box {
-                                    style: BoxStyle {
-                                        direction: Direction::Row,
-                                        align: Align::Center,
-                                        justify: Justify::Start,
-                                        gap: 12.0,
-                                        padding: [0.0, 0.0, 0.0, 0.0],
-                                        radius: 0.0,
-                                        border: 0.0,
-                                        shadows: &[],
-                                    },
-                                    width: None,
-                                    height: None,
-                                    fill: None,
-                                    edge: None,
-                                    layer: false,
-                                    card: false,
-                                    children: &[
-                                        Part::Choose(&[
-                                            Case {
-                                                when: &[(Fact::Controls, false)],
+                            ],
+                        },
+                        Case {
+                            when: &[],
+                            children: &[
+                                Part::Each(&Part::Choose(&[
+                                    Case {
+                                        when: &[(Fact::Japanese, true)],
+                                        children: &[
+                                            Part::Box {
+                                                style: BoxStyle {
+                                                    direction: Direction::Row,
+                                                    align: Align::Center,
+                                                    justify: Justify::SpaceBetween,
+                                                    gap: 0.0,
+                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                    radius: 0.0,
+                                                    border: 0.0,
+                                                    shadows: &[],
+                                                },
+                                                width: None,
+                                                height: None,
+                                                fill: None,
+                                                edge: None,
+                                                layer: false,
+                                                card: false,
                                                 children: &[
                                                     Part::Box {
                                                         style: BoxStyle {
                                                             direction: Direction::Row,
                                                             align: Align::Center,
-                                                            justify: Justify::Center,
-                                                            gap: 0.0,
+                                                            justify: Justify::Start,
+                                                            gap: 7.0,
                                                             padding: [0.0, 0.0, 0.0, 0.0],
-                                                            radius: 9.52,
+                                                            radius: 0.0,
                                                             border: 0.0,
                                                             shadows: &[],
                                                         },
-                                                        width: Some(Extent { full: false, px: 34.0 }),
-                                                        height: Some(34.0),
-                                                        fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
                                                         edge: None,
                                                         layer: false,
                                                         card: false,
-                                                        children: &[Part::Picture { glyph: Glyph::Eye, side: 20.0, ink: Tone::Accent }],
-                                                    },
-                                                ],
-                                            },
-                                            Case {
-                                                when: &[(Fact::Desktop, true)],
-                                                children: &[
-                                                    Part::Box {
-                                                        style: BoxStyle {
-                                                            direction: Direction::Row,
-                                                            align: Align::Center,
-                                                            justify: Justify::Center,
-                                                            gap: 0.0,
-                                                            padding: [0.0, 0.0, 0.0, 0.0],
-                                                            radius: 9.52,
-                                                            border: 0.0,
-                                                            shadows: &[],
-                                                        },
-                                                        width: Some(Extent { full: false, px: 34.0 }),
-                                                        height: Some(34.0),
-                                                        fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
-                                                        edge: None,
-                                                        layer: false,
-                                                        card: false,
-                                                        children: &[Part::Picture { glyph: Glyph::Display, side: 20.0, ink: Tone::Accent }],
-                                                    },
-                                                ],
-                                            },
-                                            Case {
-                                                when: &[],
-                                                children: &[
-                                                    Part::Box {
-                                                        style: BoxStyle {
-                                                            direction: Direction::Row,
-                                                            align: Align::Center,
-                                                            justify: Justify::Center,
-                                                            gap: 0.0,
-                                                            padding: [0.0, 0.0, 0.0, 0.0],
-                                                            radius: 9.52,
-                                                            border: 0.0,
-                                                            shadows: &[],
-                                                        },
-                                                        width: Some(Extent { full: false, px: 34.0 }),
-                                                        height: Some(34.0),
-                                                        fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
-                                                        edge: None,
-                                                        layer: false,
-                                                        card: false,
-                                                        children: &[Part::Picture { glyph: Glyph::Pointer, side: 20.0, ink: Tone::Accent }],
-                                                    },
-                                                ],
-                                            },
-                                        ]),
-                                        Part::Box {
-                                            style: BoxStyle {
-                                                direction: Direction::Column,
-                                                align: Align::Stretch,
-                                                justify: Justify::Start,
-                                                gap: 1.0,
-                                                padding: [0.0, 0.0, 0.0, 0.0],
-                                                radius: 0.0,
-                                                border: 0.0,
-                                                shadows: &[],
-                                            },
-                                            width: None,
-                                            height: None,
-                                            fill: None,
-                                            edge: None,
-                                            layer: false,
-                                            card: false,
-                                            children: &[
-                                                Part::Choose(&[
-                                                    Case {
-                                                        when: &[(Fact::Desktop, true)],
-                                                        children: &[
-                                                            Part::Label {
-                                                                text: Say::Words { ja: "デスクトップ全体", en: "Entire desktop" },
-                                                                font: Type::Button,
-                                                                width: Extent { full: true, px: -244.5 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Ellipsis,
-                                                                wrap: false,
-                                                            },
-                                                        ],
-                                                    },
-                                                    Case {
-                                                        when: &[],
-                                                        children: &[
-                                                            Part::Label {
-                                                                text: Say::Of(Data::AppName),
-                                                                font: Type::Button,
-                                                                width: Extent { full: true, px: -244.5 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Ellipsis,
-                                                                wrap: false,
-                                                            },
-                                                        ],
-                                                    },
-                                                ]),
-                                                Part::Choose(&[
-                                                    Case {
-                                                        when: &[(Fact::Named, true)],
                                                         children: &[
                                                             Part::Box {
                                                                 style: BoxStyle {
                                                                     direction: Direction::Row,
                                                                     align: Align::Center,
-                                                                    justify: Justify::Start,
-                                                                    gap: 8.0,
-                                                                    padding: [3.0, 0.0, 3.0, 0.0],
-                                                                    radius: 0.0,
-                                                                    border: 0.0,
+                                                                    justify: Justify::Center,
+                                                                    gap: 0.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 7.5,
+                                                                    border: 1.0,
                                                                     shadows: &[],
                                                                 },
-                                                                width: None,
-                                                                height: None,
-                                                                fill: None,
-                                                                edge: None,
+                                                                width: Some(Extent { full: false, px: 44.0 }),
+                                                                height: Some(20.0),
+                                                                fill: Some(Tone::Fixed(Color(0x1A2432FF))),
+                                                                edge: Some(Tone::Accent),
                                                                 layer: false,
                                                                 card: false,
                                                                 children: &[
-                                                                    Part::Box {
-                                                                        style: BoxStyle {
-                                                                            direction: Direction::Row,
-                                                                            align: Align::Center,
-                                                                            justify: Justify::Center,
-                                                                            gap: 0.0,
-                                                                            padding: [0.0, 0.0, 0.0, 0.0],
-                                                                            radius: 7.5,
-                                                                            border: 1.0,
-                                                                            shadows: &[],
-                                                                        },
-                                                                        width: Some(Extent { full: false, px: 44.0 }),
-                                                                        height: Some(20.0),
-                                                                        fill: Some(Tone::Fixed(Color(0x1A2432FF))),
-                                                                        edge: Some(Tone::Accent),
-                                                                        layer: false,
-                                                                        card: false,
-                                                                        children: &[
-                                                                            Part::Label {
-                                                                                text: Say::Words { ja: "#{Peer}", en: "#{Peer}" },
-                                                                                font: Type::Caption,
-                                                                                width: Extent { full: false, px: 44.0 },
-                                                                                room: Some(72.0),
-                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                                align: TextAlign::Center,
-                                                                                fit: Fit::Whole,
-                                                                                wrap: false,
-                                                                            },
-                                                                        ],
-                                                                    },
                                                                     Part::Label {
-                                                                        text: Say::Of(Data::AgentName),
+                                                                        text: Say::Words { ja: "#{Peer}", en: "#{Peer}" },
                                                                         font: Type::Caption,
-                                                                        width: Extent { full: true, px: -296.5 },
-                                                                        room: None,
+                                                                        width: Extent { full: false, px: 44.0 },
+                                                                        room: Some(72.0),
                                                                         ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                        align: TextAlign::Start,
-                                                                        fit: Fit::Ellipsis,
+                                                                        align: TextAlign::Center,
+                                                                        fit: Fit::Whole,
                                                                         wrap: false,
                                                                     },
                                                                 ],
                                                             },
-                                                        ],
-                                                    },
-                                                ]),
-                                                Part::Choose(&[
-                                                    Case {
-                                                        when: &[(Fact::Ends, true)],
-                                                        children: &[
                                                             Part::Choose(&[
                                                                 Case {
-                                                                    when: &[(Fact::Narrow, true)],
+                                                                    when: &[(Fact::Desktop, true), (Fact::Named, true)],
                                                                     children: &[
                                                                         Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "終了予定", en: "Ends" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
+                                                                            text: Say::Of(Data::AgentName),
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: true, px: -411.0 },
                                                                             room: None,
-                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
                                                                             align: TextAlign::Start,
                                                                             fit: Fit::Ellipsis,
                                                                             wrap: false,
                                                                         },
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 96.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Named, true), (Fact::Narrow, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 30.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -345.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -345.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
                                                                     ],
                                                                 },
                                                                 Case {
                                                                     when: &[(Fact::Named, true)],
                                                                     children: &[
                                                                         Part::Label {
-                                                                            text: Say::Join(&[
-                                                                                Say::Words { ja: "終了予定", en: "Ends" },
-                                                                                Say::Of(Data::WindowNumber),
-                                                                                Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                                Say::Of(Data::Seat),
-                                                                            ]),
+                                                                            text: Say::Of(Data::AgentName),
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: false, px: 100.0 },
                                                                             room: None,
-                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
                                                                             align: TextAlign::Start,
                                                                             fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: false, px: 125.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: false, px: 125.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -308.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -308.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Joint, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "閲覧・操作中", en: "View + control" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 72.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Controls, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "操作中", en: "Control" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 72.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
                                                                             wrap: false,
                                                                         },
                                                                     ],
@@ -1768,13 +2320,13 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                                     when: &[],
                                                                     children: &[
                                                                         Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "終了予定", en: "Ends" }, Say::Of(Data::WindowNumber), Say::Of(Data::Requester)]),
+                                                                            text: Say::Words { ja: "閲覧中", en: "View" },
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: false, px: 72.0 },
                                                                             room: None,
-                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                            ink: Tone::Accent,
                                                                             align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
+                                                                            fit: Fit::Whole,
                                                                             wrap: false,
                                                                         },
                                                                     ],
@@ -1782,301 +2334,1476 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                             ]),
                                                         ],
                                                     },
-                                                    Case {
-                                                        when: &[(Fact::Controls, true)],
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::Start,
+                                                            gap: 7.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
+                                                        },
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
                                                         children: &[
                                                             Part::Choose(&[
+                                                                Case { when: &[(Fact::Forced, true)], children: &[] },
                                                                 Case {
-                                                                    when: &[(Fact::Narrow, true)],
+                                                                    when: &[(Fact::Expanded, true)],
                                                                     children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "操作中", en: "Control" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Accent,
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
-                                                                        },
-                                                                    ],
-                                                                },
-                                                                Case {
-                                                                    when: &[(Fact::Named, true)],
-                                                                    children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[
-                                                                                Say::Words { ja: "操作中", en: "Control" },
-                                                                                Say::Of(Data::WindowNumber),
-                                                                                Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                                Say::Of(Data::Seat),
-                                                                            ]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Accent,
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
+                                                                        Part::Button {
+                                                                            act: Act::ToggleList,
+                                                                            text: Say::Words { ja: "閉じる", en: "Close" },
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
                                                                         },
                                                                     ],
                                                                 },
                                                                 Case {
                                                                     when: &[],
                                                                     children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "操作中", en: "Control" }, Say::Of(Data::WindowNumber), Say::Of(Data::Requester)]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Accent,
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
+                                                                        Part::Button {
+                                                                            act: Act::ToggleList,
+                                                                            text: Say::Words { ja: "一覧", en: "List" },
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
                                                                         },
                                                                     ],
                                                                 },
                                                             ]),
-                                                        ],
-                                                    },
-                                                    Case {
-                                                        when: &[],
-                                                        children: &[
                                                             Part::Choose(&[
                                                                 Case {
-                                                                    when: &[(Fact::Narrow, true)],
+                                                                    when: &[(Fact::Controls, true)],
                                                                     children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "閲覧中", en: "View" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Accent,
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
-                                                                        },
-                                                                    ],
-                                                                },
-                                                                Case {
-                                                                    when: &[(Fact::Named, true)],
-                                                                    children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[
-                                                                                Say::Words { ja: "閲覧中", en: "View" },
-                                                                                Say::Of(Data::WindowNumber),
-                                                                                Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                                Say::Of(Data::Seat),
-                                                                            ]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Accent,
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
+                                                                        Part::Button {
+                                                                            act: Act::Take,
+                                                                            text: Say::Words { ja: "取り戻す", en: "Take back" },
+                                                                            width: Extent { full: false, px: 84.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
                                                                         },
                                                                     ],
                                                                 },
                                                                 Case {
                                                                     when: &[],
                                                                     children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "閲覧中", en: "View" }, Say::Of(Data::WindowNumber), Say::Of(Data::Requester)]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Accent,
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
+                                                                        Part::Button {
+                                                                            act: Act::Take,
+                                                                            text: Say::Words { ja: "閲覧を終了", en: "Stop viewing" },
+                                                                            width: Extent { full: false, px: 84.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
                                                                         },
                                                                     ],
                                                                 },
                                                             ]),
                                                         ],
-                                                    },
-                                                ]),
-                                                Part::Choose(&[
-                                                    Case {
-                                                        when: &[(Fact::Narrow, true), (Fact::Named, true)],
-                                                        children: &[
-                                                            Part::Label {
-                                                                text: Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                font: Type::Caption,
-                                                                width: Extent { full: true, px: -244.5 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Whole,
-                                                                wrap: true,
-                                                            },
-                                                        ],
-                                                    },
-                                                    Case {
-                                                        when: &[(Fact::Narrow, true)],
-                                                        children: &[
-                                                            Part::Label {
-                                                                text: Say::Join(&[
-                                                                    Say::Words { ja: "Agent #{Peer}", en: "Agent #{Peer}" },
-                                                                    Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                ]),
-                                                                font: Type::Caption,
-                                                                width: Extent { full: true, px: -244.5 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Whole,
-                                                                wrap: true,
-                                                            },
-                                                        ],
-                                                    },
-                                                ]),
-                                            ],
-                                        },
-                                        Part::Box {
-                                            style: BoxStyle {
-                                                direction: Direction::Row,
-                                                align: Align::Center,
-                                                justify: Justify::Start,
-                                                gap: 0.0,
-                                                padding: [0.0, 0.0, 0.0, 0.0],
-                                                radius: 0.0,
-                                                border: 0.0,
-                                                shadows: &[],
-                                            },
-                                            width: Some(Extent { full: false, px: 26.5 }),
-                                            height: None,
-                                            fill: None,
-                                            edge: None,
-                                            layer: true,
-                                            card: false,
-                                            children: &[
-                                                Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
-                                            ],
-                                        },
-                                        Part::Choose(&[
-                                            Case {
-                                                when: &[(Fact::Controls, true)],
-                                                children: &[
-                                                    Part::Button {
-                                                        act: Act::Take,
-                                                        text: Say::Words { ja: "取り戻す", en: "Take back" },
-                                                        width: Extent { full: false, px: 116.0 },
-                                                        height: 32.0,
-                                                        radius: 9.0,
-                                                        rest: Look {
-                                                            fill: Tone::Fixed(Color(0x243041FF)),
-                                                            edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                        },
-                                                        hover: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                        },
-                                                        pressed: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                        },
-                                                        asleep: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                                        },
                                                     },
                                                 ],
                                             },
-                                            Case {
-                                                when: &[],
+                                        ],
+                                    },
+                                    Case {
+                                        when: &[(Fact::Joint, true)],
+                                        children: &[
+                                            Part::Box {
+                                                style: BoxStyle {
+                                                    direction: Direction::Row,
+                                                    align: Align::Center,
+                                                    justify: Justify::SpaceBetween,
+                                                    gap: 0.0,
+                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                    radius: 0.0,
+                                                    border: 0.0,
+                                                    shadows: &[],
+                                                },
+                                                width: None,
+                                                height: None,
+                                                fill: None,
+                                                edge: None,
+                                                layer: false,
+                                                card: false,
                                                 children: &[
-                                                    Part::Button {
-                                                        act: Act::Take,
-                                                        text: Say::Words { ja: "閲覧を終了", en: "Stop viewing" },
-                                                        width: Extent { full: false, px: 116.0 },
-                                                        height: 32.0,
-                                                        radius: 9.0,
-                                                        rest: Look {
-                                                            fill: Tone::Fixed(Color(0x243041FF)),
-                                                            edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::Start,
+                                                            gap: 7.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
                                                         },
-                                                        hover: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Box {
+                                                                style: BoxStyle {
+                                                                    direction: Direction::Row,
+                                                                    align: Align::Center,
+                                                                    justify: Justify::Center,
+                                                                    gap: 0.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 7.5,
+                                                                    border: 1.0,
+                                                                    shadows: &[],
+                                                                },
+                                                                width: Some(Extent { full: false, px: 44.0 }),
+                                                                height: Some(20.0),
+                                                                fill: Some(Tone::Fixed(Color(0x1A2432FF))),
+                                                                edge: Some(Tone::Accent),
+                                                                layer: false,
+                                                                card: false,
+                                                                children: &[
+                                                                    Part::Label {
+                                                                        text: Say::Words { ja: "#{Peer}", en: "#{Peer}" },
+                                                                        font: Type::Caption,
+                                                                        width: Extent { full: false, px: 44.0 },
+                                                                        room: Some(72.0),
+                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                        align: TextAlign::Center,
+                                                                        fit: Fit::Whole,
+                                                                        wrap: false,
+                                                                    },
+                                                                ],
+                                                            },
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Desktop, true), (Fact::Named, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -413.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Named, true), (Fact::Narrow, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 32.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -389.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -389.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Named, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 100.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: false, px: 83.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: false, px: 83.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -350.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -350.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Joint, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "閲覧・操作中", en: "View + control" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 102.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Controls, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "操作中", en: "Control" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 102.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "閲覧中", en: "View" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 102.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::Start,
+                                                            gap: 7.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
                                                         },
-                                                        pressed: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                        },
-                                                        asleep: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                                        },
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case { when: &[(Fact::Forced, true)], children: &[] },
+                                                                Case {
+                                                                    when: &[(Fact::Expanded, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::ToggleList,
+                                                                            text: Say::Words { ja: "閉じる", en: "Close" },
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::ToggleList,
+                                                                            text: Say::Words { ja: "一覧", en: "List" },
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Controls, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Take,
+                                                                            text: Say::Words { ja: "取り戻す", en: "Take back" },
+                                                                            width: Extent { full: false, px: 96.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Take,
+                                                                            text: Say::Words { ja: "閲覧を終了", en: "Stop viewing" },
+                                                                            width: Extent { full: false, px: 96.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
                                                     },
                                                 ],
                                             },
-                                        ]),
-                                    ],
-                                }),
+                                        ],
+                                    },
+                                    Case {
+                                        when: &[(Fact::Controls, true)],
+                                        children: &[
+                                            Part::Box {
+                                                style: BoxStyle {
+                                                    direction: Direction::Row,
+                                                    align: Align::Center,
+                                                    justify: Justify::SpaceBetween,
+                                                    gap: 0.0,
+                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                    radius: 0.0,
+                                                    border: 0.0,
+                                                    shadows: &[],
+                                                },
+                                                width: None,
+                                                height: None,
+                                                fill: None,
+                                                edge: None,
+                                                layer: false,
+                                                card: false,
+                                                children: &[
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::Start,
+                                                            gap: 7.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
+                                                        },
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Box {
+                                                                style: BoxStyle {
+                                                                    direction: Direction::Row,
+                                                                    align: Align::Center,
+                                                                    justify: Justify::Center,
+                                                                    gap: 0.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 7.5,
+                                                                    border: 1.0,
+                                                                    shadows: &[],
+                                                                },
+                                                                width: Some(Extent { full: false, px: 44.0 }),
+                                                                height: Some(20.0),
+                                                                fill: Some(Tone::Fixed(Color(0x1A2432FF))),
+                                                                edge: Some(Tone::Accent),
+                                                                layer: false,
+                                                                card: false,
+                                                                children: &[
+                                                                    Part::Label {
+                                                                        text: Say::Words { ja: "#{Peer}", en: "#{Peer}" },
+                                                                        font: Type::Caption,
+                                                                        width: Extent { full: false, px: 44.0 },
+                                                                        room: Some(72.0),
+                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                        align: TextAlign::Center,
+                                                                        fit: Fit::Whole,
+                                                                        wrap: false,
+                                                                    },
+                                                                ],
+                                                            },
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Desktop, true), (Fact::Named, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -363.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Named, true), (Fact::Narrow, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 52.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -359.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -359.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Named, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 100.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: false, px: 133.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: false, px: 133.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -300.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -300.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Joint, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "閲覧・操作中", en: "View + control" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 52.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Controls, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "操作中", en: "Control" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 52.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "閲覧中", en: "View" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 52.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::Start,
+                                                            gap: 7.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
+                                                        },
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case { when: &[(Fact::Forced, true)], children: &[] },
+                                                                Case {
+                                                                    when: &[(Fact::Expanded, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::ToggleList,
+                                                                            text: Say::Words { ja: "閉じる", en: "Close" },
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::ToggleList,
+                                                                            text: Say::Words { ja: "一覧", en: "List" },
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Controls, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Take,
+                                                                            text: Say::Words { ja: "取り戻す", en: "Take back" },
+                                                                            width: Extent { full: false, px: 96.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Take,
+                                                                            text: Say::Words { ja: "閲覧を終了", en: "Stop viewing" },
+                                                                            width: Extent { full: false, px: 96.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                ],
+                                            },
+                                        ],
+                                    },
+                                    Case {
+                                        when: &[],
+                                        children: &[
+                                            Part::Box {
+                                                style: BoxStyle {
+                                                    direction: Direction::Row,
+                                                    align: Align::Center,
+                                                    justify: Justify::SpaceBetween,
+                                                    gap: 0.0,
+                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                    radius: 0.0,
+                                                    border: 0.0,
+                                                    shadows: &[],
+                                                },
+                                                width: None,
+                                                height: None,
+                                                fill: None,
+                                                edge: None,
+                                                layer: false,
+                                                card: false,
+                                                children: &[
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::Start,
+                                                            gap: 7.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
+                                                        },
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Box {
+                                                                style: BoxStyle {
+                                                                    direction: Direction::Row,
+                                                                    align: Align::Center,
+                                                                    justify: Justify::Center,
+                                                                    gap: 0.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 7.5,
+                                                                    border: 1.0,
+                                                                    shadows: &[],
+                                                                },
+                                                                width: Some(Extent { full: false, px: 44.0 }),
+                                                                height: Some(20.0),
+                                                                fill: Some(Tone::Fixed(Color(0x1A2432FF))),
+                                                                edge: Some(Tone::Accent),
+                                                                layer: false,
+                                                                card: false,
+                                                                children: &[
+                                                                    Part::Label {
+                                                                        text: Say::Words { ja: "#{Peer}", en: "#{Peer}" },
+                                                                        font: Type::Caption,
+                                                                        width: Extent { full: false, px: 44.0 },
+                                                                        room: Some(72.0),
+                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                        align: TextAlign::Center,
+                                                                        fit: Fit::Whole,
+                                                                        wrap: false,
+                                                                    },
+                                                                ],
+                                                            },
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Desktop, true), (Fact::Named, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -373.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Named, true), (Fact::Narrow, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 44.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -361.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -361.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Named, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Of(Data::AgentName),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 100.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: false, px: 123.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: false, px: 123.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Choose(&[
+                                                                            Case {
+                                                                                when: &[(Fact::Desktop, true)],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Desktop" },
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -310.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Whole,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Case {
+                                                                                when: &[],
+                                                                                children: &[
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AppName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -310.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ]),
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Joint, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "閲覧・操作中", en: "View + control" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 42.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[(Fact::Controls, true)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "操作中", en: "Control" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 42.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Words { ja: "閲覧中", en: "View" },
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: false, px: 42.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Whole,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::Start,
+                                                            gap: 7.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
+                                                        },
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case { when: &[(Fact::Forced, true)], children: &[] },
+                                                                Case {
+                                                                    when: &[(Fact::Expanded, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::ToggleList,
+                                                                            text: Say::Words { ja: "閉じる", en: "Close" },
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::ToggleList,
+                                                                            text: Say::Words { ja: "一覧", en: "List" },
+                                                                            width: Extent { full: false, px: 56.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Controls, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Take,
+                                                                            text: Say::Words { ja: "取り戻す", en: "Take back" },
+                                                                            width: Extent { full: false, px: 116.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Take,
+                                                                            text: Say::Words { ja: "閲覧を終了", en: "Stop viewing" },
+                                                                            width: Extent { full: false, px: 116.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                ],
+                                            },
+                                        ],
+                                    },
+                                ])),
                             ],
                         },
-                    ],
-                },
-            ],
-        },
-        Case {
-            when: &[],
-            children: &[
-                Part::Box {
-                    style: BoxStyle {
-                        direction: Direction::Column,
-                        align: Align::Stretch,
-                        justify: Justify::Center,
-                        gap: 0.0,
-                        padding: [12.0, 16.0, 12.0, 16.0],
-                        radius: 20.0,
-                        border: 1.0,
-                        shadows: &[
-                            Shade { color: Color(0x00000066), radius: 44.0, x: 0.0, y: 16.0 },
-                            Shade { color: Color(0x0000004D), radius: 9.0, x: 0.0, y: 2.0 },
-                        ],
-                    },
-                    width: Some(Extent { full: true, px: 0.0 }),
-                    height: None,
-                    fill: Some(Tone::Fixed(Color(0x111924FF))),
-                    edge: Some(Tone::Mix(&Tone::Fixed(Color(0x324053FF)), &Tone::Accent, 0.45)),
-                    layer: false,
-                    card: true,
-                    children: &[
-                        Part::Box {
-                            style: BoxStyle {
-                                direction: Direction::Column,
-                                align: Align::Stretch,
-                                justify: Justify::Start,
-                                gap: 10.0,
-                                padding: [0.0, 0.0, 0.0, 0.0],
-                                radius: 0.0,
-                                border: 0.0,
-                                shadows: &[],
-                            },
-                            width: None,
-                            height: None,
-                            fill: None,
-                            edge: None,
-                            layer: false,
-                            card: false,
+                    ]),
+                    Part::Choose(&[
+                        Case {
+                            when: &[(Fact::Expanded, true), (Fact::Many, true)],
                             children: &[
                                 Part::Each(&Part::Box {
                                     style: BoxStyle {
-                                        direction: Direction::Row,
-                                        align: Align::Center,
+                                        direction: Direction::Column,
+                                        align: Align::Stretch,
                                         justify: Justify::Start,
-                                        gap: 12.0,
+                                        gap: 0.0,
                                         padding: [0.0, 0.0, 0.0, 0.0],
                                         radius: 0.0,
                                         border: 0.0,
@@ -2089,86 +3816,12 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                     layer: false,
                                     card: false,
                                     children: &[
-                                        Part::Choose(&[
-                                            Case {
-                                                when: &[(Fact::Controls, false)],
-                                                children: &[
-                                                    Part::Box {
-                                                        style: BoxStyle {
-                                                            direction: Direction::Row,
-                                                            align: Align::Center,
-                                                            justify: Justify::Center,
-                                                            gap: 0.0,
-                                                            padding: [0.0, 0.0, 0.0, 0.0],
-                                                            radius: 9.52,
-                                                            border: 0.0,
-                                                            shadows: &[],
-                                                        },
-                                                        width: Some(Extent { full: false, px: 34.0 }),
-                                                        height: Some(34.0),
-                                                        fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
-                                                        edge: None,
-                                                        layer: false,
-                                                        card: false,
-                                                        children: &[Part::Picture { glyph: Glyph::Eye, side: 20.0, ink: Tone::Accent }],
-                                                    },
-                                                ],
-                                            },
-                                            Case {
-                                                when: &[(Fact::Desktop, true)],
-                                                children: &[
-                                                    Part::Box {
-                                                        style: BoxStyle {
-                                                            direction: Direction::Row,
-                                                            align: Align::Center,
-                                                            justify: Justify::Center,
-                                                            gap: 0.0,
-                                                            padding: [0.0, 0.0, 0.0, 0.0],
-                                                            radius: 9.52,
-                                                            border: 0.0,
-                                                            shadows: &[],
-                                                        },
-                                                        width: Some(Extent { full: false, px: 34.0 }),
-                                                        height: Some(34.0),
-                                                        fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
-                                                        edge: None,
-                                                        layer: false,
-                                                        card: false,
-                                                        children: &[Part::Picture { glyph: Glyph::Display, side: 20.0, ink: Tone::Accent }],
-                                                    },
-                                                ],
-                                            },
-                                            Case {
-                                                when: &[],
-                                                children: &[
-                                                    Part::Box {
-                                                        style: BoxStyle {
-                                                            direction: Direction::Row,
-                                                            align: Align::Center,
-                                                            justify: Justify::Center,
-                                                            gap: 0.0,
-                                                            padding: [0.0, 0.0, 0.0, 0.0],
-                                                            radius: 9.52,
-                                                            border: 0.0,
-                                                            shadows: &[],
-                                                        },
-                                                        width: Some(Extent { full: false, px: 34.0 }),
-                                                        height: Some(34.0),
-                                                        fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
-                                                        edge: None,
-                                                        layer: false,
-                                                        card: false,
-                                                        children: &[Part::Picture { glyph: Glyph::Pointer, side: 20.0, ink: Tone::Accent }],
-                                                    },
-                                                ],
-                                            },
-                                        ]),
                                         Part::Box {
                                             style: BoxStyle {
-                                                direction: Direction::Column,
-                                                align: Align::Stretch,
+                                                direction: Direction::Row,
+                                                align: Align::Center,
                                                 justify: Justify::Start,
-                                                gap: 1.0,
+                                                gap: 7.0,
                                                 padding: [0.0, 0.0, 0.0, 0.0],
                                                 radius: 0.0,
                                                 border: 0.0,
@@ -2183,92 +3836,104 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                             children: &[
                                                 Part::Choose(&[
                                                     Case {
+                                                        when: &[(Fact::Controls, false)],
+                                                        children: &[
+                                                            Part::Box {
+                                                                style: BoxStyle {
+                                                                    direction: Direction::Row,
+                                                                    align: Align::Center,
+                                                                    justify: Justify::Center,
+                                                                    gap: 0.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 9.52,
+                                                                    border: 0.0,
+                                                                    shadows: &[],
+                                                                },
+                                                                width: Some(Extent { full: false, px: 34.0 }),
+                                                                height: Some(34.0),
+                                                                fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
+                                                                edge: None,
+                                                                layer: false,
+                                                                card: false,
+                                                                children: &[Part::Picture { glyph: Glyph::Eye, side: 20.0, ink: Tone::Accent }],
+                                                            },
+                                                        ],
+                                                    },
+                                                    Case {
                                                         when: &[(Fact::Desktop, true)],
                                                         children: &[
-                                                            Part::Label {
-                                                                text: Say::Words { ja: "デスクトップ全体", en: "Entire desktop" },
-                                                                font: Type::Button,
-                                                                width: Extent { full: true, px: -244.5 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Ellipsis,
-                                                                wrap: false,
+                                                            Part::Box {
+                                                                style: BoxStyle {
+                                                                    direction: Direction::Row,
+                                                                    align: Align::Center,
+                                                                    justify: Justify::Center,
+                                                                    gap: 0.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 9.52,
+                                                                    border: 0.0,
+                                                                    shadows: &[],
+                                                                },
+                                                                width: Some(Extent { full: false, px: 34.0 }),
+                                                                height: Some(34.0),
+                                                                fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
+                                                                edge: None,
+                                                                layer: false,
+                                                                card: false,
+                                                                children: &[Part::Picture { glyph: Glyph::Display, side: 20.0, ink: Tone::Accent }],
                                                             },
                                                         ],
                                                     },
                                                     Case {
                                                         when: &[],
                                                         children: &[
-                                                            Part::Label {
-                                                                text: Say::Of(Data::AppName),
-                                                                font: Type::Button,
-                                                                width: Extent { full: true, px: -244.5 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Ellipsis,
-                                                                wrap: false,
-                                                            },
-                                                        ],
-                                                    },
-                                                ]),
-                                                Part::Choose(&[
-                                                    Case {
-                                                        when: &[(Fact::Named, true)],
-                                                        children: &[
                                                             Part::Box {
                                                                 style: BoxStyle {
                                                                     direction: Direction::Row,
                                                                     align: Align::Center,
-                                                                    justify: Justify::Start,
-                                                                    gap: 8.0,
-                                                                    padding: [3.0, 0.0, 3.0, 0.0],
-                                                                    radius: 0.0,
+                                                                    justify: Justify::Center,
+                                                                    gap: 0.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 9.52,
                                                                     border: 0.0,
                                                                     shadows: &[],
                                                                 },
-                                                                width: None,
-                                                                height: None,
-                                                                fill: None,
+                                                                width: Some(Extent { full: false, px: 34.0 }),
+                                                                height: Some(34.0),
+                                                                fill: Some(Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Accent, 0.17)),
                                                                 edge: None,
                                                                 layer: false,
                                                                 card: false,
+                                                                children: &[Part::Picture { glyph: Glyph::Pointer, side: 20.0, ink: Tone::Accent }],
+                                                            },
+                                                        ],
+                                                    },
+                                                ]),
+                                                Part::Box {
+                                                    style: BoxStyle {
+                                                        direction: Direction::Column,
+                                                        align: Align::Stretch,
+                                                        justify: Justify::Start,
+                                                        gap: 1.0,
+                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                        radius: 0.0,
+                                                        border: 0.0,
+                                                        shadows: &[],
+                                                    },
+                                                    width: None,
+                                                    height: None,
+                                                    fill: None,
+                                                    edge: None,
+                                                    layer: false,
+                                                    card: false,
+                                                    children: &[
+                                                        Part::Choose(&[
+                                                            Case {
+                                                                when: &[(Fact::Desktop, true)],
                                                                 children: &[
-                                                                    Part::Box {
-                                                                        style: BoxStyle {
-                                                                            direction: Direction::Row,
-                                                                            align: Align::Center,
-                                                                            justify: Justify::Center,
-                                                                            gap: 0.0,
-                                                                            padding: [0.0, 0.0, 0.0, 0.0],
-                                                                            radius: 7.5,
-                                                                            border: 1.0,
-                                                                            shadows: &[],
-                                                                        },
-                                                                        width: Some(Extent { full: false, px: 44.0 }),
-                                                                        height: Some(20.0),
-                                                                        fill: Some(Tone::Fixed(Color(0x1A2432FF))),
-                                                                        edge: Some(Tone::Accent),
-                                                                        layer: false,
-                                                                        card: false,
-                                                                        children: &[
-                                                                            Part::Label {
-                                                                                text: Say::Words { ja: "#{Peer}", en: "#{Peer}" },
-                                                                                font: Type::Caption,
-                                                                                width: Extent { full: false, px: 44.0 },
-                                                                                room: Some(72.0),
-                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                                                align: TextAlign::Center,
-                                                                                fit: Fit::Whole,
-                                                                                wrap: false,
-                                                                            },
-                                                                        ],
-                                                                    },
                                                                     Part::Label {
-                                                                        text: Say::Of(Data::AgentName),
-                                                                        font: Type::Caption,
-                                                                        width: Extent { full: true, px: -296.5 },
+                                                                        text: Say::Words { ja: "デスクトップ全体", en: "Entire desktop" },
+                                                                        font: Type::Button,
+                                                                        width: Extent { full: true, px: -188.0 },
                                                                         room: None,
                                                                         ink: Tone::Fixed(Color(0xF3F6FBFF)),
                                                                         align: TextAlign::Start,
@@ -2277,41 +3942,241 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                                     },
                                                                 ],
                                                             },
+                                                            Case {
+                                                                when: &[],
+                                                                children: &[
+                                                                    Part::Label {
+                                                                        text: Say::Of(Data::AppName),
+                                                                        font: Type::Button,
+                                                                        width: Extent { full: true, px: -188.0 },
+                                                                        room: None,
+                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                        align: TextAlign::Start,
+                                                                        fit: Fit::Ellipsis,
+                                                                        wrap: false,
+                                                                    },
+                                                                ],
+                                                            },
+                                                        ]),
+                                                        Part::Choose(&[
+                                                            Case {
+                                                                when: &[(Fact::Named, true)],
+                                                                children: &[
+                                                                    Part::Box {
+                                                                        style: BoxStyle {
+                                                                            direction: Direction::Row,
+                                                                            align: Align::Center,
+                                                                            justify: Justify::Start,
+                                                                            gap: 7.0,
+                                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                                            radius: 0.0,
+                                                                            border: 0.0,
+                                                                            shadows: &[],
+                                                                        },
+                                                                        width: None,
+                                                                        height: None,
+                                                                        fill: None,
+                                                                        edge: None,
+                                                                        layer: false,
+                                                                        card: false,
+                                                                        children: &[
+                                                                            Part::Box {
+                                                                                style: BoxStyle {
+                                                                                    direction: Direction::Row,
+                                                                                    align: Align::Center,
+                                                                                    justify: Justify::Start,
+                                                                                    gap: 8.0,
+                                                                                    padding: [3.0, 0.0, 3.0, 0.0],
+                                                                                    radius: 0.0,
+                                                                                    border: 0.0,
+                                                                                    shadows: &[],
+                                                                                },
+                                                                                width: None,
+                                                                                height: None,
+                                                                                fill: None,
+                                                                                edge: None,
+                                                                                layer: false,
+                                                                                card: false,
+                                                                                children: &[
+                                                                                    Part::Box {
+                                                                                        style: BoxStyle {
+                                                                                            direction: Direction::Row,
+                                                                                            align: Align::Center,
+                                                                                            justify: Justify::Center,
+                                                                                            gap: 0.0,
+                                                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                            radius: 7.5,
+                                                                                            border: 1.0,
+                                                                                            shadows: &[],
+                                                                                        },
+                                                                                        width: Some(Extent { full: false, px: 44.0 }),
+                                                                                        height: Some(20.0),
+                                                                                        fill: Some(Tone::Fixed(Color(0x1A2432FF))),
+                                                                                        edge: Some(Tone::Accent),
+                                                                                        layer: false,
+                                                                                        card: false,
+                                                                                        children: &[
+                                                                                            Part::Label {
+                                                                                                text: Say::Words { ja: "#{Peer}", en: "#{Peer}" },
+                                                                                                font: Type::Caption,
+                                                                                                width: Extent { full: false, px: 44.0 },
+                                                                                                room: Some(72.0),
+                                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                                align: TextAlign::Center,
+                                                                                                fit: Fit::Whole,
+                                                                                                wrap: false,
+                                                                                            },
+                                                                                        ],
+                                                                                    },
+                                                                                    Part::Label {
+                                                                                        text: Say::Of(Data::AgentName),
+                                                                                        font: Type::Caption,
+                                                                                        width: Extent { full: true, px: -347.0 },
+                                                                                        room: None,
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                        align: TextAlign::Start,
+                                                                                        fit: Fit::Ellipsis,
+                                                                                        wrap: false,
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                            Part::Label {
+                                                                                text: Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
+                                                                                font: Type::Caption,
+                                                                                width: Extent { full: false, px: 100.0 },
+                                                                                room: None,
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                                align: TextAlign::Start,
+                                                                                fit: Fit::Whole,
+                                                                                wrap: false,
+                                                                            },
+                                                                        ],
+                                                                    },
+                                                                ],
+                                                            },
+                                                            Case {
+                                                                when: &[],
+                                                                children: &[
+                                                                    Part::Label {
+                                                                        text: Say::Join(&[
+                                                                            Say::Words { ja: "Agent #{Peer}", en: "Agent #{Peer}" },
+                                                                            Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
+                                                                        ]),
+                                                                        font: Type::Caption,
+                                                                        width: Extent { full: true, px: -188.0 },
+                                                                        room: None,
+                                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                        align: TextAlign::Start,
+                                                                        fit: Fit::Whole,
+                                                                        wrap: false,
+                                                                    },
+                                                                ],
+                                                            },
+                                                        ]),
+                                                    ],
+                                                },
+                                                Part::Choose(&[
+                                                    Case {
+                                                        when: &[(Fact::Controls, true)],
+                                                        children: &[
+                                                            Part::Button {
+                                                                act: Act::Take,
+                                                                text: Say::Words { ja: "取り戻す", en: "Take back" },
+                                                                width: Extent { full: false, px: 116.0 },
+                                                                height: 32.0,
+                                                                radius: 9.0,
+                                                                rest: Look {
+                                                                    fill: Tone::Fixed(Color(0x243041FF)),
+                                                                    edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                hover: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                pressed: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                asleep: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                },
+                                                            },
+                                                        ],
+                                                    },
+                                                    Case {
+                                                        when: &[],
+                                                        children: &[
+                                                            Part::Button {
+                                                                act: Act::Take,
+                                                                text: Say::Words { ja: "閲覧を終了", en: "Stop viewing" },
+                                                                width: Extent { full: false, px: 116.0 },
+                                                                height: 32.0,
+                                                                radius: 9.0,
+                                                                rest: Look {
+                                                                    fill: Tone::Fixed(Color(0x243041FF)),
+                                                                    edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                hover: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                pressed: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                },
+                                                                asleep: Look {
+                                                                    fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                    edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                    ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                },
+                                                            },
                                                         ],
                                                     },
                                                 ]),
+                                            ],
+                                        },
+                                        Part::Box {
+                                            style: BoxStyle {
+                                                direction: Direction::Row,
+                                                align: Align::Center,
+                                                justify: Justify::SpaceBetween,
+                                                gap: 0.0,
+                                                padding: [0.0, 0.0, 0.0, 41.0],
+                                                radius: 0.0,
+                                                border: 0.0,
+                                                shadows: &[],
+                                            },
+                                            width: None,
+                                            height: Some(32.0),
+                                            fill: None,
+                                            edge: None,
+                                            layer: false,
+                                            card: false,
+                                            children: &[
                                                 Part::Choose(&[
                                                     Case {
-                                                        when: &[(Fact::Ends, true)],
+                                                        when: &[(Fact::EndsControl, true)],
                                                         children: &[
                                                             Part::Choose(&[
                                                                 Case {
-                                                                    when: &[(Fact::Narrow, true)],
-                                                                    children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "終了予定", en: "Ends" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
-                                                                        },
-                                                                    ],
-                                                                },
-                                                                Case {
-                                                                    when: &[(Fact::Named, true)],
+                                                                    when: &[(Fact::Unused, false), (Fact::Away, false), (Fact::Limit, false)],
                                                                     children: &[
                                                                         Part::Label {
                                                                             text: Say::Join(&[
-                                                                                Say::Words { ja: "終了予定", en: "Ends" },
+                                                                                Say::Words { ja: "操作のみ終了予定", en: "Control ends" },
                                                                                 Say::Of(Data::WindowNumber),
-                                                                                Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
                                                                                 Say::Of(Data::Seat),
                                                                             ]),
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: true, px: -65.0 },
                                                                             room: None,
                                                                             ink: Tone::Fixed(Color(0xFFA317FF)),
                                                                             align: TextAlign::Start,
@@ -2324,11 +4189,142 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                                     when: &[],
                                                                     children: &[
                                                                         Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "終了予定", en: "Ends" }, Say::Of(Data::WindowNumber), Say::Of(Data::Requester)]),
+                                                                            text: Say::Join(&[
+                                                                                Say::Words { ja: "操作のみ終了予定", en: "Control ends" },
+                                                                                Say::Of(Data::WindowNumber),
+                                                                                Say::Of(Data::Seat),
+                                                                            ]),
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: true, px: -305.5 },
                                                                             room: None,
                                                                             ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                    Case {
+                                                        when: &[(Fact::EndsViewing, true)],
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Unused, false), (Fact::Away, false), (Fact::Limit, false)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Join(&[
+                                                                                Say::Words { ja: "閲覧のみ終了予定", en: "Viewing ends" },
+                                                                                Say::Of(Data::WindowNumber),
+                                                                                Say::Of(Data::Seat),
+                                                                            ]),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -65.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Join(&[
+                                                                                Say::Words { ja: "閲覧のみ終了予定", en: "Viewing ends" },
+                                                                                Say::Of(Data::WindowNumber),
+                                                                                Say::Of(Data::Seat),
+                                                                            ]),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -305.5 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                    Case {
+                                                        when: &[(Fact::Ends, true)],
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Unused, false), (Fact::Away, false), (Fact::Limit, false)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Join(&[Say::Words { ja: "終了予定", en: "Ends" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -65.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Join(&[Say::Words { ja: "終了予定", en: "Ends" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -305.5 },
+                                                                            room: None,
+                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                    Case {
+                                                        when: &[(Fact::Joint, true)],
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Unused, false), (Fact::Away, false), (Fact::Limit, false)],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Join(&[
+                                                                                Say::Words { ja: "閲覧・操作中", en: "View + control" },
+                                                                                Say::Of(Data::WindowNumber),
+                                                                                Say::Of(Data::Seat),
+                                                                            ]),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -65.0 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
+                                                                            align: TextAlign::Start,
+                                                                            fit: Fit::Ellipsis,
+                                                                            wrap: false,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Label {
+                                                                            text: Say::Join(&[
+                                                                                Say::Words { ja: "閲覧・操作中", en: "View + control" },
+                                                                                Say::Of(Data::WindowNumber),
+                                                                                Say::Of(Data::Seat),
+                                                                            ]),
+                                                                            font: Type::Caption,
+                                                                            width: Extent { full: true, px: -305.5 },
+                                                                            room: None,
+                                                                            ink: Tone::Accent,
                                                                             align: TextAlign::Start,
                                                                             fit: Fit::Ellipsis,
                                                                             wrap: false,
@@ -2343,32 +4339,12 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                         children: &[
                                                             Part::Choose(&[
                                                                 Case {
-                                                                    when: &[(Fact::Narrow, true)],
+                                                                    when: &[(Fact::Unused, false), (Fact::Away, false), (Fact::Limit, false)],
                                                                     children: &[
                                                                         Part::Label {
                                                                             text: Say::Join(&[Say::Words { ja: "操作中", en: "Control" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Accent,
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
-                                                                        },
-                                                                    ],
-                                                                },
-                                                                Case {
-                                                                    when: &[(Fact::Named, true)],
-                                                                    children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[
-                                                                                Say::Words { ja: "操作中", en: "Control" },
-                                                                                Say::Of(Data::WindowNumber),
-                                                                                Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                                Say::Of(Data::Seat),
-                                                                            ]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: true, px: -65.0 },
                                                                             room: None,
                                                                             ink: Tone::Accent,
                                                                             align: TextAlign::Start,
@@ -2381,9 +4357,9 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                                     when: &[],
                                                                     children: &[
                                                                         Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "操作中", en: "Control" }, Say::Of(Data::WindowNumber), Say::Of(Data::Requester)]),
+                                                                            text: Say::Join(&[Say::Words { ja: "操作中", en: "Control" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: true, px: -305.5 },
                                                                             room: None,
                                                                             ink: Tone::Accent,
                                                                             align: TextAlign::Start,
@@ -2400,32 +4376,12 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                         children: &[
                                                             Part::Choose(&[
                                                                 Case {
-                                                                    when: &[(Fact::Narrow, true)],
+                                                                    when: &[(Fact::Unused, false), (Fact::Away, false), (Fact::Limit, false)],
                                                                     children: &[
                                                                         Part::Label {
                                                                             text: Say::Join(&[Say::Words { ja: "閲覧中", en: "View" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
-                                                                            room: None,
-                                                                            ink: Tone::Accent,
-                                                                            align: TextAlign::Start,
-                                                                            fit: Fit::Ellipsis,
-                                                                            wrap: false,
-                                                                        },
-                                                                    ],
-                                                                },
-                                                                Case {
-                                                                    when: &[(Fact::Named, true)],
-                                                                    children: &[
-                                                                        Part::Label {
-                                                                            text: Say::Join(&[
-                                                                                Say::Words { ja: "閲覧中", en: "View" },
-                                                                                Say::Of(Data::WindowNumber),
-                                                                                Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                                Say::Of(Data::Seat),
-                                                                            ]),
-                                                                            font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: true, px: -65.0 },
                                                                             room: None,
                                                                             ink: Tone::Accent,
                                                                             align: TextAlign::Start,
@@ -2438,9 +4394,9 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                                     when: &[],
                                                                     children: &[
                                                                         Part::Label {
-                                                                            text: Say::Join(&[Say::Words { ja: "閲覧中", en: "View" }, Say::Of(Data::WindowNumber), Say::Of(Data::Requester)]),
+                                                                            text: Say::Join(&[Say::Words { ja: "閲覧中", en: "View" }, Say::Of(Data::WindowNumber), Say::Of(Data::Seat)]),
                                                                             font: Type::Caption,
-                                                                            width: Extent { full: true, px: -244.5 },
+                                                                            width: Extent { full: true, px: -305.5 },
                                                                             room: None,
                                                                             ink: Tone::Accent,
                                                                             align: TextAlign::Start,
@@ -2455,124 +4411,1158 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                                 ]),
                                                 Part::Choose(&[
                                                     Case {
-                                                        when: &[(Fact::Narrow, true), (Fact::Named, true)],
+                                                        when: &[(Fact::Unused, true)],
                                                         children: &[
-                                                            Part::Label {
-                                                                text: Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                font: Type::Caption,
-                                                                width: Extent { full: true, px: -244.5 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Whole,
-                                                                wrap: true,
+                                                            Part::Box {
+                                                                style: BoxStyle {
+                                                                    direction: Direction::Row,
+                                                                    align: Align::Center,
+                                                                    justify: Justify::Start,
+                                                                    gap: 7.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 0.0,
+                                                                    border: 0.0,
+                                                                    shadows: &[],
+                                                                },
+                                                                width: None,
+                                                                height: None,
+                                                                fill: None,
+                                                                edge: None,
+                                                                layer: false,
+                                                                card: false,
+                                                                children: &[
+                                                                    Part::Choose(&[
+                                                                        Case {
+                                                                            when: &[(Fact::Japanese, true)],
+                                                                            children: &[
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 7.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: None,
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: false,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Label {
+                                                                                            text: Say::Words { ja: "使われていません", en: "Not in use" },
+                                                                                            font: Type::Caption,
+                                                                                            width: Extent { full: false, px: 108.0 },
+                                                                                            room: None,
+                                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                            align: TextAlign::Start,
+                                                                                            fit: Fit::Whole,
+                                                                                            wrap: false,
+                                                                                        },
+                                                                                        Part::Box {
+                                                                                            style: BoxStyle {
+                                                                                                direction: Direction::Row,
+                                                                                                align: Align::Center,
+                                                                                                justify: Justify::Start,
+                                                                                                gap: 0.0,
+                                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                                radius: 0.0,
+                                                                                                border: 0.0,
+                                                                                                shadows: &[],
+                                                                                            },
+                                                                                            width: Some(Extent { full: false, px: 26.5 }),
+                                                                                            height: None,
+                                                                                            fill: None,
+                                                                                            edge: None,
+                                                                                            layer: true,
+                                                                                            card: false,
+                                                                                            children: &[
+                                                                                                Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                            ],
+                                                                                        },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                        Case {
+                                                                            when: &[],
+                                                                            children: &[
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 7.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: None,
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: false,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Label {
+                                                                                            text: Say::Words { ja: "使われていません", en: "Not in use" },
+                                                                                            font: Type::Caption,
+                                                                                            width: Extent { full: false, px: 73.0 },
+                                                                                            room: None,
+                                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                            align: TextAlign::Start,
+                                                                                            fit: Fit::Whole,
+                                                                                            wrap: false,
+                                                                                        },
+                                                                                        Part::Box {
+                                                                                            style: BoxStyle {
+                                                                                                direction: Direction::Row,
+                                                                                                align: Align::Center,
+                                                                                                justify: Justify::Start,
+                                                                                                gap: 0.0,
+                                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                                radius: 0.0,
+                                                                                                border: 0.0,
+                                                                                                shadows: &[],
+                                                                                            },
+                                                                                            width: Some(Extent { full: false, px: 26.5 }),
+                                                                                            height: None,
+                                                                                            fill: None,
+                                                                                            edge: None,
+                                                                                            layer: true,
+                                                                                            card: false,
+                                                                                            children: &[
+                                                                                                Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                            ],
+                                                                                        },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ]),
+                                                                    Part::Choose(&[
+                                                                        Case {
+                                                                            when: &[(Fact::Extendable, true)],
+                                                                            children: &[
+                                                                                Part::Button {
+                                                                                    act: Act::Extend,
+                                                                                    text: Say::Words { ja: "延長", en: "Extend" },
+                                                                                    width: Extent { full: false, px: 84.0 },
+                                                                                    height: 32.0,
+                                                                                    radius: 9.0,
+                                                                                    rest: Look {
+                                                                                        fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                        edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    hover: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    pressed: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    asleep: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                                    },
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ]),
+                                                                ],
                                                             },
                                                         ],
                                                     },
                                                     Case {
-                                                        when: &[(Fact::Narrow, true)],
+                                                        when: &[(Fact::Away, true)],
                                                         children: &[
-                                                            Part::Label {
-                                                                text: Say::Join(&[
-                                                                    Say::Words { ja: "Agent #{Peer}", en: "Agent #{Peer}" },
-                                                                    Say::Words { ja: "PID {Pid}", en: "PID {Pid}" },
-                                                                ]),
-                                                                font: Type::Caption,
-                                                                width: Extent { full: true, px: -244.5 },
-                                                                room: None,
-                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                                                align: TextAlign::Start,
-                                                                fit: Fit::Whole,
-                                                                wrap: true,
+                                                            Part::Box {
+                                                                style: BoxStyle {
+                                                                    direction: Direction::Row,
+                                                                    align: Align::Center,
+                                                                    justify: Justify::Start,
+                                                                    gap: 7.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 0.0,
+                                                                    border: 0.0,
+                                                                    shadows: &[],
+                                                                },
+                                                                width: None,
+                                                                height: None,
+                                                                fill: None,
+                                                                edge: None,
+                                                                layer: false,
+                                                                card: false,
+                                                                children: &[
+                                                                    Part::Choose(&[
+                                                                        Case {
+                                                                            when: &[(Fact::Japanese, true)],
+                                                                            children: &[
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 7.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: None,
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: false,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Label {
+                                                                                            text: Say::Words { ja: "入力がありません", en: "No user input" },
+                                                                                            font: Type::Caption,
+                                                                                            width: Extent { full: false, px: 108.0 },
+                                                                                            room: None,
+                                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                            align: TextAlign::Start,
+                                                                                            fit: Fit::Whole,
+                                                                                            wrap: false,
+                                                                                        },
+                                                                                        Part::Box {
+                                                                                            style: BoxStyle {
+                                                                                                direction: Direction::Row,
+                                                                                                align: Align::Center,
+                                                                                                justify: Justify::Start,
+                                                                                                gap: 0.0,
+                                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                                radius: 0.0,
+                                                                                                border: 0.0,
+                                                                                                shadows: &[],
+                                                                                            },
+                                                                                            width: Some(Extent { full: false, px: 26.5 }),
+                                                                                            height: None,
+                                                                                            fill: None,
+                                                                                            edge: None,
+                                                                                            layer: true,
+                                                                                            card: false,
+                                                                                            children: &[
+                                                                                                Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                            ],
+                                                                                        },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                        Case {
+                                                                            when: &[],
+                                                                            children: &[
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 7.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: None,
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: false,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Label {
+                                                                                            text: Say::Words { ja: "入力がありません", en: "No user input" },
+                                                                                            font: Type::Caption,
+                                                                                            width: Extent { full: false, px: 94.0 },
+                                                                                            room: None,
+                                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                            align: TextAlign::Start,
+                                                                                            fit: Fit::Whole,
+                                                                                            wrap: false,
+                                                                                        },
+                                                                                        Part::Box {
+                                                                                            style: BoxStyle {
+                                                                                                direction: Direction::Row,
+                                                                                                align: Align::Center,
+                                                                                                justify: Justify::Start,
+                                                                                                gap: 0.0,
+                                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                                radius: 0.0,
+                                                                                                border: 0.0,
+                                                                                                shadows: &[],
+                                                                                            },
+                                                                                            width: Some(Extent { full: false, px: 26.5 }),
+                                                                                            height: None,
+                                                                                            fill: None,
+                                                                                            edge: None,
+                                                                                            layer: true,
+                                                                                            card: false,
+                                                                                            children: &[
+                                                                                                Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                            ],
+                                                                                        },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ]),
+                                                                    Part::Choose(&[
+                                                                        Case {
+                                                                            when: &[(Fact::Extendable, true)],
+                                                                            children: &[
+                                                                                Part::Button {
+                                                                                    act: Act::Extend,
+                                                                                    text: Say::Words { ja: "延長", en: "Extend" },
+                                                                                    width: Extent { full: false, px: 84.0 },
+                                                                                    height: 32.0,
+                                                                                    radius: 9.0,
+                                                                                    rest: Look {
+                                                                                        fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                        edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    hover: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    pressed: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    asleep: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                                    },
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ]),
+                                                                ],
+                                                            },
+                                                        ],
+                                                    },
+                                                    Case {
+                                                        when: &[(Fact::Limit, true)],
+                                                        children: &[
+                                                            Part::Box {
+                                                                style: BoxStyle {
+                                                                    direction: Direction::Row,
+                                                                    align: Align::Center,
+                                                                    justify: Justify::Start,
+                                                                    gap: 7.0,
+                                                                    padding: [0.0, 0.0, 0.0, 0.0],
+                                                                    radius: 0.0,
+                                                                    border: 0.0,
+                                                                    shadows: &[],
+                                                                },
+                                                                width: None,
+                                                                height: None,
+                                                                fill: None,
+                                                                edge: None,
+                                                                layer: false,
+                                                                card: false,
+                                                                children: &[
+                                                                    Part::Choose(&[
+                                                                        Case {
+                                                                            when: &[(Fact::Japanese, true)],
+                                                                            children: &[
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 7.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: None,
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: false,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Label {
+                                                                                            text: Say::Words { ja: "まもなく上限", en: "Near time limit" },
+                                                                                            font: Type::Caption,
+                                                                                            width: Extent { full: false, px: 72.0 },
+                                                                                            room: None,
+                                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                            align: TextAlign::Start,
+                                                                                            fit: Fit::Whole,
+                                                                                            wrap: false,
+                                                                                        },
+                                                                                        Part::Box {
+                                                                                            style: BoxStyle {
+                                                                                                direction: Direction::Row,
+                                                                                                align: Align::Center,
+                                                                                                justify: Justify::Start,
+                                                                                                gap: 0.0,
+                                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                                radius: 0.0,
+                                                                                                border: 0.0,
+                                                                                                shadows: &[],
+                                                                                            },
+                                                                                            width: Some(Extent { full: false, px: 26.5 }),
+                                                                                            height: None,
+                                                                                            fill: None,
+                                                                                            edge: None,
+                                                                                            layer: true,
+                                                                                            card: false,
+                                                                                            children: &[
+                                                                                                Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                            ],
+                                                                                        },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                        Case {
+                                                                            when: &[],
+                                                                            children: &[
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 7.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: None,
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: false,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Label {
+                                                                                            text: Say::Words { ja: "まもなく上限", en: "Near time limit" },
+                                                                                            font: Type::Caption,
+                                                                                            width: Extent { full: false, px: 109.0 },
+                                                                                            room: None,
+                                                                                            ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                            align: TextAlign::Start,
+                                                                                            fit: Fit::Whole,
+                                                                                            wrap: false,
+                                                                                        },
+                                                                                        Part::Box {
+                                                                                            style: BoxStyle {
+                                                                                                direction: Direction::Row,
+                                                                                                align: Align::Center,
+                                                                                                justify: Justify::Start,
+                                                                                                gap: 0.0,
+                                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                                radius: 0.0,
+                                                                                                border: 0.0,
+                                                                                                shadows: &[],
+                                                                                            },
+                                                                                            width: Some(Extent { full: false, px: 26.5 }),
+                                                                                            height: None,
+                                                                                            fill: None,
+                                                                                            edge: None,
+                                                                                            layer: true,
+                                                                                            card: false,
+                                                                                            children: &[
+                                                                                                Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                            ],
+                                                                                        },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ]),
+                                                                    Part::Choose(&[
+                                                                        Case {
+                                                                            when: &[(Fact::Extendable, true)],
+                                                                            children: &[
+                                                                                Part::Button {
+                                                                                    act: Act::Extend,
+                                                                                    text: Say::Words { ja: "延長", en: "Extend" },
+                                                                                    width: Extent { full: false, px: 84.0 },
+                                                                                    height: 32.0,
+                                                                                    radius: 9.0,
+                                                                                    rest: Look {
+                                                                                        fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                        edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    hover: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    pressed: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                                    },
+                                                                                    asleep: Look {
+                                                                                        fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                        edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                                    },
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ]),
+                                                                ],
                                                             },
                                                         ],
                                                     },
                                                 ]),
                                             ],
                                         },
-                                        Part::Box {
-                                            style: BoxStyle {
-                                                direction: Direction::Row,
-                                                align: Align::Center,
-                                                justify: Justify::Start,
-                                                gap: 0.0,
-                                                padding: [0.0, 0.0, 0.0, 0.0],
-                                                radius: 0.0,
-                                                border: 0.0,
-                                                shadows: &[],
-                                            },
-                                            width: Some(Extent { full: false, px: 26.5 }),
-                                            height: None,
-                                            fill: None,
-                                            edge: None,
-                                            layer: true,
-                                            card: false,
-                                            children: &[
-                                                Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
-                                            ],
-                                        },
+                                    ],
+                                }),
+                            ],
+                        },
+                        Case {
+                            when: &[(Fact::Expanded, true)],
+                            children: &[
+                                Part::Each(&Part::Box {
+                                    style: BoxStyle {
+                                        direction: Direction::Column,
+                                        align: Align::Stretch,
+                                        justify: Justify::Start,
+                                        gap: 4.0,
+                                        padding: [0.0, 0.0, 0.0, 51.0],
+                                        radius: 0.0,
+                                        border: 0.0,
+                                        shadows: &[],
+                                    },
+                                    width: None,
+                                    height: None,
+                                    fill: None,
+                                    edge: None,
+                                    layer: false,
+                                    card: false,
+                                    children: &[
                                         Part::Choose(&[
                                             Case {
-                                                when: &[(Fact::Controls, true)],
+                                                when: &[(Fact::Desktop, true)],
                                                 children: &[
-                                                    Part::Button {
-                                                        act: Act::Take,
-                                                        text: Say::Words { ja: "取り戻す", en: "Take back" },
-                                                        width: Extent { full: false, px: 116.0 },
-                                                        height: 32.0,
-                                                        radius: 9.0,
-                                                        rest: Look {
-                                                            fill: Tone::Fixed(Color(0x243041FF)),
-                                                            edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                        },
-                                                        hover: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                        },
-                                                        pressed: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                                                        },
-                                                        asleep: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                                        },
+                                                    Part::Label {
+                                                        text: Say::Join(&[Say::Words { ja: "デスクトップ全体", en: "Entire desktop" }, Say::Of(Data::Requester)]),
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -75.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: true,
                                                     },
                                                 ],
                                             },
                                             Case {
                                                 when: &[],
                                                 children: &[
-                                                    Part::Button {
-                                                        act: Act::Take,
-                                                        text: Say::Words { ja: "閲覧を終了", en: "Stop viewing" },
-                                                        width: Extent { full: false, px: 116.0 },
-                                                        height: 32.0,
-                                                        radius: 9.0,
-                                                        rest: Look {
-                                                            fill: Tone::Fixed(Color(0x243041FF)),
-                                                            edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                    Part::Label {
+                                                        text: Say::Of(Data::Identity),
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -75.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: true,
+                                                    },
+                                                    Part::Label {
+                                                        text: Say::Of(Data::Requester),
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -75.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: true,
+                                                    },
+                                                ],
+                                            },
+                                        ]),
+                                        Part::Choose(&[
+                                            Case {
+                                                when: &[(Fact::EndsControl, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Words { ja: "操作のみ終了予定", en: "Control ends" },
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -75.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: true,
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::EndsViewing, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Words { ja: "閲覧のみ終了予定", en: "Viewing ends" },
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -75.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: true,
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::Ends, true)],
+                                                children: &[
+                                                    Part::Label {
+                                                        text: Say::Words { ja: "終了予定", en: "Ends" },
+                                                        font: Type::Caption,
+                                                        width: Extent { full: true, px: -75.0 },
+                                                        room: None,
+                                                        ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                        align: TextAlign::Start,
+                                                        fit: Fit::Whole,
+                                                        wrap: true,
+                                                    },
+                                                ],
+                                            },
+                                        ]),
+                                        Part::Choose(&[
+                                            Case {
+                                                when: &[(Fact::Unused, true)],
+                                                children: &[
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::SpaceBetween,
+                                                            gap: 0.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
                                                         },
-                                                        hover: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Japanese, true)],
+                                                                    children: &[
+                                                                        Part::Box {
+                                                                            style: BoxStyle {
+                                                                                direction: Direction::Row,
+                                                                                align: Align::Center,
+                                                                                justify: Justify::Start,
+                                                                                gap: 7.0,
+                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                radius: 0.0,
+                                                                                border: 0.0,
+                                                                                shadows: &[],
+                                                                            },
+                                                                            width: None,
+                                                                            height: None,
+                                                                            fill: None,
+                                                                            edge: None,
+                                                                            layer: false,
+                                                                            card: false,
+                                                                            children: &[
+                                                                                Part::Label {
+                                                                                    text: Say::Words { ja: "使われていません", en: "Not in use" },
+                                                                                    font: Type::Caption,
+                                                                                    width: Extent { full: false, px: 108.0 },
+                                                                                    room: None,
+                                                                                    ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                    align: TextAlign::Start,
+                                                                                    fit: Fit::Whole,
+                                                                                    wrap: false,
+                                                                                },
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 0.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: Some(Extent { full: false, px: 26.5 }),
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: true,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Box {
+                                                                            style: BoxStyle {
+                                                                                direction: Direction::Row,
+                                                                                align: Align::Center,
+                                                                                justify: Justify::Start,
+                                                                                gap: 7.0,
+                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                radius: 0.0,
+                                                                                border: 0.0,
+                                                                                shadows: &[],
+                                                                            },
+                                                                            width: None,
+                                                                            height: None,
+                                                                            fill: None,
+                                                                            edge: None,
+                                                                            layer: false,
+                                                                            card: false,
+                                                                            children: &[
+                                                                                Part::Label {
+                                                                                    text: Say::Words { ja: "使われていません", en: "Not in use" },
+                                                                                    font: Type::Caption,
+                                                                                    width: Extent { full: false, px: 73.0 },
+                                                                                    room: None,
+                                                                                    ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                    align: TextAlign::Start,
+                                                                                    fit: Fit::Whole,
+                                                                                    wrap: false,
+                                                                                },
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 0.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: Some(Extent { full: false, px: 26.5 }),
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: true,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Extendable, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Extend,
+                                                                            text: Say::Words { ja: "延長", en: "Extend" },
+                                                                            width: Extent { full: false, px: 84.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::Away, true)],
+                                                children: &[
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::SpaceBetween,
+                                                            gap: 0.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
                                                         },
-                                                        pressed: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Japanese, true)],
+                                                                    children: &[
+                                                                        Part::Box {
+                                                                            style: BoxStyle {
+                                                                                direction: Direction::Row,
+                                                                                align: Align::Center,
+                                                                                justify: Justify::Start,
+                                                                                gap: 7.0,
+                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                radius: 0.0,
+                                                                                border: 0.0,
+                                                                                shadows: &[],
+                                                                            },
+                                                                            width: None,
+                                                                            height: None,
+                                                                            fill: None,
+                                                                            edge: None,
+                                                                            layer: false,
+                                                                            card: false,
+                                                                            children: &[
+                                                                                Part::Label {
+                                                                                    text: Say::Words { ja: "入力がありません", en: "No user input" },
+                                                                                    font: Type::Caption,
+                                                                                    width: Extent { full: false, px: 108.0 },
+                                                                                    room: None,
+                                                                                    ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                    align: TextAlign::Start,
+                                                                                    fit: Fit::Whole,
+                                                                                    wrap: false,
+                                                                                },
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 0.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: Some(Extent { full: false, px: 26.5 }),
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: true,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Box {
+                                                                            style: BoxStyle {
+                                                                                direction: Direction::Row,
+                                                                                align: Align::Center,
+                                                                                justify: Justify::Start,
+                                                                                gap: 7.0,
+                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                radius: 0.0,
+                                                                                border: 0.0,
+                                                                                shadows: &[],
+                                                                            },
+                                                                            width: None,
+                                                                            height: None,
+                                                                            fill: None,
+                                                                            edge: None,
+                                                                            layer: false,
+                                                                            card: false,
+                                                                            children: &[
+                                                                                Part::Label {
+                                                                                    text: Say::Words { ja: "入力がありません", en: "No user input" },
+                                                                                    font: Type::Caption,
+                                                                                    width: Extent { full: false, px: 94.0 },
+                                                                                    room: None,
+                                                                                    ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                    align: TextAlign::Start,
+                                                                                    fit: Fit::Whole,
+                                                                                    wrap: false,
+                                                                                },
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 0.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: Some(Extent { full: false, px: 26.5 }),
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: true,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Extendable, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Extend,
+                                                                            text: Say::Words { ja: "延長", en: "Extend" },
+                                                                            width: Extent { full: false, px: 84.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
+                                                    },
+                                                ],
+                                            },
+                                            Case {
+                                                when: &[(Fact::Limit, true)],
+                                                children: &[
+                                                    Part::Box {
+                                                        style: BoxStyle {
+                                                            direction: Direction::Row,
+                                                            align: Align::Center,
+                                                            justify: Justify::SpaceBetween,
+                                                            gap: 0.0,
+                                                            padding: [0.0, 0.0, 0.0, 0.0],
+                                                            radius: 0.0,
+                                                            border: 0.0,
+                                                            shadows: &[],
                                                         },
-                                                        asleep: Look {
-                                                            fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
-                                                            edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
-                                                            ink: Tone::Fixed(Color(0xACB8C9FF)),
-                                                        },
+                                                        width: None,
+                                                        height: None,
+                                                        fill: None,
+                                                        edge: None,
+                                                        layer: false,
+                                                        card: false,
+                                                        children: &[
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Japanese, true)],
+                                                                    children: &[
+                                                                        Part::Box {
+                                                                            style: BoxStyle {
+                                                                                direction: Direction::Row,
+                                                                                align: Align::Center,
+                                                                                justify: Justify::Start,
+                                                                                gap: 7.0,
+                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                radius: 0.0,
+                                                                                border: 0.0,
+                                                                                shadows: &[],
+                                                                            },
+                                                                            width: None,
+                                                                            height: None,
+                                                                            fill: None,
+                                                                            edge: None,
+                                                                            layer: false,
+                                                                            card: false,
+                                                                            children: &[
+                                                                                Part::Label {
+                                                                                    text: Say::Words { ja: "まもなく上限", en: "Near time limit" },
+                                                                                    font: Type::Caption,
+                                                                                    width: Extent { full: false, px: 72.0 },
+                                                                                    room: None,
+                                                                                    ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                    align: TextAlign::Start,
+                                                                                    fit: Fit::Whole,
+                                                                                    wrap: false,
+                                                                                },
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 0.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: Some(Extent { full: false, px: 26.5 }),
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: true,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ],
+                                                                },
+                                                                Case {
+                                                                    when: &[],
+                                                                    children: &[
+                                                                        Part::Box {
+                                                                            style: BoxStyle {
+                                                                                direction: Direction::Row,
+                                                                                align: Align::Center,
+                                                                                justify: Justify::Start,
+                                                                                gap: 7.0,
+                                                                                padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                radius: 0.0,
+                                                                                border: 0.0,
+                                                                                shadows: &[],
+                                                                            },
+                                                                            width: None,
+                                                                            height: None,
+                                                                            fill: None,
+                                                                            edge: None,
+                                                                            layer: false,
+                                                                            card: false,
+                                                                            children: &[
+                                                                                Part::Label {
+                                                                                    text: Say::Words { ja: "まもなく上限", en: "Near time limit" },
+                                                                                    font: Type::Caption,
+                                                                                    width: Extent { full: false, px: 109.0 },
+                                                                                    room: None,
+                                                                                    ink: Tone::Fixed(Color(0xFFA317FF)),
+                                                                                    align: TextAlign::Start,
+                                                                                    fit: Fit::Whole,
+                                                                                    wrap: false,
+                                                                                },
+                                                                                Part::Box {
+                                                                                    style: BoxStyle {
+                                                                                        direction: Direction::Row,
+                                                                                        align: Align::Center,
+                                                                                        justify: Justify::Start,
+                                                                                        gap: 0.0,
+                                                                                        padding: [0.0, 0.0, 0.0, 0.0],
+                                                                                        radius: 0.0,
+                                                                                        border: 0.0,
+                                                                                        shadows: &[],
+                                                                                    },
+                                                                                    width: Some(Extent { full: false, px: 26.5 }),
+                                                                                    height: None,
+                                                                                    fill: None,
+                                                                                    edge: None,
+                                                                                    layer: true,
+                                                                                    card: false,
+                                                                                    children: &[
+                                                                                        Part::Figures { clock: Clock::Minutes, cell: 7.5, colon: 4.0, ink: Tone::Fixed(Color(0xACB8C9FF)) },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                            Part::Choose(&[
+                                                                Case {
+                                                                    when: &[(Fact::Extendable, true)],
+                                                                    children: &[
+                                                                        Part::Button {
+                                                                            act: Act::Extend,
+                                                                            text: Say::Words { ja: "延長", en: "Extend" },
+                                                                            width: Extent { full: false, px: 84.0 },
+                                                                            height: 32.0,
+                                                                            radius: 9.0,
+                                                                            rest: Look {
+                                                                                fill: Tone::Fixed(Color(0x243041FF)),
+                                                                                edge: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            hover: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0xFFFFFFFF)), 0.16), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            pressed: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x243041FF)), &Tone::Fixed(Color(0x000000FF)), 0.22), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                                                            },
+                                                                            asleep: Look {
+                                                                                fill: Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3),
+                                                                                edge: Tone::Mix(&Tone::Mix(&Tone::Fixed(Color(0x111924FF)), &Tone::Fixed(Color(0x243041FF)), 0.3), &Tone::Fixed(Color(0xFFFFFFFF)), 0.12),
+                                                                                ink: Tone::Fixed(Color(0xACB8C9FF)),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ]),
+                                                        ],
                                                     },
                                                 ],
                                             },
@@ -2581,11 +5571,11 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                                 }),
                             ],
                         },
-                    ],
-                },
-            ],
-        },
-    ]),
+                    ]),
+                ],
+            },
+        ],
+    },
     notice: Part::Box {
         style: BoxStyle {
             direction: Direction::Column,
@@ -2644,25 +5634,97 @@ pub(super) const PANEL: PanelDefinition = PanelDefinition {
                         card: false,
                         children: &[],
                     },
-                    Part::Label {
-                        text: Say::Known(Data::Notice, &[
-                            ("Control returned", "許可を取り消しました"),
-                            ("Agent returned control", "エージェントが許可を返却しました"),
-                            ("Access expired", "許可の期限が切れました"),
-                            ("Agent disconnected", "エージェントが切断しました"),
-                            ("Window closed", "ウィンドウが閉じられました"),
-                            ("Display unavailable", "ディスプレイを使用できません"),
-                            ("Target unavailable", "対象を使用できません"),
-                            ("Agent seat unavailable", "エージェントの入力を準備できません"),
-                            ("Agent control turned off", "エージェントの操作を無効にしました"),
-                        ]),
-                        font: Type::Body,
-                        width: Extent { full: false, px: 300.0 },
-                        room: None,
-                        ink: Tone::Fixed(Color(0xF3F6FBFF)),
-                        align: TextAlign::Start,
-                        fit: Fit::Ellipsis,
-                        wrap: false,
+                    Part::Box {
+                        style: BoxStyle {
+                            direction: Direction::Column,
+                            align: Align::Stretch,
+                            justify: Justify::Start,
+                            gap: 2.0,
+                            padding: [0.0, 0.0, 0.0, 0.0],
+                            radius: 0.0,
+                            border: 0.0,
+                            shadows: &[],
+                        },
+                        width: None,
+                        height: None,
+                        fill: None,
+                        edge: None,
+                        layer: false,
+                        card: false,
+                        children: &[
+                            Part::Choose(&[
+                                Case {
+                                    when: &[(Fact::Unused, true)],
+                                    children: &[
+                                        Part::Label {
+                                            text: Say::Words { ja: "{Minutes} 分間使われなかったため終了しました", en: "Ended after {Minutes} min without use." },
+                                            font: Type::Body,
+                                            width: Extent { full: false, px: 300.0 },
+                                            room: None,
+                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            align: TextAlign::Start,
+                                            fit: Fit::Whole,
+                                            wrap: true,
+                                        },
+                                    ],
+                                },
+                                Case {
+                                    when: &[(Fact::Away, true)],
+                                    children: &[
+                                        Part::Label {
+                                            text: Say::Words { ja: "{Minutes} 分間入力がなかったため終了しました", en: "Ended after {Minutes} min without input." },
+                                            font: Type::Body,
+                                            width: Extent { full: false, px: 300.0 },
+                                            room: None,
+                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            align: TextAlign::Start,
+                                            fit: Fit::Whole,
+                                            wrap: true,
+                                        },
+                                    ],
+                                },
+                                Case {
+                                    when: &[(Fact::Limit, true)],
+                                    children: &[
+                                        Part::Label {
+                                            text: Say::Words { ja: "上限の {Minutes} 分に達しました", en: "Access reached the {Minutes} min limit." },
+                                            font: Type::Body,
+                                            width: Extent { full: false, px: 300.0 },
+                                            room: None,
+                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            align: TextAlign::Start,
+                                            fit: Fit::Whole,
+                                            wrap: true,
+                                        },
+                                    ],
+                                },
+                                Case {
+                                    when: &[],
+                                    children: &[
+                                        Part::Label {
+                                            text: Say::Known(Data::Notice, &[
+                                                ("Control returned", "許可を取り消しました"),
+                                                ("Agent returned control", "エージェントが許可を返却しました"),
+                                                ("Access expired", "許可の期限が切れました"),
+                                                ("Agent disconnected", "エージェントが切断しました"),
+                                                ("Window closed", "ウィンドウが閉じられました"),
+                                                ("Display unavailable", "ディスプレイを使用できません"),
+                                                ("Target unavailable", "対象を使用できません"),
+                                                ("Agent seat unavailable", "エージェントの入力を準備できません"),
+                                                ("Agent control turned off", "エージェントの操作を無効にしました"),
+                                            ]),
+                                            font: Type::Body,
+                                            width: Extent { full: false, px: 300.0 },
+                                            room: None,
+                                            ink: Tone::Fixed(Color(0xF3F6FBFF)),
+                                            align: TextAlign::Start,
+                                            fit: Fit::Whole,
+                                            wrap: true,
+                                        },
+                                    ],
+                                },
+                            ]),
+                        ],
                     },
                 ],
             },

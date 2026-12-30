@@ -10,12 +10,13 @@ use koke_time::MonoTime;
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
-#[cfg(test)]
 use std::time::Duration;
 
+mod deadlines;
 mod ledger;
 mod name;
 mod refusal;
+mod request;
 #[cfg(test)]
 mod tests;
 mod views;
@@ -23,18 +24,85 @@ mod waits;
 mod wire;
 
 pub(crate) use ledger::{Access, Authority, Control, Grant, Remaining, Scope, SeatMode};
-use ledger::{AccessKind, Bid, Ending, LEASE_TTL, Peer, REQUEST_TTL, deadline};
+use ledger::{AccessKind, Bid, Ending, Peer, REQUEST_TTL, deadline};
 pub(crate) use name::AgentName;
+
+/// The limits shown at consent. `None` turns a condition off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Terms {
+    pub(crate) unused: Duration,
+    pub(crate) away: Option<Duration>,
+    pub(crate) limit: Option<Duration>,
+}
+
+impl Terms {
+    fn window_unused(config: &crate::config::AgentConfig) -> Duration {
+        Duration::from_secs(u64::from(config.window.unused_minutes.unwrap_or(10)) * 60)
+    }
+
+    pub(crate) fn for_scope(
+        config: &crate::config::AgentConfig,
+        scope: Scope,
+        dedicated: bool,
+    ) -> Self {
+        let (settings, unused, away, limit) = match scope {
+            Scope::Window(_) => (config.window, Self::window_unused(config), 30, 0),
+            Scope::Desktop => (
+                config.desktop,
+                Duration::from_secs(u64::from(config.desktop.unused_minutes.unwrap_or(5)) * 60),
+                10,
+                30,
+            ),
+        };
+        let minutes = |n: u16| Duration::from_secs(u64::from(n) * 60);
+        let optional = |n| (!dedicated && n != 0).then(|| minutes(n));
+        Self {
+            unused,
+            away: optional(settings.away_minutes.unwrap_or(away)),
+            limit: optional(settings.limit_minutes.unwrap_or(limit)),
+        }
+    }
+}
+
+/// The condition that ends a grant.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum EndsBy {
+    Unused,
+    Away,
+    Limit,
+}
+
+/// A grant that ends soon.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Closing {
+    pub(crate) left: Remaining,
+    pub(crate) by: EndsBy,
+    /// Its limit is near, whichever condition `by` names.
+    pub(crate) extendable: bool,
+}
+
+/// A brief message after access ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Notice {
+    pub(crate) text: &'static str,
+    /// The condition that expired and its duration in minutes.
+    pub(crate) expiry: Option<(EndsBy, u32)>,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct Panel {
     pub(crate) revision: u64,
     pub(crate) pending: Option<Grant>,
     pub(crate) active: Vec<Grant>,
-    pub(crate) notice: Option<String>,
+    pub(crate) notice: Option<Notice>,
     /// Those of `pending` and `active`, by [`Grant::peer`].
     pub(crate) agents: BTreeMap<u64, Agent>,
-    /// The time left of the prompt and of each grant, by [`Grant::id`].
+    /// Active grants that end soon, by [`Grant::id`].
+    pub(crate) closing: BTreeMap<u64, Closing>,
+    /// The user opened the list of grants.
+    pub(crate) expanded: bool,
+    /// The time left of the prompt, by [`Grant::id`].
     pub(crate) left: BTreeMap<u64, Remaining>,
     /// Whether Allow takes a click yet.
     pub(crate) armed: bool,
@@ -58,6 +126,8 @@ pub(crate) struct Cue {
 /// What changes the looks of the panel without a new revision.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct Face {
+    closing: BTreeMap<u64, Closing>,
+    expanded: bool,
     left: BTreeMap<u64, Remaining>,
     armed: bool,
     cue: Option<(OutputId, Cue)>,
@@ -70,6 +140,10 @@ pub(crate) enum Decision {
     /// End the grant of this number.
     Take(u64),
     TakeAll,
+    /// Count the limit of this grant and its pair anew.
+    Extend(u64),
+    /// Open or close the list.
+    ToggleList,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -133,7 +207,7 @@ impl Grant {
 
 impl State {
     pub(crate) fn agent_panel(&self) -> Panel {
-        let pending = self.agent.pending.as_ref().map(|(g, _)| g.clone());
+        let pending = self.agent.pending.as_ref().map(|(r, _)| r.primary.clone());
         let active: Vec<_> = (self.agent.active.values())
             .map(|l| l.grant.clone())
             .collect();
@@ -147,7 +221,9 @@ impl State {
             agents: active.iter().chain(&pending).filter_map(agent).collect(),
             pending,
             active,
-            notice: self.agent.notice.as_ref().map(|(s, _)| s.clone()),
+            notice: self.agent.notice.map(|(notice, _)| notice),
+            closing: self.agent.closing(self.clock.now()),
+            expanded: self.agent.expanded,
             left: self.agent.left(self.clock.now()),
             armed: self.agent_allow_armed(),
         }
@@ -249,7 +325,7 @@ impl State {
         }
         let rev = self.agent_revision();
         if let Some((prompt, _)) = &self.agent.pending {
-            let (id, scope) = (prompt.id, prompt.scope);
+            let (id, scope) = (prompt.primary.id, prompt.primary.scope);
             if renamed.iter().any(|&window| scope == Scope::Window(window)) {
                 (self.agent).drop_requests(Ending::PromptOutdated, |g| g.id == id);
             } else {
@@ -267,7 +343,7 @@ impl State {
         let badge = |state: &Self| state.agent_badge_at(state.pointer_location());
         let pointed = badge(self);
         let before = self.agent_ui.consent_rects(id);
-        let confirms = self.agent_ui.shown(id, frame);
+        let confirms = self.agent_present_controls(id, frame);
         if before != self.agent_ui.consent_rects(id) {
             self.agent_consent_moved();
         }
@@ -306,6 +382,8 @@ impl State {
             return;
         }
         let face = Face {
+            closing: self.agent.closing(self.clock.now()),
+            expanded: self.agent.expanded,
             left: self.agent.left(self.clock.now()),
             armed: self.agent_allow_armed(),
             cue: self.agent_cued(),
@@ -420,6 +498,7 @@ impl State {
         let Some((grant, _)) = &self.agent.pending else {
             return;
         };
+        let grant = &grant.primary;
         if !grant.may_fall_back() {
             return;
         }
@@ -431,9 +510,28 @@ impl State {
         }
     }
 
+    pub(super) fn agent_user_present(&mut self) {
+        if self.agent.active.is_empty() {
+            return;
+        }
+        if self.agent.suspend.interrupted() {
+            self.agent_display_failed();
+            return;
+        }
+        let rev = self.agent_revision();
+        let now = self.clock.now();
+        self.agent.expire(now);
+        self.agent.present(now);
+        self.agent_sync(rev);
+    }
+
     /// Follows the clock: requests, grants and waits run out, and views settle.
     pub(crate) fn agent_tick(&mut self) {
-        self.agent_follow_grants();
+        if self.agent.suspend.interrupted() {
+            self.agent_display_failed();
+        } else {
+            self.agent_follow_grants();
+        }
         self.agent_follow_waits();
     }
 
@@ -471,7 +569,13 @@ impl State {
             _ => true,
         };
         let shown = self.agent_on_every_monitor();
-        let ending = if has_devices && shown {
+        let ending = if lease.awaiting.is_some_and(|until| now >= until) {
+            if shown && !has_devices {
+                Ending::SeatUnsupported
+            } else {
+                Ending::DisplayUnavailable
+            }
+        } else if has_devices && shown {
             self.agent
                 .activate(self.outputs.monitors().map(|(id, _)| id));
             return;
@@ -485,12 +589,8 @@ impl State {
                 return;
             }
             Ending::SeatUnsupported
-        } else if lease.awaiting.is_none_or(|until| now < until) {
-            return;
-        } else if shown {
-            Ending::SeatUnsupported
         } else {
-            Ending::DisplayUnavailable
+            return;
         };
         self.agent.take(Some(id), ending, now);
     }
@@ -506,11 +606,15 @@ impl State {
         let now = self.clock.now();
         let rev = self.agent_revision();
         match decision {
+            Decision::Extend(id) => self.agent.extend(id, now),
+            Decision::ToggleList => {
+                self.agent.expanded = !self.agent.expanded && !self.agent.active.is_empty()
+            }
             Decision::TakeAll => {
                 self.agent.refuse(now);
                 self.agent.take(None, Ending::TakenBack, now);
             }
-            Decision::Take(id) => self.agent.take(Some(id), Ending::TakenBack, now),
+            Decision::Take(id) => self.agent.reclaim(id, now),
             Decision::Deny => self.agent.refuse(now),
             Decision::Allow => {
                 let Some((grant, _)) = self.agent.pending.clone() else {
@@ -519,7 +623,7 @@ impl State {
                 if self.agent_input_busy() || !self.agent_on_every_monitor() {
                     return;
                 }
-                self.agent_approve(grant);
+                self.agent_approve(grant.primary);
                 return;
             }
         }
@@ -563,6 +667,12 @@ impl State {
         if prepared.is_err() {
             self.agent_end(Ending::SeatUnavailable, |g| g.id == grant.id);
         } else {
+            if let Some(view) = grant.pair {
+                self.agent_view_begin(Viewer {
+                    grant: view,
+                    scope: grant.scope,
+                });
+            }
             self.agent_input_changed();
         }
     }
@@ -573,7 +683,7 @@ impl State {
         if self.agent.authority() == Authority::Owner
             && let Some((grant, _)) = self.agent.pending.clone()
         {
-            self.agent_approve(grant);
+            self.agent_approve(grant.primary);
         }
     }
 
@@ -595,11 +705,21 @@ impl State {
 
     /// The replies that follow their commands later, each with its connection.
     pub(crate) fn agent_replies(&mut self) -> Vec<(u64, Value)> {
-        self.agent.waits.take_replies()
+        self.agent_tick();
+        let active = &self.agent.active;
+        self.agent.waits.take_replies(|id, body| {
+            if active.contains_key(&id) {
+                body
+            } else {
+                wire::reply(body["id"].clone(), Err("inactive grant".into()))
+            }
+        })
     }
 
     fn agent_displayable(&self) -> bool {
         !self.session_locked()
+            && !self.is_asleep()
+            && !self.sleep_is_pending()
             && self.outputs.first().is_some()
             && self.outputs.monitors().all(|(_, o)| o.lit)
     }

@@ -75,7 +75,7 @@ fn describe(name: &str, rich: &Rich) -> String {
             writeln!(out, "layer").unwrap();
             for item in items {
                 let what = paint(surface, &rich.set, item);
-                writeln!(out, "  {} {what}", frame(item.frame)).unwrap();
+                writeln!(out, "  {} {}", frame(item.frame), what.trim_end()).unwrap();
             }
         }
     }

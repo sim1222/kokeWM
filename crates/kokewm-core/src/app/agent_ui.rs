@@ -12,6 +12,7 @@ mod paint;
 mod preview;
 mod rich;
 mod ring;
+mod rows;
 #[cfg(test)]
 mod samples;
 mod template;
@@ -45,6 +46,9 @@ const HELD_FRAMES: u32 = 12;
 
 type Area = Rect<f64, GlobalLogical>;
 type Location = Point<f64, GlobalLogical>;
+
+/// Each output has its own copy. Allow belongs to its request across panel revisions.
+pub(super) type PresentedButton = (OutputId, Decision, Option<u64>);
 
 /// When a frame is made, and when it is to show.
 #[derive(Debug, Clone, Copy)]
@@ -108,6 +112,7 @@ impl View {
 struct Controls {
     /// The panel's revision they are of.
     revision: u64,
+    request: Option<u64>,
     face: Face,
 }
 
@@ -229,6 +234,7 @@ impl Prepared {
         Self {
             layout: Rc::new(Controls {
                 revision: view.panel.revision,
+                request: view.panel.pending.as_ref().map(|g| g.id),
                 face,
             }),
             view,
@@ -578,7 +584,7 @@ impl AgentUi {
             if waits
                 && let Some(p) = &previous
                 && p.view.frame == view.frame
-                && !(active && p.layout.is_nothing())
+                && (!active || p.view.panel.active == view.panel.active)
             {
                 return previous.map(|p| self.kept(id, p));
             }
@@ -796,13 +802,25 @@ impl State {
         controls.badge_at(at)
     }
 
+    /// The actual button on screen, even when its answer is not live anymore.
+    pub(super) fn agent_presented_button(&self, at: Location) -> Option<PresentedButton> {
+        let (output, layout) = self.agent_controls_at(at)?;
+        let action = layout.decision(at)?;
+        let request = match action {
+            Decision::Allow | Decision::Deny => layout.request,
+            _ => None,
+        };
+        Some((output, action, request))
+    }
+
     /// The control at `at` of the frame on screen, with the revision that frame shows. An
     /// answer counts only on the current panel; a way back does on any.
     pub(crate) fn agent_button_at(&self, at: Location) -> Option<(u64, Decision)> {
         let (id, layout) = self.agent_controls_at(at)?;
         let decision = layout.decision(at)?;
         let live = match decision {
-            Decision::Take(_) | Decision::TakeAll => true,
+            Decision::Take(_) | Decision::TakeAll | Decision::Extend(_) => true,
+            Decision::ToggleList => layout.revision == self.agent_revision(),
             Decision::Allow | Decision::Deny => self.agent_visible(id) && self.agent_ui_ready(id),
         };
         live.then_some((layout.revision, decision))

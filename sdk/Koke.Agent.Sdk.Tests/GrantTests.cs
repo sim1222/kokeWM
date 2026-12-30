@@ -133,6 +133,8 @@ public sealed class GrantTests
     [InlineData("denied", GrantEndReason.Denied)]
     [InlineData("taken_back", GrantEndReason.TakenBack)]
     [InlineData("returned", GrantEndReason.Returned)]
+    [InlineData("unused", GrantEndReason.Unused)]
+    [InlineData("away", GrantEndReason.Away)]
     [InlineData("expired", GrantEndReason.Expired)]
     [InlineData("unanswered", GrantEndReason.Unanswered)]
     [InlineData("replaced", GrantEndReason.Replaced)]
@@ -226,5 +228,206 @@ public sealed class GrantTests
         Assert.Equal(GrantEndReason.Returned, e.EndReason);
         await agent.DisposeAsync();
         Assert.Null(await kokewm.ReadAsync());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task BothGrantsAreActiveTogetherWithOrWithoutJointSupport(bool joint)
+    {
+        var (server, agent) = await FakeKokewm.StartAsync(joint);
+        await using var _ = server;
+        await using var __ = agent;
+        var asking = agent.RequestScreenAndInputAsync(Window, SeatMode.Separate);
+        if (!joint)
+        {
+            await server.GrantAsync("screen");
+        }
+
+        var request = await server.ExpectAsync("request");
+        Assert.Equal(joint ? "both" : "input", request.GetProperty("access").GetString());
+        Assert.Equal("separate", request.GetProperty("seat").GetString());
+        var pending = FakeKokewm.Status(10, FakeKokewm.Grant(13, "input", "pending"),
+            FakeKokewm.Grant(12, "screen", joint ? "pending" : "active", joint ? null : 123ul));
+        await server.ReplyAsync(request, "\"grant\":13," + (joint ? "\"screen_grant\":12," : "") + pending);
+        await server.ReplyAsync(await server.ExpectAsync("wait"), "\"reason\":\"changed\",\"revision\":11");
+        var active = FakeKokewm.Status(11,
+            FakeKokewm.Grant(12, "screen", "active", 123, ""","ends_by":"unused" """),
+            FakeKokewm.Grant(13, "input", "active", 456, ""","seat_fallback":true,"ends_by":"away" """));
+        await server.ReplyAsync(await server.ExpectAsync("status"), active);
+        var (screen, input) = await asking.WaitAsync(FakeKokewm.Patience);
+        Assert.Equal((12ul, 13ul, true), (screen.Number, input.Number, input.SeatFallback));
+        var reading = agent.GetStatusAsync();
+        await server.ReplyAsync(await server.ExpectAsync("status"), active);
+        Assert.Equal([GrantDeadline.Unused, GrantDeadline.Away], (await reading).Grants.Select(g => g.EndsBy));
+    }
+
+    [Fact]
+    public async Task LateJointApprovalAfterCancellationReturnsBothGrants()
+    {
+        var (server, agent) = await FakeKokewm.StartAsync(joint: true);
+        await using var _ = server;
+        await using var __ = agent;
+        using var cancel = new CancellationTokenSource();
+        var asking = agent.RequestScreenAndInputAsync(Window, ct: cancel.Token);
+        var request = await server.ExpectAsync("request");
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asking);
+        var active = FakeKokewm.Status(4, FakeKokewm.Grant(12, "screen", "active", 123), FakeKokewm.Grant(13, "input", "active", 456));
+        await server.ReplyAsync(request, "\"grant\":13,\"screen_grant\":12," + active);
+        var next = agent.RequestScreenAsync(Window);
+        var first = await server.ExpectAsync("release");
+        var second = await server.ExpectAsync("release");
+        Assert.Equal(13ul, first.GetProperty("grant").GetUInt64());
+        Assert.Equal(12ul, second.GetProperty("grant").GetUInt64());
+        await server.ReplyAsync(second);
+
+        var status = agent.GetStatusAsync();
+        await server.ReplyAsync(await server.ExpectAsync("status"), FakeKokewm.Status(5));
+        await status.WaitAsync(FakeKokewm.Patience);
+        await server.ReplyAsync(first);
+        await server.GrantAsync("screen", 14);
+        Assert.Equal(14ul, (await next.WaitAsync(FakeKokewm.Patience)).Number);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task MissingFallbackNumberClosesEvenAfterCancellation(bool second, bool late)
+    {
+        var (server, agent) = await FakeKokewm.StartAsync();
+        await using var _ = server;
+        await using var __ = agent;
+        using var cancel = new CancellationTokenSource();
+        var asking = agent.RequestScreenAndInputAsync(Window, ct: cancel.Token);
+        var active = new List<string> { FakeKokewm.Grant(12, "screen", "active", 123) };
+        if (second)
+        {
+            await server.GrantAsync("screen");
+            active.Add(FakeKokewm.Grant(13, "input", "active", 456));
+        }
+
+        var request = await server.ExpectAsync("request");
+        if (late)
+        {
+            cancel.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asking);
+            await server.ReplyAsync(await server.ExpectAsync("release"));
+        }
+
+        await server.ReplyAsync(request, FakeKokewm.Status(4, active.ToArray()));
+        if (!late)
+        {
+            await Expect.FailureAsync(AgentErrorCode.ProtocolError, asking);
+        }
+
+        Assert.Null(await server.ReadAsync());
+    }
+
+    [Fact]
+    public async Task FallbackReturnsScreenIfInputIsRefused()
+    {
+        var (server, agent) = await FakeKokewm.StartAsync();
+        await using var _ = server;
+        await using var __ = agent;
+        var asking = agent.RequestScreenAndInputAsync(Window);
+        await server.GrantAsync("screen");
+        await server.RefuseAsync(await server.ExpectAsync("request"), "busy");
+        var release = await server.ExpectAsync("release");
+        Assert.Equal(12ul, release.GetProperty("grant").GetUInt64());
+        await server.ReplyAsync(release);
+        await Expect.FailureAsync(AgentErrorCode.Busy, asking);
+    }
+
+    [Theory]
+    [InlineData("\"grant\":13,")]
+    [InlineData("\"screen_grant\":12,")]
+    [InlineData("\"grant\":13,\"screen_grant\":13,")]
+    public async Task UncertainJointNumbersCloseTheConnection(string numbers)
+    {
+        var (server, agent) = await FakeKokewm.StartAsync(joint: true);
+        await using var _ = server;
+        await using var __ = agent;
+        var asking = agent.RequestScreenAndInputAsync(Window);
+        var active = FakeKokewm.Status(4, FakeKokewm.Grant(12, "screen", "active", 123), FakeKokewm.Grant(13, "input", "active", 456));
+        await server.ReplyAsync(await server.ExpectAsync("request"), numbers + active);
+        await Expect.FailureAsync(AgentErrorCode.ProtocolError, asking);
+        Assert.Null(await server.ReadAsync());
+        await Expect.FailureAsync(AgentErrorCode.ConnectionClosed, agent.GetStatusAsync());
+    }
+
+    [Fact]
+    public async Task MalformedJointStatusStillReturnsBothNumbers()
+    {
+        var (server, agent) = await FakeKokewm.StartAsync(joint: true);
+        await using var _ = server;
+        await using var __ = agent;
+        var asking = agent.RequestScreenAndInputAsync(Window);
+        await server.ReplyAsync(await server.ExpectAsync("request"), """
+            "grant":13,"screen_grant":12,"revision":5,"grants":null
+            """);
+        await Expect.FailureAsync(AgentErrorCode.ProtocolError, asking);
+        foreach (var number in new[] { 13ul, 12ul })
+        {
+            var release = await server.ExpectAsync("release");
+            Assert.Equal(number, release.GetProperty("grant").GetUInt64());
+            await server.ReplyAsync(release);
+        }
+    }
+
+    [Fact]
+    public async Task JointBusyIsFinal()
+    {
+        var (server, agent) = await FakeKokewm.StartAsync(joint: true);
+        await using var _ = server;
+        await using var __ = agent;
+        var asking = agent.RequestScreenAndInputAsync(AgentTarget.Desktop);
+        var request = await server.ExpectAsync("request");
+        Assert.Equal("both", request.GetProperty("access").GetString());
+        Assert.Equal("existing", request.GetProperty("seat").GetString());
+        await server.RefuseAsync(request, "busy");
+        await Expect.FailureAsync(AgentErrorCode.Busy, asking);
+    }
+
+    [Fact]
+    public async Task CancellingTheSecondPromptReturnsTheFirstAndAnyLateApprovalBeforeTheNextRequest()
+    {
+        var (server, agent) = await FakeKokewm.StartAsync();
+        await using var _ = server;
+        await using var __ = agent;
+        using var cancel = new CancellationTokenSource();
+        var asking = agent.RequestScreenAndInputAsync(Window, ct: cancel.Token);
+        await server.GrantAsync("screen");
+        var input = await server.ExpectAsync("request");
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asking);
+        var next = agent.RequestScreenAsync(Window);
+        var release = await server.ExpectAsync("release");
+        Assert.Equal(12ul, release.GetProperty("grant").GetUInt64());
+        await server.ReplyAsync(release);
+        await server.ReplyAsync(input, $"\"grant\":13,{FakeKokewm.Status(5, FakeKokewm.Grant(13, "input", "active", 456))}");
+        release = await server.ExpectAsync("release");
+        Assert.Equal(13ul, release.GetProperty("grant").GetUInt64());
+        await server.ReplyAsync(release);
+        await server.GrantAsync("screen", 14);
+        Assert.Equal(14ul, (await next.WaitAsync(FakeKokewm.Patience)).Number);
+    }
+
+    [Theory]
+    [InlineData("", null)]
+    [InlineData(",\"ends_by\":\"limit\"", GrantDeadline.Limit)]
+    [InlineData(",\"ends_by\":\"future\"", GrantDeadline.Unknown)]
+    public async Task DeadlinesAreOptionalAndExtensible(string extra, GrantDeadline? expected)
+    {
+        var (server, agent) = await FakeKokewm.StartAsync();
+        await using var _ = server;
+        await using var __ = agent;
+        var asking = agent.GetStatusAsync();
+        var grant = FakeKokewm.Grant(12, "screen", "active", 123, extra);
+        await server.ReplyAsync(await server.ExpectAsync("status"), FakeKokewm.Status(4, grant));
+        var info = Assert.Single((await asking).Grants);
+        Assert.Equal(expected, info.EndsBy);
+        Assert.Equal(TimeSpan.FromSeconds(287), info.ExpiresIn);
     }
 }

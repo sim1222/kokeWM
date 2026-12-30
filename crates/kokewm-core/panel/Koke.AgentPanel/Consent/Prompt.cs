@@ -15,13 +15,22 @@ internal static class Prompt
             new Choose(new Case(Given.Conflict, Conflict)),
             Controls.Column(8,
                 new Meter(Extent.FullLess(Inner), 4, Theme.Accent, Theme.Track),
-                Controls.Spread(
-                    new Label(Words.Lasts, Type.Caption, Extent.FullLess(Inner + 110)) { Ink = Theme.Quiet },
-                    Controls.Seconds())),
+                Controls.Column(2,
+                    Controls.Spread(
+                        new Choose(
+                            new Case(Given.HasLimit, Term(Words.Renewable, 110)),
+                            new Case(When.Always, Term(Words.UntilReturned, 110))),
+                        Controls.Seconds()),
+                    new Choose(
+                        new Case(Given.HasAway, Term(Words.IdleOrAway)),
+                        new Case(When.Always, Term(Words.Idle))))),
             // Two fixed widths for Deny, so that Allow has whole pixels at any width between.
             new Choose(
+                new Case(Given.Joint & Given.Narrow, Answers(104)),
                 new Case(Given.Narrow, Answers(135)),
                 new Case(When.Always, Answers(182)))));
+
+    private static Part Term(Say text, float reserve = 0) => new Label(text, Type.Caption, Extent.FullLess(Inner + reserve)) { Ink = Theme.Quiet, Wrap = true };
 
     private static Part Heading
     {
@@ -44,10 +53,14 @@ internal static class Prompt
             Part Title(Type type)
             {
                 return new Choose(
+                    new Case(Given.Joint & Given.Desktop, Joint(Words.AskDesktopBoth)),
+                    new Case(Given.Joint, Joint(Words.AskWindowBoth)),
                     new Case(Given.Controls & !Given.Desktop, Line(Words.AskWindowControl)),
                     new Case(Given.Controls, Line(Words.AskDesktopControl)),
                     new Case(!Given.Desktop, Line(Words.AskWindowView)),
                     new Case(When.Always, Line(Words.AskDesktopView)));
+
+                Part Joint(Say text) => new Label(text, type, beside) { Ink = Theme.Text, Wrap = true };
 
                 Part Line(Say text) => new Label(text, type, beside) { Ink = Theme.Text };
             }
@@ -76,6 +89,9 @@ internal static class Prompt
     /// <summary>What allowing it permits, then what it means for the user and for the other access.</summary>
     private static Part Facts => Controls.Column(4,
         new Choose(
+            new Case(Given.Joint & Given.Desktop, First(Words.ImagesOfDisplays)),
+            new Case(Given.Joint, First(Words.ImagesOfWindow))),
+        new Choose(
             new Case(Given.Controls & !Given.Desktop,
                 First(Words.InputToWindow),
                 Then(Words.WindowIsTaken)),
@@ -93,6 +109,7 @@ internal static class Prompt
             new Case(Given.Controls & Given.SeparateSeat, Then(Words.OwnSeat)),
             new Case(Given.Controls, Then(Words.YourSeat))),
         new Choose(
+            new Case(Given.Joint),
             new Case(Given.Controls & Given.OtherWhole, Then(Words.AlreadyViews)),
             new Case(Given.Controls & Given.OtherPart, Then(Words.AlreadyViewsSome)),
             new Case(Given.Controls, Then(Words.WithoutViewing)),
@@ -119,6 +136,7 @@ internal static class Prompt
             Controls.Plain(Act.Deny, Words.Deny, Extent.Of(deny), height),
             new Choose(
                 new Case(Given.Conflict, Allow(Words.SwitchAndAllow)),
+                new Case(Given.Joint, Allow(Words.AllowBoth)),
                 new Case(Given.Controls, Allow(Words.AllowControl)),
                 new Case(When.Always, Allow(Words.AllowViewing))));
 

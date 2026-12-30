@@ -21,8 +21,14 @@ pub(super) struct Values<'a> {
     pub(super) agent_name: &'a str,
     pub(super) seat: &'static str,
     pub(super) notice: &'a str,
+    pub(super) joint: usize,
+    pub(super) tight_summary: bool,
     pub(super) controls: usize,
     pub(super) views: usize,
+    pub(super) unused: u64,
+    pub(super) away: u64,
+    pub(super) limit: u64,
+    pub(super) minutes: u32,
     pub(super) peer: u64,
     pub(super) pid: u32,
 }
@@ -42,9 +48,19 @@ impl Values<'_> {
 
     /// Only our own words have holes: a name that looks like one stays as it is.
     fn fill(&self, words: &str) -> String {
+        let words = if self.tight_summary {
+            words.replace(" + ", "+").replace(" 件", "件")
+        } else {
+            words.to_owned()
+        };
         words
+            .replace("{Joint}", &self.joint.to_string())
             .replace("{Controls}", &self.controls.to_string())
             .replace("{Views}", &self.views.to_string())
+            .replace("{Unused}", &self.unused.to_string())
+            .replace("{Away}", &self.away.to_string())
+            .replace("{Limit}", &self.limit.to_string())
+            .replace("{Minutes}", &self.minutes.to_string())
             .replace("{Peer}", &self.peer.to_string())
             .replace("{Pid}", &self.pid.to_string())
     }
@@ -128,13 +144,19 @@ impl Language {
             }
             Say::Join(parts) => {
                 let texts: Vec<_> = parts.iter().map(|part| self.say(part, values)).collect();
-                let join = |of: fn(&Text) -> &str| {
+                let join = |of: fn(&Text) -> &str, separator: &str| {
                     let parts = texts.iter().map(of).filter(|text| !text.is_empty());
-                    parts.collect::<Vec<_>>().join(DOT)
+                    parts.collect::<Vec<_>>().join(separator)
                 };
                 Text {
-                    native: join(|text| &text.native),
-                    ascii: join(|text| &text.ascii),
+                    native: join(
+                        |text| &text.native,
+                        if values.tight_summary { "·" } else { DOT },
+                    ),
+                    ascii: join(
+                        |text| &text.ascii,
+                        if values.tight_summary { "-" } else { DOT },
+                    ),
                     ours: false,
                 }
             }
@@ -158,7 +180,7 @@ fn wrap(text: &str, room: f64, size: f64) -> Vec<String> {
     for c in text.chars() {
         let next = advance(c) * size;
         if used + next > room && !line.is_empty() {
-            let marks = [' ', '.', '-', '_', '、', '。'];
+            let marks = [' ', '.', '-', '_', '、', '。', 'を'];
             let cut = line.rmatch_indices(marks).next();
             let cut = cut.map(|(i, mark)| i + mark.len());
             let cut = cut.filter(|&i| i < line.len() && i * 2 > line.len());

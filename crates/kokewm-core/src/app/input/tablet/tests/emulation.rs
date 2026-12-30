@@ -606,3 +606,32 @@ fn a_paused_session_lets_go_of_the_pen() {
     let (said, _) = told(&mut f, &mut client);
     assert!(said.contains(&ToolSaid::Down), "{said:?}");
 }
+
+#[test]
+fn a_pen_extends_the_shown_pair_on_release() {
+    let (mut f, _client, _) = with_tablet();
+    let warning = crate::app::input::tests::extension::Warning::present(&mut f);
+    let mut pen = Hand::pen();
+    pen.comes(&mut f, warning.at.x(), warning.at.y());
+    pen.tip(&mut f, true);
+    warning.unchanged(&mut f);
+    pen.tip(&mut f, false);
+    warning.renewed(&mut f);
+}
+
+#[test]
+fn resting_pointer_from_a_hovering_pen_must_reenter_extend() {
+    let (mut f, _client, _) = with_tablet();
+    let overlap = crate::app::input::tests::extension::Overlap::open(&mut f);
+    let mut pen = Hand::pen();
+    pen.comes(&mut f, 840., 92.);
+    overlap.release_view(&mut f);
+    pen.tip(&mut f, true);
+    pen.tip(&mut f, false);
+    overlap.check(&mut f, false);
+    pen.moves(&mut f, 10., 10.);
+    pen.moves(&mut f, 840., 92.);
+    pen.tip(&mut f, true);
+    pen.tip(&mut f, false);
+    overlap.check(&mut f, true);
+}

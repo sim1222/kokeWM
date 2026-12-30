@@ -7,6 +7,8 @@ pub(crate) fn describe(reason: &str) -> String {
         "denied" => "the user denied it",
         "taken_back" => "the user took it back",
         "returned" => "it was returned",
+        "away" => "the user was away",
+        "unused" => "the grant was unused",
         "expired" => "its time was up",
         "unanswered" => "nobody answered the request in time",
         "replaced" => "the user allowed another request instead",

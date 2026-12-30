@@ -38,7 +38,7 @@ const FIRST_RETRY: Duration = Duration::from_millis(250);
 const MAX_RETRIES: u32 = 5;
 
 /// How long the machine has slept since it booted.
-pub(crate) trait SleepClock {
+pub(crate) trait SleepClock: std::fmt::Debug {
     /// CLOCK_BOOTTIME − CLOCK_MONOTONIC now; `None` when this look cannot tell it precisely.
     fn slept(&self) -> Option<Duration>;
 }
@@ -68,6 +68,38 @@ impl WakeDetector {
     pub(crate) fn sees_a_wake(&self, slept: Duration) -> bool {
         self.slept
             .is_some_and(|seen| slept.saturating_sub(seen) >= MIN_SLEEP)
+    }
+}
+
+/// An independent wake check for work that can run before a backend's display recovery.
+#[derive(Debug)]
+pub(crate) struct SuspendWatch {
+    clock: Box<dyn SleepClock>,
+    detector: WakeDetector,
+}
+
+impl SuspendWatch {
+    pub(crate) fn new(clock: Box<dyn SleepClock>) -> Self {
+        let mut watch = Self {
+            clock,
+            detector: WakeDetector::default(),
+        };
+        watch.interrupted();
+        watch
+    }
+
+    pub(crate) fn has_baseline(&self) -> bool {
+        self.detector.slept.is_some()
+    }
+
+    /// Reports a suspend or the loss of a reliable baseline once.
+    pub(crate) fn interrupted(&mut self) -> bool {
+        // A preemption between clock reads need not cost the user a grant. If every
+        // attempt is imprecise, fail closed until a baseline is known again.
+        let Some(slept) = (0..3).find_map(|_| self.clock.slept()) else {
+            return self.detector.slept.take().is_some();
+        };
+        self.detector.observe(slept).is_some()
     }
 }
 
@@ -492,5 +524,20 @@ mod tests {
                 .count(),
             usize::try_from(MAX_RETRIES).expect("a small count")
         );
+    }
+
+    #[test]
+    fn losing_the_sleep_baseline_interrupts_once_and_recovery_does_not() {
+        let clock = crate::testkit::fake_sleep::FakeSleep::default();
+        let mut watch = super::SuspendWatch::new(Box::new(clock.clone()));
+        clock.miss_samples(2);
+        assert!(!watch.interrupted());
+        clock.miss_samples(6);
+        assert!(watch.interrupted());
+        assert!(!watch.interrupted());
+        clock.sleep(Duration::from_secs(1));
+        assert!(!watch.interrupted());
+        clock.sleep(Duration::from_secs(1));
+        assert!(watch.interrupted());
     }
 }

@@ -39,6 +39,12 @@ public enum GrantEndReason
 
     /// <summary>The grant could not be shown to the user.</summary>
     DisplayUnavailable,
+
+    /// <summary>The agent stopped using the target.</summary>
+    Unused,
+
+    /// <summary>The user was away.</summary>
+    Away,
 }
 
 /// <summary>A grant or request of this connection that is over.</summary>
@@ -54,6 +60,8 @@ public sealed record EndedGrant(ulong Number, GrantEndReason Reason, string Serv
             "denied" => GrantEndReason.Denied,
             "taken_back" => GrantEndReason.TakenBack,
             "returned" => GrantEndReason.Returned,
+            "unused" => GrantEndReason.Unused,
+            "away" => GrantEndReason.Away,
             "expired" => GrantEndReason.Expired,
             "unanswered" => GrantEndReason.Unanswered,
             "replaced" => GrantEndReason.Replaced,

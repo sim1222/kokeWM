@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace Koke.Agent;
 
 /// <summary>Access the user has given. It ends when it is disposed, when the user takes it back,
-/// when it expires, when its target is gone, or with its connection; it is never renewed.</summary>
+/// when it expires, when its target is gone, or with its connection.</summary>
 public abstract class AgentGrant : IAsyncDisposable
 {
     private readonly AgentConnection _connection;
@@ -27,7 +27,8 @@ public abstract class AgentGrant : IAsyncDisposable
     /// <summary>What it covers.</summary>
     public AgentTarget Target { get; }
 
-    /// <summary>When it ends at the latest.</summary>
+    /// <summary>Estimated end at acquisition without further activity or extension.
+    /// This value stays fixed. See <see cref="KokeAgent.GetStatusAsync"/> for a fresh estimate.</summary>
     public DateTimeOffset ExpiresAt { get; }
 
     /// <summary>Returns the access.</summary>

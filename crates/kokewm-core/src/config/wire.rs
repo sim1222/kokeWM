@@ -239,6 +239,8 @@ impl Settings {
         validate_section("input.pointer", &self.input.pointer, problems);
         validate_section("input.touchpad", &self.input.touchpad, problems);
         validate_section("ui", &self.ui, problems);
+        validate_section("agent.window", &self.agent.window, problems);
+        validate_section("agent.desktop", &self.agent.desktop, problems);
         // Floating-point range comparisons alone do not reject NaN.
         if self.outputs.hdr_max_refresh_hz.is_nan() {
             problems.push(Problem {

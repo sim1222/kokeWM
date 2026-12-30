@@ -507,7 +507,7 @@ impl Typography {
                     Line::Asked(run)
                 });
                 match line {
-                    Line::Missing if wanted.fit == Fit::Ellipsis => continue,
+                    Line::Missing if wanted.can_substitute() => continue,
                     Line::Missing => refused = refused.or(Some(BitmapReason::MissingGlyph)),
                     Line::Set {
                         ellipsized: true, ..
@@ -557,10 +557,19 @@ impl Typography {
     }
 }
 
+impl TextLine {
+    fn can_substitute(&self) -> bool {
+        self.fit == Fit::Ellipsis
+            || (self.phrase.native.contains('·')
+                && self.phrase.native.replace('·', "-") == self.phrase.ascii)
+    }
+}
+
 /// What `line` may be set as for `reader`, the preferred first.
 fn forms(reader: Reader, line: &TextLine, scale: Scale120) -> impl Iterator<Item = LineKey> {
     let native = LineKey::new(reader, &line.phrase.native, line, scale);
-    let ascii = (line.fit == Fit::Ellipsis)
+    let ascii = line
+        .can_substitute()
         .then(|| LineKey::new(reader, &line.phrase.ascii, line, scale))
         .filter(|ascii| *ascii != native);
     std::iter::once(native).chain(ascii)

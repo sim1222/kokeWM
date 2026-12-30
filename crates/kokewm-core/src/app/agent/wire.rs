@@ -3,7 +3,7 @@
 //! A connection speaks version 1 (a single input grant) unless it starts with `hello`.
 use super::AgentName;
 use super::refusal::Refusal;
-use super::{Access, AccessKind, Action, Grant, LEASE_TTL, REQUEST_TTL, Scope, SeatMode, State};
+use super::{Access, AccessKind, Action, Grant, REQUEST_TTL, Scope, SeatMode, State};
 use super::{Authority, Bid, Ending, Scroll, ScrollUnit, views::Subject};
 use crate::app::agent_transport::AgentReply;
 use koke_time::Clock;
@@ -11,6 +11,15 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 const VERSION: u32 = 2;
+
+/// The kinds a single prompt can ask for.
+#[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum Requested {
+    Input,
+    Screen,
+    Both,
+}
 
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
@@ -71,13 +80,13 @@ enum CommandV2 {
         peer: u64,
         window: Option<String>,
         desktop: Option<bool>,
-        access: Option<AccessKind>,
+        access: Option<Requested>,
         seat: Option<SeatMode>,
     },
     Request {
         window: Option<String>,
         desktop: Option<bool>,
-        access: Option<AccessKind>,
+        access: Option<Requested>,
         seat: Option<SeatMode>,
     },
     Release {
@@ -251,9 +260,19 @@ impl State {
             .filter(|_| state != "pending")
             .map(|g| self.agent_target(g.scope));
         let epoch = grant.filter(|_| state == "active").map(|g| g.epoch);
+        let lease = grant.and_then(|g| self.agent.active.get(&g.id));
+        let left = match lease {
+            Some(l) => l
+                .deadlines
+                .next()
+                .at
+                .saturating_duration_since(self.clock.now()),
+            None => super::Terms::window_unused(&self.config().agent),
+        };
+        let seconds = left.as_secs() + u64::from(left.subsec_nanos() > 0);
         json!({"ok":true,"target":target,"seat":grant.and_then(|g| g.access.seat()),
                "peer":peer,"state":state,"epoch":epoch,
-               "request_seconds":REQUEST_TTL.as_secs(),"lease_seconds":LEASE_TTL.as_secs()})
+               "request_seconds":REQUEST_TTL.as_secs(),"lease_seconds":seconds})
     }
 
     fn agent_status_v2(&self, peer: u64) -> Value {
@@ -264,19 +283,36 @@ impl State {
             } else {
                 "active"
             };
-            (&l.grant, state, l.expires)
+            let due = l.deadlines.next();
+            (
+                &l.grant,
+                state,
+                due.at,
+                l.awaiting.is_none().then_some(due.by),
+            )
         });
-        let pending = self.agent.pending.iter().map(|(g, t)| (g, "pending", *t));
-        let queued = self.agent.queue.iter().map(|(g, t)| (g, "queued", *t));
+        let pending = self
+            .agent
+            .pending
+            .iter()
+            .flat_map(|(r, t)| r.grants().map(move |g| (g, "pending", *t, None)));
+        let queued = self
+            .agent
+            .queue
+            .iter()
+            .flat_map(|(r, t)| r.grants().map(move |g| (g, "queued", *t, None)));
         let grants: Vec<_> = active
             .chain(pending)
             .chain(queued)
             .filter(|(g, ..)| g.peer == peer)
-            .map(|(g, state, until)| {
+            .map(|(g, state, until, by)| {
                 let left = until.saturating_duration_since(now).as_millis() as u64;
                 let mut grant = json!({"grant":g.id,"access":g.access.kind(),"state":state,
                     "epoch":(state == "active").then_some(g.epoch),
                     "target":self.agent_target(g.scope),"expires_ms":left});
+                if let Some(by) = by {
+                    grant["ends_by"] = json!(by);
+                }
                 if let Some(seat) = g.access.seat() {
                     grant["seat"] = json!(seat);
                     grant["seat_fallback"] = g.fallback.into();
@@ -330,25 +366,26 @@ impl State {
 
     #[cfg(test)]
     pub(crate) fn agent_propose(&mut self, peer: u64, scope: Scope) -> Result<(), String> {
-        self.agent_request(peer, scope, AccessKind::Input, None)
+        self.agent_request(peer, scope, Requested::Input, None)
             .map(drop)
             .map_err(|refusal| refusal.error.into_owned())
     }
 
-    /// Asks for a grant to `peer`; its number.
+    /// The primary grant of the request to `peer`.
     fn agent_request(
         &mut self,
         peer: u64,
         scope: Scope,
-        access: AccessKind,
+        access: Requested,
         seat: Option<SeatMode>,
-    ) -> Result<u64, Refusal> {
+    ) -> Result<Grant, Refusal> {
+        let joint = access == Requested::Both;
         let access = match (access, seat) {
-            (AccessKind::Input, seat) => Access::Input(seat.unwrap_or_default()),
-            (AccessKind::Screen, None) => Access::Screen,
-            (AccessKind::Screen, Some(_)) => return Err("a view has no seat".into()),
+            (Requested::Input | Requested::Both, seat) => Access::Input(seat.unwrap_or_default()),
+            (Requested::Screen, None) => Access::Screen,
+            (Requested::Screen, Some(_)) => return Err("a view has no seat".into()),
         };
-        if self.agent.no_presentation {
+        if self.agent.no_presentation || !self.agent.suspend.has_baseline() {
             return Err("presentation feedback unavailable".into());
         }
         if !self.agent_scope_available(scope) {
@@ -368,19 +405,20 @@ impl State {
             return Err("busy".into());
         }
         let rev = self.agent.revision;
-        let id = self
+        let terms = super::Terms::for_scope(&self.config().agent, scope, self.agent_dedicated());
+        let grant = self
             .agent
-            .request(peer, scope, access, self.clock.now())?
-            .id;
+            .submit(peer, scope, access, joint, terms, self.clock.now())?;
         self.agent.outputs = self.outputs.generation();
         self.agent_sync(rev);
         self.agent_approve_owned();
-        Ok(id)
+        Ok(grant)
     }
 
     fn agent_act(&mut self, peer: u64, epoch: u64, action: Action) -> Result<(), Refusal> {
         let grant = self.agent_controller(peer, epoch)?;
         self.agent_deliver(grant.id, grant.scope, action)?;
+        self.agent.used(grant.id, self.clock.now());
         Ok(())
     }
 
@@ -398,6 +436,7 @@ impl State {
             None => aim.at,
         };
         self.agent_deliver(grant.id, grant.scope, action(x, y))?;
+        self.agent.used(grant.id, self.clock.now());
         Ok(())
     }
 
@@ -443,7 +482,7 @@ impl State {
                     return Err("select another connection".into());
                 }
                 let scope = self.agent_scope(window.as_deref(), desktop)?;
-                self.agent_request(recipient, scope, AccessKind::Input, seat)?;
+                self.agent_request(recipient, scope, Requested::Input, seat)?;
                 return Ok(json!({"ok":true}));
             }
             Command::Request {
@@ -452,7 +491,7 @@ impl State {
                 seat,
             } => {
                 let scope = self.agent_scope(window.as_deref(), desktop)?;
-                self.agent_request(peer, scope, AccessKind::Input, seat)?;
+                self.agent_request(peer, scope, Requested::Input, seat)?;
                 return Ok(self.agent_status(peer));
             }
             Command::Release { epoch } => {
@@ -510,7 +549,7 @@ impl State {
                     "max_reply":crate::app::agent_transport::REPLY_LIMIT,
                     "capabilities":["observe","wait","compound_input","seat_fallback",
                                     "end_reasons","scroll_notches","agent_names",
-                                    "image_fd"]});
+                                    "image_fd","joint_request"]});
                 return Ok(Some(fields.into()));
             }
             CommandV2::Status {} => return Ok(Some(self.agent_status_v2(peer).into())),
@@ -525,15 +564,18 @@ impl State {
                 if recipient == peer {
                     return Err("select another connection".into());
                 }
-                let access = access.unwrap_or(AccessKind::Input);
+                let access = access.unwrap_or(Requested::Input);
                 let v2 = (self.agent.peers.get(&recipient))
                     .ok_or("unknown recipient")?
                     .v2;
-                if access == AccessKind::Screen && !v2 {
+                if access != Requested::Input && !v2 {
                     return Err("unsupported recipient".into());
                 }
                 let scope = self.agent_scope(window.as_deref(), desktop)?;
-                self.agent_request(recipient, scope, access, seat)?;
+                let grant = self.agent_request(recipient, scope, access, seat)?;
+                if let Some(screen) = grant.pair {
+                    return Ok(Some(json!({"grant":grant.id,"screen_grant":screen}).into()));
+                }
             }
             CommandV2::Request {
                 window,
@@ -542,10 +584,13 @@ impl State {
                 seat,
             } => {
                 let scope = self.agent_scope(window.as_deref(), desktop)?;
-                let access = access.unwrap_or(AccessKind::Input);
+                let access = access.unwrap_or(Requested::Input);
                 let grant = self.agent_request(peer, scope, access, seat)?;
                 let mut fields = self.agent_status_v2(peer);
-                fields["grant"] = grant.into();
+                fields["grant"] = grant.id.into();
+                if let Some(screen) = grant.pair {
+                    fields["screen_grant"] = screen.into();
+                }
                 return Ok(Some(fields.into()));
             }
             CommandV2::Release { epoch, grant } => {

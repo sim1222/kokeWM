@@ -179,6 +179,47 @@
           "description": "Let agents connect. Each still asks for the window or desktop it wants, and the user\nanswers on the screen.",
           "type": "boolean",
           "default": false
+        },
+        "desktop": {
+          "description": "Desktop grants default to 5 unused minutes, 10 away and a 30-minute limit.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/AgentMinutes"
+            }
+          ]
+        },
+        "window": {
+          "description": "Window grants default to 10 unused minutes, 30 away and no absolute limit.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/AgentMinutes"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "AgentMinutes": {
+      "description": "Per-scope overrides in minutes. Zero disables the away timeout or the renewable limit.",
+      "type": "object",
+      "properties": {
+        "away_minutes": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 480,
+          "minimum": 0
+        },
+        "limit_minutes": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 1440,
+          "minimum": 0
+        },
+        "unused_minutes": {
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 120,
+          "minimum": 1
         }
       },
       "additionalProperties": false

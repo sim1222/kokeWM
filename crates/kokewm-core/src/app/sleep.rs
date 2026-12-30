@@ -131,6 +131,7 @@ impl State {
     /// ([`Self::follow_sleep`]). A delay that holds nothing waits for no lock: the locker
     /// starts, and the outputs go off at once.
     pub(crate) fn prepare_for_sleep(&mut self, delay: SleepDelay) {
+        self.agent_display_failed();
         self.end_capture(CaptureEnd::Interrupted);
         input::forget_contacts(self);
         let now = self.clock.now();

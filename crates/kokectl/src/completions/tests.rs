@@ -101,6 +101,10 @@ fn values_come_from_kokewm_and_words_from_the_table() {
         ["DP-2", "HDMI-A-2", "--focused"],
         "those that show the desktop"
     );
+    assert_eq!(
+        complete("agent offer 5 --desktop --access "),
+        ["input", "screen", "both"]
+    );
     assert_eq!(complete("effects reset e"), ["expo"]);
     assert_eq!(
         complete("agent offer 5 --window 0000002a.7 "),

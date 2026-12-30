@@ -166,6 +166,9 @@ pub(super) fn track_motion(
             }
             _ => (Some(to), desk),
         };
+        if let Some(to) = physical {
+            state.agent_pointer_motion(to);
+        }
         let control = &mut state.input.control;
         (control.physical, control.physical_desk) = (physical, Some(on));
         control.synthetic = false;

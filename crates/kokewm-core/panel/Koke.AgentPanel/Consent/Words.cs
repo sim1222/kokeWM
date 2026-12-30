@@ -34,7 +34,26 @@ internal static class Words
     public static readonly Say WithoutControl = Say("操作は含みません", "Control is not included.");
 
     public static readonly Say Conflict = Say("許可すると「終了予定」の許可は終了します", "Allowing this ends the grants marked \"Ends\".");
-    public static readonly Say Lasts = Say("許可すると 5 分間有効", "Lasts 5 minutes once allowed");
+    public static readonly Say AskWindowBoth = Say("ウィンドウの閲覧と操作を許可しますか？", "Allow viewing and control of this window?");
+    public static readonly Say AskDesktopBoth = Say("デスクトップの閲覧と操作を許可しますか？", "Allow viewing and control of the desktop?");
+    public static readonly Say AllowBoth = Say("閲覧と操作を許可", "Allow viewing and control");
+    public static readonly Say UntilReturned = Say("エージェントが返却するまで有効", "Until the agent returns access");
+    public static readonly Say Renewable = Say("最長 {Limit} 分（延長できます）", "Up to {Limit} min (can be extended)");
+    public static readonly Say Idle = Say("{Unused} 分使われないと終了", "Ends after {Unused} min without use");
+    public static readonly Say IdleOrAway = Say("{Unused} 分使われないか、{Away} 分離席すると終了", "Ends after {Unused} min without use or {Away} min away");
+
+    public static readonly Say Both = Say("閲覧・操作中", "View + control");
+    public static readonly Say EndsControl = Say("操作のみ終了予定", "Control ends");
+    public static readonly Say EndsViewing = Say("閲覧のみ終了予定", "Viewing ends");
+    public static readonly Say Open = Say("一覧", "List");
+    public static readonly Say Close = Say("閉じる", "Close");
+    public static readonly Say Extend = Say("延長", "Extend");
+    public static readonly Say Unused = Say("使われていません", "Not in use");
+    public static readonly Say Away = Say("入力がありません", "No user input");
+    public static readonly Say Limit = Say("まもなく上限", "Near time limit");
+    public static readonly Say EndedUnused = Say("{Minutes} 分間使われなかったため終了しました", "Ended after {Minutes} min without use.");
+    public static readonly Say EndedAway = Say("{Minutes} 分間入力がなかったため終了しました", "Ended after {Minutes} min without input.");
+    public static readonly Say EndedLimit = Say("上限の {Minutes} 分に達しました", "Access reached the {Minutes} min limit.");
     public static readonly Say BeforeSeconds = Say("残り", "");
     public static readonly Say AfterSeconds = Say("秒", "s left");
 
@@ -50,9 +69,10 @@ internal static class Words
     public static readonly Say StopViewing = Say("閲覧を終了", "Stop viewing");
     public static readonly Say StopAll = Say("すべて終了", "Stop all");
 
-    public static readonly Say SomeControlled = Say("エージェントが {Controls} 件を操作中", "{Controls} under agent control");
-    public static readonly Say SomeViewed = Say("エージェントが {Views} 件を閲覧中", "{Views} viewed by agents");
-    public static readonly Say SomeOfBoth = Say("操作中 {Controls} 件 · 閲覧中 {Views} 件", "{Controls} controlled, {Views} viewed");
+    public static readonly Say SomeJoint = Say("閲覧・操作 {Joint} 件", "View + control {Joint}");
+    public static readonly Say SomeControlled = Say("操作 {Controls} 件", "Control {Controls}");
+    public static readonly Say SomeViewed = Say("閲覧 {Views} 件", "View {Views}");
+    public static readonly Say CompactDesktop = Say("デスクトップ全体", "Desktop");
     public static readonly Say InControl = Say("操作中 · Agent #{Peer}", "Agent #{Peer} in control");
 
     public static readonly Say Number = Say("#{Peer}", "#{Peer}");

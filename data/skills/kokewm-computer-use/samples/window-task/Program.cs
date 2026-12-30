@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// ウィンドウ 1 つを、標準入力のコマンドで観測・操作する。権限は終了するまで保持する。
+// ウィンドウ 1 つを、標準入力のコマンドで観測・操作する。操作が必要になったら control で申請する。
 using System.Globalization;
 using Koke.Agent;
 

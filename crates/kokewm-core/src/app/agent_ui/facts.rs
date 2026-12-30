@@ -2,9 +2,12 @@
 //! What is so of a request or a grant, in the template's terms, and what its buttons decide.
 
 use super::View;
+use super::rows::{Conflict, Counts, Row, forced, rows};
 use super::template::{Act, Color, Fact, Palette};
 use super::words::{Language, Values};
-use crate::app::agent::{Access, Agent, Decision, Grant, Remaining, Scope, SeatMode};
+use crate::app::agent::{
+    Access, Agent, Decision, EndsBy, Grant, Notice, Remaining, Scope, SeatMode,
+};
 
 /// Shown while a prompt's time is not known.
 const FULL: Remaining = Remaining {
@@ -16,8 +19,6 @@ const FULL: Remaining = Remaining {
 #[derive(Debug)]
 pub(super) struct Subject<'a> {
     of: Of<'a>,
-    /// Whether its grant is the only one.
-    alone: bool,
     facts: Vec<Fact>,
     pub(super) accent: Color,
     pub(super) left: Option<Remaining>,
@@ -30,7 +31,7 @@ enum Of<'a> {
     /// All the active grants.
     Active,
     /// One of them, in their list.
-    Entry(&'a Grant),
+    Entry(Row<'a>),
     /// One of them, on its window.
     Badge(&'a Grant),
     Notice,
@@ -49,7 +50,16 @@ impl<'a> Facts<'a> {
     pub(super) fn request(&self, request: &'a Grant) -> Subject<'a> {
         let active = &self.view.panel.active;
         let mut subject = self.of_grant(Of::Request, request);
-        if active.iter().any(|g| g.ended_by(request.bid())) {
+        let terms = request.terms;
+        subject.facts.extend(holding([
+            (Fact::Joint, request.pair.is_some()),
+            (Fact::HasAway, terms.away.is_some()),
+            (Fact::HasLimit, terms.limit.is_some()),
+        ]));
+        subject.values.unused = terms.unused.as_secs() / 60;
+        subject.values.away = terms.away.map_or(0, |d| d.as_secs() / 60);
+        subject.values.limit = terms.limit.map_or(0, |d| d.as_secs() / 60);
+        if active.iter().any(|g| g.ended_by_request(request)) {
             subject.facts.push(Fact::Conflict);
         }
         // What the same connection has of the other kind of access.
@@ -69,17 +79,35 @@ impl<'a> Facts<'a> {
     pub(super) fn active(&self) -> Subject<'a> {
         let mut accents = self.view.panel.active.iter().map(|g| self.accent(g));
         let mut subject = self.subject(Of::Active);
+        subject.values.tight_summary = self.narrow
+            && subject.values.joint > 0
+            && subject.values.controls > 0
+            && subject.values.views > 0;
         subject.accent = accents
             .find(|accent| *accent != self.accents.view)
             .unwrap_or(self.accents.view);
         subject
     }
 
-    pub(super) fn entry(&self, grant: &'a Grant) -> Subject<'a> {
-        let mut subject = self.of_grant(Of::Entry(grant), grant);
-        let pending = self.view.panel.pending.as_ref();
-        if pending.is_some_and(|next| grant.ended_by(next.bid())) {
-            subject.facts.push(Fact::Ends);
+    pub(super) fn entry(&self, row: Row<'a>) -> Subject<'a> {
+        let mut subject = self.of_grant(Of::Entry(row), row.grant);
+        let panel = &self.view.panel;
+        if row.screen.is_some() {
+            subject.facts.push(Fact::Joint);
+        }
+        if let Some(conflict) = row.conflict(panel.pending.as_ref()) {
+            subject.facts.push(match conflict {
+                Conflict::All => Fact::Ends,
+                Conflict::Control => Fact::EndsControl,
+                Conflict::Viewing => Fact::EndsViewing,
+            });
+        }
+        if let Some(closing) = panel.closing.get(&row.grant.id) {
+            subject.left = Some(closing.left);
+            subject.facts.push(reason(closing.by));
+            if closing.extendable {
+                subject.facts.push(Fact::Extendable);
+            }
         }
         subject
     }
@@ -88,9 +116,13 @@ impl<'a> Facts<'a> {
         self.of_grant(Of::Badge(grant), grant)
     }
 
-    pub(super) fn notice(&self, notice: &'a str) -> Subject<'a> {
+    pub(super) fn notice(&self, notice: &'a Notice) -> Subject<'a> {
         let mut subject = self.subject(Of::Notice);
-        subject.values.notice = notice;
+        subject.values.notice = notice.text;
+        if let Some((by, minutes)) = notice.expiry {
+            subject.facts.push(reason(by));
+            subject.values.minutes = minutes;
+        }
         subject
     }
 
@@ -103,11 +135,17 @@ impl<'a> Facts<'a> {
     }
 
     fn subject(&self, of: Of<'a>) -> Subject<'a> {
-        let active = &self.view.panel.active;
-        let controls = active.iter().filter(|g| g.controls()).count();
-        let views = active.len() - controls;
+        let panel = &self.view.panel;
+        let Counts {
+            joint,
+            controls,
+            views,
+        } = Counts::of(rows(panel));
         let facts = [
-            (Fact::Many, active.len() > 1),
+            (Fact::Expanded, panel.expanded || forced(panel)),
+            (Fact::Forced, forced(panel)),
+            (Fact::Many, joint + controls + views > 1),
+            (Fact::AnyJoint, joint > 0),
             (Fact::AnyControls, controls > 0),
             (Fact::AnyViews, views > 0),
             (Fact::Narrow, self.narrow),
@@ -115,11 +153,11 @@ impl<'a> Facts<'a> {
         ];
         Subject {
             of,
-            alone: active.len() == 1,
             facts: holding(facts).collect(),
             accent: self.accents.view,
             left: None,
             values: Values {
+                joint,
                 controls,
                 views,
                 ..Values::default()
@@ -173,6 +211,14 @@ impl<'a> Facts<'a> {
     }
 }
 
+fn reason(by: EndsBy) -> Fact {
+    match by {
+        EndsBy::Unused => Fact::Unused,
+        EndsBy::Away => Fact::Away,
+        EndsBy::Limit => Fact::Limit,
+    }
+}
+
 fn holding<const N: usize>(facts: [(Fact, bool); N]) -> impl Iterator<Item = Fact> {
     (facts.into_iter()).filter_map(|(fact, holds)| holds.then_some(fact))
 }
@@ -196,13 +242,13 @@ impl Subject<'_> {
         match (act, self.of) {
             (Act::Deny, Of::Request) => Some(Decision::Deny),
             (Act::Allow, Of::Request) => Some(Decision::Allow),
-            (Act::Take, Of::Entry(grant)) => Some(
-                if self.alone && grant.controls() && grant.scope == Scope::Desktop {
-                    Decision::TakeAll
-                } else {
-                    Decision::Take(grant.id)
-                },
-            ),
+            (Act::Take, Of::Entry(row)) => Some(Decision::Take(row.grant.id)),
+            (Act::Extend, Of::Entry(row)) if self.facts.contains(&Fact::Extendable) => {
+                Some(Decision::Extend(row.grant.id))
+            }
+            (Act::ToggleList, Of::Active | Of::Entry(_)) if !self.facts.contains(&Fact::Forced) => {
+                Some(Decision::ToggleList)
+            }
             (Act::Take, Of::Badge(grant)) => Some(Decision::Take(grant.id)),
             (Act::TakeAll, Of::Active) => Some(Decision::TakeAll),
             _ => None,

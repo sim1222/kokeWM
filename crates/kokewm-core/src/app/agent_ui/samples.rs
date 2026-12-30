@@ -6,7 +6,8 @@ use koke_geom::{OutputFrame, Point, Rect, Scale120, Size, Transform};
 use super::words::Language;
 use super::{Area, View};
 use crate::app::agent::{
-    Access, Agent, AgentName, Cue, Decision, Grant, Panel, Remaining, Scope, SeatMode,
+    Access, Agent, AgentName, Closing, Cue, Decision, EndsBy, Grant, Notice, Panel, Remaining,
+    Scope, SeatMode, Terms,
 };
 use crate::wm::WindowId;
 
@@ -51,6 +52,8 @@ fn grant(id: u64, peer: u64, scope: Scope, access: Access) -> Grant {
         fallback: false,
         epoch: 1,
         sole: false,
+        terms: Terms::for_scope(&Default::default(), scope, false),
+        pair: None,
     }
 }
 
@@ -80,9 +83,7 @@ fn frame(scale: Scale120, width: f64, height: f64) -> OutputFrame {
 
 fn view(frame: OutputFrame, pending: Option<Grant>, active: Vec<Grant>) -> View {
     let time = |grant: &Grant, secs, total| (grant.id, Remaining { secs, total });
-    let left = (pending.iter().map(|g| time(g, 24, 30)))
-        .chain(active.iter().map(|g| time(g, 290 - 45 * g.id as u32, 300)))
-        .collect();
+    let left = pending.iter().map(|g| time(g, 24, 30)).collect();
     let agent = |g: &Grant| {
         let (pid, name) = (pid(g.peer), None);
         (g.peer, Agent { pid, name })
@@ -93,6 +94,8 @@ fn view(frame: OutputFrame, pending: Option<Grant>, active: Vec<Grant>) -> View 
         pending,
         active,
         notice: None,
+        expanded: false,
+        closing: Default::default(),
         left,
         armed: true,
     };
@@ -135,7 +138,10 @@ pub(super) fn samples(scale: Scale120) -> Vec<Sample> {
     let mut asleep = view(wide, Some(ask(EDITOR, OWN)), vec![]);
     asleep.panel.armed = false;
     let mut notice = view(wide, None, vec![]);
-    notice.panel.notice = Some("Control returned".into());
+    notice.panel.notice = Some(crate::app::agent::Notice {
+        text: "Control returned",
+        expiry: None,
+    });
     let room = Rect::from_edges(180., 260., 980., 700.).unwrap();
     let badge = at(
         view(wide, None, vec![grant(1, 2, window(EDITOR), OWN)]),
@@ -187,7 +193,7 @@ pub(super) fn samples(scale: Scale120) -> Vec<Sample> {
         ("pressed", cued(Decision::Allow, true)),
         ("hover-deny", cued(Decision::Deny, false)),
         ("badge", badge),
-        ("several", view(wide, None, several)),
+        ("several", view(wide, None, several.clone())),
         (
             "desktop-active",
             view(wide, None, vec![grant(1, 2, Scope::Desktop, SHARED)]),
@@ -208,6 +214,79 @@ pub(super) fn samples(scale: Scale120) -> Vec<Sample> {
         ("narrowest", narrowest),
     ];
     let mut views: Vec<_> = views.map(|(name, view)| (name.to_owned(), view)).into();
+    let mut joint = ask(EDITOR, OWN);
+    joint.pair = Some(10);
+    let mut desktop = whole(SHARED);
+    desktop.pair = Some(10);
+    let mut screen = grant(10, 7, window(EDITOR), Access::Screen);
+    screen.pair = Some(9);
+    let pair = vec![screen, joint.clone()];
+    let mut desktop_pair = pair.clone();
+    for grant in &mut desktop_pair {
+        grant.scope = Scope::Desktop;
+    }
+    let compact = named(view(frame(scale, 492., 960.), None, desktop_pair), "Claude");
+    let mut expanded = compact.clone();
+    expanded.panel.expanded = true;
+    let mut open = view(wide, None, several);
+    open.panel.expanded = true;
+    let single = named(view(wide, None, vec![ask(EDITOR, OWN)]), "Claude");
+    views.extend([
+        (
+            "joint-window".into(),
+            view(wide, Some(joint.clone()), vec![]),
+        ),
+        (
+            "joint-desktop".into(),
+            view(wide, Some(desktop.clone()), vec![]),
+        ),
+        (
+            "joint-narrow".into(),
+            view(frame(scale, 492., 960.), Some(desktop), vec![]),
+        ),
+        ("compact".into(), single),
+        ("compact-desktop-narrow".into(), compact),
+        ("compact-desktop-open".into(), expanded),
+        (
+            "compact-pair".into(),
+            named(view(wide, None, pair.clone()), "Claude"),
+        ),
+        (
+            "partial".into(),
+            view(wide, Some(grant(11, 8, window(EDITOR), OWN)), pair),
+        ),
+        ("open".into(), open),
+    ]);
+    for (name, by, minutes) in [
+        ("unused", EndsBy::Unused, 5),
+        ("away", EndsBy::Away, 10),
+        ("limit", EndsBy::Limit, 30),
+    ] {
+        let mut closing = view(wide, None, vec![whole(SHARED)]);
+        closing.panel.closing.insert(
+            9,
+            Closing {
+                by,
+                left: Remaining {
+                    secs: if by == EndsBy::Limit { 300 } else { 45 },
+                    total: minutes * 60,
+                },
+                extendable: by == EndsBy::Limit,
+            },
+        );
+        if by == EndsBy::Unused {
+            let mut overlap = closing.clone();
+            overlap.panel.closing.get_mut(&9).unwrap().extendable = true;
+            views.push(("closing-extend".into(), overlap));
+        }
+        views.push((format!("closing-{name}"), closing));
+        let mut ended = view(wide, None, vec![]);
+        ended.panel.notice = Some(Notice {
+            text: "Access expired",
+            expiry: Some((by, minutes)),
+        });
+        views.push((format!("notice-{name}"), ended));
+    }
     for (kind, name) in NAMES {
         // The question, the list and the window's own badge at once.
         let all = |frame: OutputFrame, width, access| {

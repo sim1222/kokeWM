@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Control geometry, in global logical coordinates. A card owns its entire hit region.
 
+use super::rows::{Conflict, Counts, rows};
 use super::template::PANEL;
 use super::{Area, Decision, Location, Scope, View};
-use crate::app::agent::Grant;
+use crate::app::agent::{EndsBy, Terms};
 use crate::wm::WindowId;
 use smithay::backend::renderer::Color32F as Color;
 
@@ -11,7 +12,7 @@ const GOLD: Color = Color::new(1., 0.64, 0.09, 1.);
 const TEAL: Color = Color::new(0.03, 0.83, 0.70, 1.);
 const WHITE: Color = Color::new(0.94, 0.97, 1., 1.);
 const WIDTH: f64 = 540.;
-const ROW: f64 = 42.;
+const ROW: f64 = 40.;
 
 #[derive(Debug)]
 pub(super) struct Layout {
@@ -122,27 +123,24 @@ fn accent(scope: Scope) -> Color {
     }
 }
 
-/// What the panel's header counts: windows (or the desktop) controlled, and views.
-fn summary(active: &[Grant]) -> String {
-    let controls = active.iter().filter(|g| g.controls()).count();
-    let views = active.len() - controls;
-    let unit = |n| if n == 1 { "window" } else { "windows" };
-    match (controls, views) {
-        (_, 0) => format!("{controls} {} under agent control", unit(controls)),
-        (0, _) => format!(
-            "{views} {} shown to agents",
-            if views == 1 { "view" } else { "views" }
-        ),
-        _ => format!("{controls} controlled · {views} viewed"),
+fn terms(terms: Terms) -> String {
+    let mut parts = vec![format!("Unused {} min", terms.unused.as_secs() / 60)];
+    if let Some(away) = terms.away {
+        parts.push(format!("Away {} min", away.as_secs() / 60));
     }
+    if let Some(limit) = terms.limit {
+        parts.push(format!("Limit {} min", limit.as_secs() / 60));
+    }
+    parts.join(" · ")
 }
 
 impl Layout {
     pub(super) fn new(view: &View) -> Option<Self> {
         let area = view.frame.logical_rect().to_f64();
         let panel = &view.panel;
-        // One grant over everything needs no list: its button returns all.
-        let desktop = matches!(&panel.active[..], [g] if g.controls() && g.scope == Scope::Desktop);
+        // A single desktop control row needs no header. Its button ends just that row.
+        let entries: Vec<_> = rows(panel).collect();
+        let desktop = matches!(&entries[..], [row] if row.grant.controls() && row.grant.scope == Scope::Desktop);
         let target = panel
             .pending
             .as_ref()
@@ -156,9 +154,9 @@ impl Layout {
             } else if desktop {
                 ROW
             } else {
-                36. + ROW * panel.active.len() as f64
+                36. + ROW * entries.len() as f64
             } + if panel.pending.is_some() {
-                104. + extra
+                124. + extra
             } else {
                 0.
             } + if panel.notice.is_some() { 24. } else { 0. };
@@ -184,46 +182,70 @@ impl Layout {
         let mut card = Card::new(rect, scale, if whole { GOLD } else { TEAL });
         let mut top = 6.;
         if !panel.active.is_empty() && !desktop {
-            card.label(40., top + 10., 330., summary(&panel.active), TEAL);
-            card.button(386., top + 2., 144., "Take all back", Decision::TakeAll);
+            let summary = Counts::of(entries.iter().copied()).english();
+            card.label(40., top + 10., 390., summary, TEAL);
+            card.button(436., top + 2., 94., "Stop all", Decision::TakeAll);
             top += 36.;
         }
-        for grant in &panel.active {
-            let conflict = panel
-                .pending
-                .as_ref()
-                .is_some_and(|p| grant.ended_by(p.bid()));
-            let prefix = if conflict { "Ends · " } else { "" };
-            let kind = if grant.controls() { "" } else { "View · " };
+        for row in &entries {
+            let grant = row.grant;
+            let conflict = row.conflict(panel.pending.as_ref());
+            let kind = match conflict {
+                Some(Conflict::Control) => "Control ends",
+                Some(Conflict::Viewing) => "View ends",
+                Some(Conflict::All) => "Ends",
+                None if row.screen.is_some() => "View + control",
+                None if grant.controls() => "Control",
+                None => "View",
+            };
+            let closing = panel.closing.get(&grant.id);
+            let extend = closing.is_some_and(|c| c.extendable);
+            let width = if extend { 270. } else { 350. };
+            let label = format!("{kind} · Agent #{}", grant.peer);
             card.label(
                 40.,
-                top + 4.,
-                357.,
-                format!("{prefix}{kind}{}", grant.label),
-                if conflict { GOLD } else { WHITE },
+                top + 3.,
+                width,
+                label,
+                if conflict.is_some() { GOLD } else { WHITE },
             );
-            card.label(
-                40.,
-                top + 21.,
-                357.,
-                view.target(grant.scope),
-                accent(grant.scope),
-            );
-            card.button(
-                404.,
-                top + 5.,
-                126.,
-                "Take back",
-                if desktop {
-                    Decision::TakeAll
-                } else {
-                    Decision::Take(grant.id)
-                },
-            );
+            let target = view.target(grant.scope);
+            if let Some(c) = closing {
+                let reason = match c.by {
+                    EndsBy::Unused => "Unused",
+                    EndsBy::Away => "Away",
+                    EndsBy::Limit => "Limit",
+                };
+                let secs = c.left.secs;
+                card.label(
+                    40.,
+                    top + 21.,
+                    120.,
+                    format!("{reason} {}:{:02}", secs / 60, secs % 60),
+                    GOLD,
+                );
+                card.label(
+                    164.,
+                    top + 21.,
+                    width - 124.,
+                    if grant.scope == Scope::Desktop {
+                        "Desktop".into()
+                    } else {
+                        target
+                    },
+                    accent(grant.scope),
+                );
+            } else {
+                card.label(40., top + 21., width, target, accent(grant.scope));
+            }
+            if extend {
+                card.button(316., top + 5., 80., "Extend", Decision::Extend(grant.id));
+            }
+            card.button(404., top + 5., 126., "Take back", Decision::Take(grant.id));
             top += ROW;
         }
         if let Some(request) = &panel.pending {
-            let change = panel.active.iter().any(|g| g.ended_by(request.bid()));
+            let change = panel.active.iter().any(|g| g.ended_by_request(request));
             let color = accent(request.scope);
             card.label(40., top + 5., 490., request.label.clone(), WHITE);
             for (line, text) in target.chunks(49).enumerate() {
@@ -237,20 +259,25 @@ impl Layout {
             }
             top += extra;
             let left = panel.left.get(&request.id).map_or(30, |left| left.secs);
-            let what = if request.controls() {
+            let what = if request.pair.is_some() {
+                "viewing and control"
+            } else if request.controls() {
                 "input control"
             } else {
                 "viewing it"
             };
-            let question = format!("{left}s to decide · Allow {what} for 300s?");
+            let question = format!("{left}s to decide · Allow {what}?");
             card.label(40., top + 45., 490., question, WHITE);
-            card.button(40., top + 67., 148., "Deny", Decision::Deny);
+            card.label(40., top + 65., 490., terms(request.terms), WHITE);
+            card.button(40., top + 87., 148., "Deny", Decision::Deny);
             card.button(
                 204.,
-                top + 67.,
+                top + 87.,
                 326.,
                 if change {
                     "End marked grants and switch"
+                } else if request.pair.is_some() {
+                    "Allow viewing and control"
                 } else if request.controls() {
                     "Allow control"
                 } else {
@@ -258,10 +285,16 @@ impl Layout {
                 },
                 Decision::Allow,
             );
-            top += 104.;
+            top += 124.;
         }
         if let Some(notice) = &panel.notice {
-            card.label(40., top + 6., 490., notice.clone(), WHITE);
+            let text = match notice.expiry {
+                Some((EndsBy::Unused, n)) => format!("Access ended after {n} min unused"),
+                Some((EndsBy::Away, n)) => format!("Access ended after {n} min without user input"),
+                Some((EndsBy::Limit, n)) => format!("Reached the {n} min limit"),
+                None => notice.text.to_owned(),
+            };
+            card.label(40., top + 6., 490., text, WHITE);
         }
 
         let mut layout = Self {

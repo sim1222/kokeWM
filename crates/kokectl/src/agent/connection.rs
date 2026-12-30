@@ -60,6 +60,7 @@ pub(crate) struct Connection {
     last_id: u32,
     unnamed: Option<String>,
     image_fd: bool,
+    joint_request: bool,
 }
 
 impl Connection {
@@ -104,9 +105,18 @@ impl Connection {
                 ),
             });
         }
-        connection.image_fd = (reply["capabilities"].as_array())
-            .is_some_and(|named| named.iter().any(|name| name == IMAGE_FD));
+        let supports = |capability: &str| {
+            reply["capabilities"]
+                .as_array()
+                .is_some_and(|named| named.iter().any(|name| name == capability))
+        };
+        connection.image_fd = supports(IMAGE_FD);
+        connection.joint_request = supports("joint_request");
         Ok(connection)
+    }
+
+    pub(crate) fn supports_joint_request(&self) -> bool {
+        self.joint_request
     }
 
     fn over(stream: UnixStream) -> Self {
@@ -115,6 +125,7 @@ impl Connection {
             last_id: 0,
             unnamed: None,
             image_fd: false,
+            joint_request: false,
         }
     }
 

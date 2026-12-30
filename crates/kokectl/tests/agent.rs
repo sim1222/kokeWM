@@ -33,6 +33,8 @@ struct Seen {
     /// What the window's changes add to its first revision, and whether it never rests.
     changes: u64,
     restless: bool,
+    joint: bool,
+    omit: Option<&'static str>,
     connections: usize,
     open: usize,
     /// The process that made the first connection.
@@ -77,7 +79,19 @@ impl Seen {
         }
         match op {
             "hello" => json!({"ok":true,"version":2,"peer":5,"environment":environment,
-                "max_request":16384,"max_reply":65536,"capabilities":[]}),
+                "max_request":16384,"max_reply":65536,"capabilities":if self.joint {vec!["joint_request"]} else {vec![]}}),
+            "request" if request["access"] == "both" => {
+                let mut single = request.clone();
+                single["access"] = "screen".into();
+                let screen = self.answer(&single, environment);
+                single["access"] = "input".into();
+                let mut reply = self.answer(&single, environment);
+                reply["screen_grant"] = screen["grant"].clone();
+                if let Some(field) = self.omit {
+                    reply.as_object_mut().unwrap().remove(field);
+                }
+                reply
+            }
             "request" => {
                 let number = self.grants.len() + self.ended.len() + 12;
                 let mut grant = json!({"grant":number,"access":request["access"],
@@ -123,6 +137,8 @@ impl Seen {
     fn approve(&mut self, access: &str) {
         for grant in self.grants.iter_mut().filter(|g| g["access"] == access) {
             grant["state"] = "active".into();
+            grant["expires_ms"] = 599000.into();
+            grant["ends_by"] = "unused".into();
             grant["epoch"] = if access == "screen" { 123 } else { 456 }.into();
             if self.no_separate_seat && grant["seat"] == "separate" {
                 grant["seat"] = "existing".into();
@@ -1036,4 +1052,112 @@ fn an_offer_names_its_access_only_on_a_version_2_connection() {
             json!({"op":"offer","peer":5,"window":"1.1","access":"input","seat":"existing"}),
         ]
     );
+}
+
+#[test]
+fn joint_open_retries_busy_and_keeps_only_its_own_grants() {
+    let fake = Fake::new();
+    fake.change(|s| {
+        s.joint = true;
+        s.refuse = Some(("request", "busy", 1));
+    });
+    let handle = fake.opened();
+    assert_eq!(
+        fake.requests("request"),
+        vec![json!({"op":"request","window":"1.1","seat":"existing","access":"both"}); 2]
+    );
+    fake.end_because("input", "away");
+    fake.change(|s| {
+        s.grants
+            .push(json!({"grant":99,"access":"input","epoch":999,"state":"active"}));
+        s.ended.push(json!({"grant":98,"reason":"expired"}));
+    });
+    let status = fake.done(&["agent", "status", &handle, "--json"]);
+    let status: Value = serde_json::from_str(&status).unwrap();
+    assert_eq!(status["grants"].as_array().unwrap().len(), 1);
+    assert_eq!(status["grants"][0]["grant"], 12);
+    assert_eq!(status["ended"], json!([{"grant":13,"reason":"away"}]));
+    fake.change(|s| {
+        s.ended = (100..116)
+            .map(|grant| json!({"grant":grant,"reason":"denied"}))
+            .collect();
+    });
+    let later = fake.done(&["agent", "status", &handle, "--json"]);
+    let later: Value = serde_json::from_str(&later).unwrap();
+    assert_eq!(later["ended"], status["ended"]);
+    let status = fake.done(&["agent", "status", &handle]);
+    assert!(
+        status.contains("ENDS_BY")
+            && status.contains("599\t1.1\tunused")
+            && status.contains("away (")
+            && !status.lines().any(|line| line.starts_with("99\t"))
+            && !status.contains("grant 98 ended"),
+        "{status}"
+    );
+    assert!(
+        fake.fails(&["agent", "type", &handle, "x"], 1)
+            .contains("away")
+    );
+    fake.done(&[
+        "agent",
+        "observe",
+        &handle,
+        "-o",
+        fake.dir.path().join("seen.png").to_str().unwrap(),
+    ]);
+    fake.end_because("screen", "unused");
+    fake.gone();
+    let last = fake.fails(&["agent", "status", &handle], 1);
+    assert!(
+        last.contains("unused (") && last.contains("away ("),
+        "{last}"
+    );
+}
+
+#[test]
+fn a_joint_request_never_downgrades() {
+    for omit in [Some("screen_grant"), Some("grants"), None] {
+        let fake = Fake::new();
+        fake.change(|s| {
+            s.joint = true;
+            s.omit = omit;
+            if omit.is_none() {
+                s.refuse = Some(("request", "locked", 1));
+            }
+        });
+        fake.fails(&["agent", "open", "--desktop", "--screen", "--input"], 1);
+        assert_eq!(fake.requests("request").len(), 1);
+        assert_eq!(fake.requests("request")[0]["access"], "both");
+    }
+}
+
+#[test]
+fn a_joint_offer_needs_the_capability() {
+    let args = ["agent", "offer", "8", "--desktop", "--access", "both"];
+    let fake = Fake::new();
+    assert!(fake.fails(&args, 1).contains("joint_request"));
+    assert!(fake.requests("offer").is_empty());
+    let fake = Fake::new();
+    fake.change(|s| s.joint = true);
+    fake.done(&args);
+    assert_eq!(
+        fake.requests("offer"),
+        [json!({"op":"offer","peer":8,"desktop":true,"access":"both","seat":"existing"})]
+    );
+}
+
+#[test]
+fn joint_denial_leaves_no_pending_retry() {
+    let fake = Fake::new();
+    fake.change(|s| s.joint = true);
+    let handle = fake.done(&["agent", "open", "--desktop", "--screen", "--input"]);
+    fake.end_because("screen", "denied");
+    fake.end_because("input", "denied");
+    fake.gone();
+    let error = fake.fails(&["agent", "status", &handle], 1);
+    assert!(
+        error.contains("screen grant ended: denied") && error.contains("input grant ended: denied"),
+        "{error}"
+    );
+    assert_eq!(fake.requests("request").len(), 1);
 }

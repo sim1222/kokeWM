@@ -30,12 +30,12 @@ internal sealed class FakeKokewm : IAsyncDisposable
     public AgentEndpoint Endpoint => AgentEndpoint.Socket(SocketPath, AgentEnvironment.Host);
 
     /// <summary>A connected agent, past its hello.</summary>
-    public static async Task<(FakeKokewm Kokewm, KokeAgent Agent)> StartAsync()
+    public static async Task<(FakeKokewm Kokewm, KokeAgent Agent)> StartAsync(bool joint = false)
     {
         var kokewm = new FakeKokewm();
         var connecting = KokeAgent.ConnectAsync(kokewm.Endpoint);
         await kokewm.AcceptAsync();
-        await kokewm.HelloAsync();
+        await kokewm.HelloAsync(joint: joint);
         return (kokewm, await connecting.WaitAsync(Patience));
     }
 
@@ -46,13 +46,13 @@ internal sealed class FakeKokewm : IAsyncDisposable
         _writer = new StreamWriter(stream) { AutoFlush = true, NewLine = "\n" };
     }
 
-    public async Task HelloAsync(string environment = "host", string? name = null)
+    public async Task HelloAsync(string environment = "host", string? name = null, bool joint = false)
     {
         var hello = await ExpectAsync("hello");
         Assert.Equal(name, hello.TryGetProperty("name", out var told) ? told.GetString() : null);
         Assert.Equal(2, hello.GetProperty("version").GetInt32());
         await ReplyAsync(hello, $$"""
-            "version":2,"peer":5,"environment":"{{environment}}","max_request":16384,"max_reply":65536,"capabilities":["observe","wait","compound_input"]
+            "version":2,"peer":5,"environment":"{{environment}}","max_request":16384,"max_reply":65536,"capabilities":["observe","wait","compound_input"{{(joint ? ",\"joint_request\"" : "")}}]
             """);
     }
 

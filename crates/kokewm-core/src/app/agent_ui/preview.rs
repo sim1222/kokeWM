@@ -39,9 +39,40 @@ fn preview() {
     let mut text = Typography::default();
     text.set_fonts(FontLibrary::matched(Arc::new(Fontconfig), "ja_JP.UTF-8"));
     let (mut pictures, mut problems) = (Vec::new(), Vec::new());
+    let only = std::env::var("KOKE_PREVIEW").ok();
     for (scale, name) in [(120, "1"), (150, "1.25"), (180, "1.5"), (240, "2")] {
         for sample in samples(Scale120::from_wire(scale).unwrap()) {
             let name = format!("{}-{name}", sample.name);
+            if only
+                .as_ref()
+                .is_some_and(|list| !list.split(',').any(|n| name.ends_with(n)))
+            {
+                continue;
+            }
+            if scale == 120
+                && matches!(
+                    sample.name.as_str(),
+                    "ja-joint-window" | "ja-closing-limit" | "ja-partial"
+                )
+            {
+                let frame = sample.view.frame;
+                let layout = super::Layout::new(&sample.view).unwrap();
+                let mut paint = super::paint::Paint::new(frame);
+                for card in &layout.cards {
+                    paint.card(card).unwrap();
+                }
+                let items = paint
+                    .shapes
+                    .into_iter()
+                    .chain(layout.marks.shapes(frame).unwrap().into_iter().flatten())
+                    .map(super::ScanoutItem::Shape)
+                    .collect();
+                pictures.push(Picture {
+                    path: dir.join(format!("bitmap-{name}.png")),
+                    windows: windows(&sample.view),
+                    panel: ScanoutPicture::new(size(frame), &[items]).unwrap(),
+                });
+            }
             let Some(rich) = Rich::new(&sample.view, sample.language) else {
                 eprintln!("{name}: does not fit, the bitmap panel is shown");
                 continue;

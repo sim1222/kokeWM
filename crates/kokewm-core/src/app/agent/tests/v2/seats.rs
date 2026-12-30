@@ -266,7 +266,7 @@ fn a_fallback_that_would_take_another_agents_devices_is_none() {
     s.pass(500);
     assert_eq!(s.ended(second), [(grant, "seat_unsupported".to_owned())]);
     let panel = s.rig.state().agent_panel();
-    assert_eq!(panel.notice.as_deref(), Some("Agent seat unavailable"));
+    assert_eq!(panel.notice.map(|n| n.text), Some("Agent seat unavailable"));
     assert_eq!(s.ended(first), []);
     assert!(s.rig.state().agent.own(first, held).is_ok());
 
@@ -482,8 +482,8 @@ fn a_connection_reads_why_each_of_its_grants_ended() {
     let long = s.ask(one, request.clone());
     s.allow();
     s.rig.show();
-    s.pass(300_000);
-    expected.push((long, "expired"));
+    s.pass(600_000);
+    expected.push((long, "unused"));
 
     let unseen = s.ask(one, request.clone());
     s.rig.state().agent_display_failed();
@@ -566,6 +566,7 @@ fn hello_tells_what_this_version_has() {
         "scroll_notches",
         "agent_names",
         "image_fd",
+        "joint_request",
     ] {
         assert!(capabilities.contains(&json!(named)), "{named}");
     }
@@ -640,7 +641,493 @@ fn a_target_that_becomes_protected_after_its_approval_is_unavailable_not_unsuppo
             let ended = (grant, "target_unavailable".to_owned());
             assert_eq!(s.ended(peer), [ended], "{kind}");
             let notice = s.rig.state().agent_panel().notice;
-            assert_eq!(notice.as_deref(), Some("Target unavailable"));
+            assert_eq!(notice.map(|n| n.text), Some("Target unavailable"));
         }
+    }
+}
+
+#[test]
+fn only_screen_waits_refresh_at_admission_and_reply() {
+    let mut s = Seats::new();
+    let peer = s.rig.agent();
+    let id = s.ask(
+        peer,
+        json!({"op":"request","access":"screen","desktop":true}),
+    );
+    s.rig.allow();
+    let epoch = s.rig.epoch(peer, id).unwrap();
+    s.pass(200_000);
+    s.rig
+        .done(peer, json!({"op":"wait","for":"grant","timeout_ms":0}));
+    s.rig.code(
+        peer,
+        json!({"op":"wait","for":"change","epoch":epoch,"timeout_ms":30001}),
+    );
+    assert_eq!(s.grant(peer, id)["expires_ms"], 100_000);
+    s.rig.done(
+        peer,
+        json!({"op":"wait","for":"change","epoch":epoch,"timeout_ms":0}),
+    );
+    assert_eq!(s.grant(peer, id)["expires_ms"], 300_000);
+    s.pass(50_000);
+    assert!(
+        s.rig
+            .send(
+                peer,
+                json!({"op":"wait","for":"quiet","epoch":epoch,"timeout_ms":1000,"quiet_ms":500})
+            )
+            .is_none()
+    );
+    assert_eq!(s.grant(peer, id)["expires_ms"], 300_000);
+    s.pass(1000);
+    assert_eq!(s.grant(peer, id)["expires_ms"], 300_000);
+    for _ in 0..3 {
+        s.pass(100_000);
+        s.rig.done(peer, json!({"op":"status"}));
+    }
+    assert_eq!(s.ended(peer), [(id, "unused".into())]);
+}
+
+#[test]
+fn only_physical_activity_keeps_the_user_present() {
+    for physical in [false, true] {
+        let mut s = Seats::new();
+        let app = s.app(SeatChoice::Each);
+        let peer = s.rig.agent();
+        let id = s.ask(peer, existing(&app.name));
+        s.rig.allow();
+        let rev = s.rig.state().agent_revision();
+        s.decide(Decision::ToggleList);
+        assert!(s.rig.state().agent_panel().expanded);
+        assert_eq!(s.rig.state().agent_revision(), rev);
+        for _ in 0..4 {
+            s.pass(400_000);
+            s.press(peer, id);
+            if physical {
+                s.rig.f.pointer_at(14., 20.);
+            }
+        }
+        assert_eq!(
+            s.grant(peer, id)["ends_by"],
+            if physical { "unused" } else { "away" }
+        );
+        s.pass(200_000);
+        if physical {
+            s.release(peer, id);
+        } else {
+            assert_eq!(s.ended(peer), [(id, "away".into())]);
+        }
+        assert!(!s.rig.state().agent_panel().expanded);
+    }
+}
+
+#[test]
+fn both_dedicated_modes_apply_only_unused() {
+    for authority in [Authority::Physical, Authority::Owner] {
+        let mut s = Seats::new();
+        s.rig.state().agent_dedicate(authority);
+        let peer = s.rig.agent();
+        let id = s.ask(
+            peer,
+            json!({"op":"request","access":"screen","desktop":true}),
+        );
+        if authority == Authority::Physical {
+            s.rig.allow_only();
+        }
+        s.rig.show();
+        let terms = s.rig.state().agent_panel().active[0].terms;
+        assert_eq!((terms.away, terms.limit), (None, None));
+        assert_eq!(s.grant(peer, id)["ends_by"], "unused");
+    }
+}
+
+#[test]
+fn sleep_ends_grants_and_prompts_before_the_outputs_change() {
+    let mut s = Seats::new();
+    let (peer, other) = (s.rig.agent(), s.rig.agent());
+    let screen = json!({"op":"request","access":"screen","desktop":true});
+    s.ask(peer, screen.clone());
+    s.rig.allow();
+    s.ask(other, screen.clone());
+    s.rig
+        .state()
+        .prepare_for_sleep(koke_dbus::logind::SleepDelay::empty());
+    assert!(!s.rig.state().agent.holds_any());
+    s.rig.code(peer, screen);
+}
+
+#[test]
+fn v1_reports_rounded_seconds_and_rejects_joint_access() {
+    let mut s = Seats::new();
+    let peer = s.rig.state().agent_connect(7).unwrap();
+    let status = json!({"op":"status"});
+    assert_eq!(
+        s.rig.state().agent_answer(peer, status.clone())["lease_seconds"],
+        600
+    );
+    assert_eq!(
+        s.rig
+            .state()
+            .agent_answer(peer, json!({"op":"request","desktop":true,"access":"both"}))["ok"],
+        false
+    );
+    assert_eq!(
+        s.rig
+            .state()
+            .agent_answer(peer, json!({"op":"request","desktop":true}))["ok"],
+        true
+    );
+    s.rig.allow();
+    s.pass(1501);
+    assert_eq!(
+        s.rig.state().agent_answer(peer, status)["lease_seconds"],
+        299
+    );
+}
+
+fn both(name: &str) -> Value {
+    json!({"op":"request","window":name,"access":"both","seat":"separate"})
+}
+
+fn ids(reply: &Value) -> [u64; 2] {
+    ["grant", "screen_grant"].map(|key| reply[key].as_u64().unwrap_or_else(|| panic!("{reply}")))
+}
+
+#[test]
+fn joint_approval_waits_for_fallback_and_a_new_frame_then_survives_a_partial_return() {
+    let mut s = Seats::new();
+    let mut app = s.app(SeatChoice::First);
+    let peer = s.rig.agent();
+    let reply = s.rig.ask(peer, both(&app.name));
+    let [input, view] = ids(&reply);
+    assert_eq!(reply["grants"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        s.rig.state().agent_panel().pending.unwrap().pair,
+        Some(view)
+    );
+    s.allow();
+    s.rig.show();
+    s.settle(&mut app);
+    s.pass(499);
+    for id in [input, view] {
+        assert_eq!(s.grant(peer, id)["state"], "presenting");
+        assert!(s.rig.epoch(peer, id).is_none());
+    }
+    s.pass(1);
+    assert_eq!(s.seat(peer, input), read("presenting", "existing", true));
+    assert!(s.rig.epoch(peer, view).is_none());
+    s.rig.show();
+    let epochs = [input, view].map(|id| s.rig.epoch(peer, id).unwrap());
+    assert_ne!(epochs[0], epochs[1]);
+    s.release(peer, input);
+    assert_eq!(s.rig.epoch(peer, view), Some(epochs[1]));
+    s.decide(Decision::Take(input));
+    assert_eq!(
+        s.ended(peer),
+        [(input, "returned".into()), (view, "taken_back".into())]
+    );
+}
+
+#[test]
+fn a_joint_request_always_ends_together_until_activated() {
+    for reason in ["denied", "unanswered", "returned", "late", "presenting"] {
+        let mut s = Seats::new();
+        let peer = s.rig.agent();
+        let reply = s
+            .rig
+            .ask(peer, json!({"op":"request","access":"both","desktop":true}));
+        let pair = ids(&reply);
+        let expected = match reason {
+            "denied" => {
+                s.decide(Decision::Deny);
+                reason
+            }
+            "unanswered" => {
+                s.pass(30_000);
+                reason
+            }
+            "returned" => {
+                s.release(peer, pair[1]);
+                reason
+            }
+            "presenting" => {
+                s.allow();
+                s.release(peer, pair[1]);
+                "returned"
+            }
+            _ => {
+                s.allow();
+                s.pin.set(deadline(s.now, Duration::from_secs(5)));
+                s.rig.show();
+                "display_unavailable"
+            }
+        };
+        assert_eq!(s.ended(peer), pair.map(|id| (id, expected.to_owned())));
+        assert!(s.rig.state().agent.active.is_empty());
+    }
+}
+
+#[test]
+fn a_joint_offer_requires_v2_and_owner_does_not_steal_control() {
+    let mut s = Seats::new();
+    s.rig.state().agent_dedicate(Authority::Owner);
+    let sender = s.rig.agent();
+    let peer = s.rig.state().agent_connect(22).unwrap();
+    let offer = json!({"op":"offer","peer":peer,"desktop":true,"access":"both"});
+    s.rig.code(sender, offer.clone());
+    let hello = s.rig.ask(peer, json!({"op":"hello","version":2}));
+    assert!(
+        hello["capabilities"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("joint_request"))
+    );
+    let reply = s.rig.ask(sender, offer);
+    let pair = ids(&reply);
+    assert!(reply.get("grants").is_none());
+    s.rig.show();
+    for id in pair {
+        assert!(s.rig.epoch(peer, id).is_some());
+    }
+    assert_eq!(
+        s.rig.code(
+            sender,
+            json!({"op":"request","access":"both","desktop":true})
+        ),
+        "busy"
+    );
+    s.pass(300_000);
+    assert_eq!(s.ended(peer), pair.map(|id| (id, "unused".into())));
+}
+
+#[test]
+fn seat_failure_leaves_neither_half_of_a_joint_request() {
+    let mut s = Seats::new();
+    let mut app = s.app(SeatChoice::First);
+    s.drop_keyboard(&mut app);
+    let peer = s.rig.agent();
+    let pair = ids(&s.rig.ask(peer, both(&app.name)));
+    s.allow();
+    s.rig.show();
+    s.pass(500);
+    assert_eq!(
+        s.ended(peer),
+        pair.map(|id| (id, "seat_unsupported".into()))
+    );
+}
+
+#[test]
+fn an_image_credits_only_its_matching_view_and_controller() {
+    let mut s = Seats::new();
+    let app = s.app(SeatChoice::Each);
+    let peer = s.rig.agent();
+    let desktop = s.ask(
+        peer,
+        json!({"op":"request","desktop":true,"access":"screen"}),
+    );
+    s.rig.allow();
+    let [input, view] = ids(&s.rig.ask(
+        peer,
+        json!({
+            "op":"request", "window":app.name, "access":"both"
+        }),
+    ));
+    s.rig.allow();
+    let epoch = s.rig.epoch(peer, view).unwrap();
+    let panel = s.rig.state().agent_panel();
+    s.pass(20_000);
+    let seen = s.rig.observe(peer, epoch);
+    for id in [input, view] {
+        assert_eq!(s.grant(peer, id)["expires_ms"], 600_000);
+    }
+    s.pass(100);
+    let read = json!({"op":"image_read","observation":seen["observation"],"offset":0});
+    s.rig.done(peer, read);
+    assert_eq!(s.grant(peer, input)["expires_ms"], 600_000);
+    s.pass(100);
+    let fd = json!({"op":"image_fd","id":900,"observation":seen["observation"]});
+    assert!(s.rig.state().agent_command(peer, fd).unwrap().fd.is_some());
+    assert_eq!(s.grant(peer, view)["expires_ms"], 600_000);
+    s.pass(100);
+    s.rig.code(
+        peer,
+        json!({"op":"image_read","observation":"missing","offset":0}),
+    );
+    assert_eq!(s.grant(peer, input)["expires_ms"], 599_900);
+    assert_eq!(s.grant(peer, desktop)["expires_ms"], 279_700);
+    assert_eq!(s.rig.state().agent_panel(), panel);
+}
+
+#[test]
+fn the_agent_tick_detects_sleep_without_a_backend_callback() {
+    for authority in [None, Some(Authority::Physical), Some(Authority::Owner)] {
+        let mut s = Seats::new();
+        if let Some(authority) = authority {
+            s.rig.state().agent_dedicate(authority);
+        }
+        let sleep = crate::testkit::fake_sleep::FakeSleep::default();
+        s.rig.state().agent.suspend = SuspendWatch::new(Box::new(sleep.clone()));
+        let (peer, other, third) = (s.rig.agent(), s.rig.agent(), s.rig.agent());
+        let request = json!({"op":"request","desktop":true,"access":"screen"});
+        let id = s.ask(peer, request.clone());
+        if authority != Some(Authority::Owner) {
+            s.rig.allow_only();
+        }
+        s.rig.show();
+        sleep.sleep(Duration::from_millis(1));
+        assert_eq!(s.grant(peer, id)["state"], "active");
+        let pending = s.ask(other, request.clone());
+        let queued = s.ask(third, request.clone());
+        sleep.sleep(Duration::from_secs(3600));
+        assert_eq!(s.ended(peer), [(id, "display_unavailable".into())]);
+        assert_eq!(s.ended(other), [(pending, "display_unavailable".into())]);
+        assert_eq!(s.ended(third), [(queued, "display_unavailable".into())]);
+        assert!(!s.rig.state().agent.holds_any());
+        s.ask(peer, request);
+        s.rig.state().agent_tick();
+        assert!(s.rig.state().agent.holds_any());
+    }
+}
+
+#[test]
+fn away_tracks_device_input_but_not_virtual_devices_or_remote_senders() {
+    use crate::app::input::remote::SenderInput;
+    use crate::config::{CONFIG_FILE, ModContext};
+    use crate::input::tablet::{TabletInfo, ToolAction, ToolAxes, ToolEvent};
+    use crate::input::touch::FingerAction;
+    use crate::input::{DeviceId, DeviceInfo, InputEvent};
+    use smithay::backend::input::{TabletToolCapabilities, TabletToolDescriptor, TabletToolType};
+
+    let mut s = Seats::new();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join(CONFIG_FILE),
+        "[agent.desktop]\naway_minutes = 1\n",
+    )
+    .unwrap();
+    s.rig
+        .state()
+        .start_config(Some(dir.path().to_owned()), ModContext::Tty);
+    let mut client = s.rig.f.connect().unwrap();
+    let pointer = client.virtual_pointer(None).unwrap();
+    client.start_virtual_keyboard().unwrap();
+    s.rig.f.roundtrip(&mut client).unwrap();
+    let sender = s.rig.state().open_sender();
+    let touch = DeviceId(5);
+    let tablet = DeviceId(7);
+    s.rig.f.plug_touch_screen(touch);
+    s.rig.f.inject(InputEvent::DeviceAdded(DeviceInfo {
+        tablet: Some(TabletInfo::default()),
+        ..DeviceInfo::new(tablet, "a pen tablet")
+    }));
+
+    let peer = s.rig.agent();
+    let id = s.ask(
+        peer,
+        json!({"op":"request","desktop":true,"access":"screen"}),
+    );
+    s.rig.allow();
+    let remaining = |s: &mut Seats| {
+        let grant = s.grant(peer, id);
+        assert_eq!(grant["ends_by"], "away");
+        grant["expires_ms"].as_u64().unwrap()
+    };
+    assert_eq!(remaining(&mut s), 60_000);
+
+    s.pass(10_000);
+    pointer.motion_absolute(0, 300, 650, 1280, 800);
+    s.rig.f.roundtrip(&mut client).unwrap();
+    assert_eq!(remaining(&mut s), 50_000);
+
+    s.pass(10_000);
+    client.virtual_key(KEY_A, true).unwrap();
+    client.virtual_key(KEY_A, false).unwrap();
+    s.rig.f.roundtrip(&mut client).unwrap();
+    assert_eq!(remaining(&mut s), 40_000);
+
+    s.pass(10_000);
+    s.rig
+        .state()
+        .sender_acts(sender, SenderInput::Motion { dx: 4., dy: 2. });
+    for pressed in [true, false] {
+        s.rig.state().sender_acts(
+            sender,
+            SenderInput::Key {
+                code: KEY_A,
+                pressed,
+            },
+        );
+    }
+    s.rig.state().close_sender(sender);
+    assert_eq!(remaining(&mut s), 30_000);
+
+    s.rig.f.pointer_at(500., 600.);
+    assert_eq!(remaining(&mut s), 60_000);
+
+    s.pass(10_000);
+    s.rig.f.key(KEY_A, true);
+    s.rig.f.key(KEY_A, false);
+    assert_eq!(remaining(&mut s), 60_000);
+
+    s.pass(10_000);
+    s.rig.f.finger(touch, FingerAction::Down([0.75, 0.75]));
+    s.rig.f.finger(touch, FingerAction::Up);
+    assert_eq!(remaining(&mut s), 60_000);
+
+    s.pass(10_000);
+    s.rig.f.inject(InputEvent::Tablet(Box::new(ToolEvent {
+        tablet,
+        tool: TabletToolDescriptor {
+            tool_type: TabletToolType::Pen,
+            hardware_serial: 1234,
+            hardware_id_wacom: 0x802,
+            capabilities: TabletToolCapabilities::all(),
+        },
+        action: ToolAction::ProximityIn,
+        at: [0.6, 0.75],
+        delta: [0., 0.],
+        axes: ToolAxes::default(),
+        wheel: (0., 0),
+        time_us: 1_000_000,
+    })));
+    assert_eq!(remaining(&mut s), 60_000);
+
+    s.pin.set(deadline(s.now, Duration::from_secs(60)));
+    s.rig.f.pointer_at(600., 600.);
+    assert_eq!(s.ended(peer), [(id, "away".into())]);
+}
+
+#[test]
+fn a_request_or_offer_needs_a_reliable_sleep_baseline() {
+    for slept in [Duration::ZERO, Duration::from_secs(3600)] {
+        let mut s = Seats::new();
+        s.rig.state().agent_dedicate(Authority::Owner);
+        let sleep = crate::testkit::fake_sleep::FakeSleep::default();
+        s.rig.state().agent.suspend = SuspendWatch::new(Box::new(sleep.clone()));
+        let (peer, sender) = (s.rig.agent(), s.rig.agent());
+        let request = json!({"op":"request","desktop":true,"access":"screen"});
+        let id = s.ask(peer, request.clone());
+        s.rig.show();
+        let pending = s.ask(sender, request.clone());
+
+        sleep.miss_samples(3);
+        assert_eq!(
+            s.rig.code(peer, request.clone()),
+            "presentation_unavailable"
+        );
+        assert!(!s.rig.state().agent.holds_any());
+        sleep.sleep(slept);
+        if !slept.is_zero() {
+            sleep.miss_samples(3);
+            let offer = json!({"op":"offer","peer":peer,"desktop":true,"access":"screen"});
+            assert_eq!(s.rig.code(sender, offer), "presentation_unavailable");
+            assert!(!s.rig.state().agent.holds_any());
+        }
+
+        let fresh = s.ask(peer, request);
+        s.rig.show();
+        assert_eq!(s.grant(peer, fresh)["state"], "active");
+        assert_eq!(s.ended(peer), [(id, "display_unavailable".into())]);
+        assert_eq!(s.ended(sender), [(pending, "display_unavailable".into())]);
     }
 }

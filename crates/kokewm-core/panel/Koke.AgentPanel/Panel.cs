@@ -6,6 +6,8 @@ namespace Koke.AgentPanel;
 /// <summary>The controls that kokeWM shows, and what the generator writes.</summary>
 public static class Panel
 {
+    internal const float FullWidth = 540;
+
     /// <summary>The whole definition, the same each time.</summary>
     public static PanelDefinition Define() => new()
     {
@@ -16,7 +18,7 @@ public static class Panel
         Active = Active.Card,
         Notice = Notice.Card,
         Badge = Badge.Card,
-        MaxWidth = 540,
+        MaxWidth = FullWidth,
         MinWidth = 416,
         Gap = 10,
         BadgeWidth = Badge.Width,

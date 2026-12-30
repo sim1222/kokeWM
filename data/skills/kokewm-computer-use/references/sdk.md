@@ -14,7 +14,7 @@
 
 `#r` と top-level の `await` に対応した C# REPL で、[repl-session.csx](../samples/repl-session.csx) を上から順に実行する。REPL は kokeWM に含まれない。`#r` には絶対パスを書く。`~` や環境変数は展開されない。
 
-権限は `KokeAgent` の接続に結び付く。変数を保持している間は続けて使え、REPL を終了すると失われる。変数を作り直すと、許可も取り直しになる。
+権限は `KokeAgent` の接続に結び付く。[期限](../SKILL.md#許可の期限)が来る前でも、REPL を終了すると失われる。変数を作り直すと、許可も取り直しになる。
 
 REPL がない環境では、[window-task](../samples/window-task/Program.cs) をビルドして使う。1 本の接続を保ったまま、標準入力のコマンドで観測と操作を繰り返せる。
 
@@ -34,8 +34,7 @@ export KokeAgentSdkDir="$HOME/.local/opt/kokewm/current/lib/kokewm/agent-sdk"
 ```csharp
 var agent = await KokeAgent.ConnectAsync(AgentEndpoint.Host(), name: "自分の名前");
 var target = AgentTarget.Window("00000001.1");
-var screen = await agent.RequestScreenAsync(target);
-var input = await agent.RequestInputAsync(target);
+var (screen, input) = await agent.RequestScreenAndInputAsync(target);
 ```
 
 | 接続先 | 用途 |
@@ -45,10 +44,12 @@ var input = await agent.RequestInputAsync(target);
 | `AgentEndpoint.Stdio()` | `kokectl agent run` の中。`Console.WriteLine` は標準エラーに出る |
 
 - `name` は、許可を求める画面とカーソルの番号の後ろに表示される。1–24 文字で、文字か数字を含める。kokeWM が受け付けなければ名前なしで接続し、`agent.Name` は `null` になる。
-- `RequestScreenAsync` と `RequestInputAsync` は、許可されて使えるようになるまで待つ。`CancellationToken` で取り消すと申請も取り下げる。
+- 見るだけなら `RequestScreenAsync`、操作だけなら `RequestInputAsync` を使う。両方が必要なら `RequestScreenAndInputAsync` でまとめて申請する。古い kokeWM では閲覧、操作の順に申請する。
+- どのメソッドも、許可されて使えるようになるまで待つ。`CancellationToken` で取り消すと申請も取り下げる。
 - 拒否と時間切れでは `AgentErrorCode.RequestEnded` になる。[理由](../SKILL.md#権限が終わった理由)は `EndReason` で分かる。
 - 観測 ID を使った操作には、同じ `KokeAgent` で同じ対象の `screen` と `input` が必要。
-- 権限の残り時間は `ExpiresAt` で分かる。`DisposeAsync` で返却する。
+- `ExpiresAt` は許可を得た時点での終了予定時刻で、その後の利用や延長は反映されない。現在の残り時間と理由は `GetStatusAsync()` で取得した各権限の `ExpiresIn` と `EndsBy` で確認する。
+- 作業が終わったら `screen` と `input` をそれぞれ `DisposeAsync` で返却する。
 - `RequestInputAsync(target, SeatMode.Separate)` は[専用の seat](cli.md#専用の-seat) を申請する。使うのは、ユーザーが同じアプリを同時に使う場合だけ。対応していないアプリではユーザーと同じ seat に切り替わり、`input.SeatFallback` が `true` になる。使っている方式は `input.Seat` で分かる。
 
 ## 観測と操作

@@ -7,27 +7,24 @@ using System;
 using System.IO;
 using Koke.Agent;
 
-// 1. 接続して、閲覧を申請する。ウィンドウの識別子は `kokectl debug toplevels` で調べる。
+// 1. 閲覧と操作をまとめて申請する。ウィンドウの識別子は `kokectl debug toplevels` で調べる。
 //    name は、許可を求める画面に出る。自分の名前に置き換える。
 var agent = await KokeAgent.ConnectAsync(AgentEndpoint.Host(), name: "REPL agent");
 var target = AgentTarget.Window("00000001.1");
-var screen = await agent.RequestScreenAsync(target);
+var (screen, input) = await agent.RequestScreenAndInputAsync(target);
 
 // 2. 観測して、保存した画像を見る。
 var seen = await screen.ObserveAsync();
 await File.WriteAllBytesAsync("window.png", seen.Png);
 Console.WriteLine($"{seen.Id}: {seen.Width}x{seen.Height}");
 
-// 3. 操作が必要なら、ここで申請する。
-var input = await agent.RequestInputAsync(target);
-
-// 4. 画像で決めた位置に 1 つだけ操作を送り、結果を観測する。
+// 3. 画像で決めた位置に 1 つだけ操作を送り、結果を観測する。
 await input.ClickAsync(seen.At(420, 180));
 await screen.WaitForQuietAsync(TimeSpan.FromMilliseconds(400));
 seen = await screen.ObserveAsync();
 await File.WriteAllBytesAsync("window.png", seen.Png);
 
-// 5. 終わったら返却する。
+// 4. 終わったら返却する。
 await input.DisposeAsync();
 await screen.DisposeAsync();
 await agent.DisposeAsync();

@@ -149,6 +149,10 @@ public enum Act
     Take,
     /// <summary>Ends every grant.</summary>
     TakeAll,
+    /// <summary>Renews the time limit of this row.</summary>
+    Extend,
+    /// <summary>Opens or closes the list.</summary>
+    ToggleList,
 }
 
 /// <summary>How the time left is written.</summary>

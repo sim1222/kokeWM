@@ -22,9 +22,11 @@ public enum Fact
     Ends,
     /// <summary>More than one grant is in effect.</summary>
     Many,
-    /// <summary>A grant in effect is of control.</summary>
+    /// <summary>A row combines viewing and control.</summary>
+    AnyJoint,
+    /// <summary>A row grants control alone.</summary>
     AnyControls,
-    /// <summary>A grant in effect is of viewing.</summary>
+    /// <summary>A row grants viewing alone.</summary>
     AnyViews,
     /// <summary>
     /// The surface is narrower than <see cref="PanelDefinition.MaxWidth"/>, or a badge with a
@@ -35,6 +37,28 @@ public enum Fact
     Japanese,
     /// <summary>The agent gave itself a name.</summary>
     Named,
+    /// <summary>Viewing and control were requested together.</summary>
+    Joint,
+    /// <summary>User inactivity can end access.</summary>
+    HasAway,
+    /// <summary>Access has a renewable time limit.</summary>
+    HasLimit,
+    /// <summary>The list is open.</summary>
+    Expanded,
+    /// <summary>A request or a warning keeps the list open.</summary>
+    Forced,
+    /// <summary>Only control will end.</summary>
+    EndsControl,
+    /// <summary>Only viewing will end.</summary>
+    EndsViewing,
+    /// <summary>The agent has not used access.</summary>
+    Unused,
+    /// <summary>The user has not provided input.</summary>
+    Away,
+    /// <summary>The time limit is the reason.</summary>
+    Limit,
+    /// <summary>The time limit can be renewed now.</summary>
+    Extendable,
 }
 
 /// <summary>That <paramref name="Fact"/> is so, or is not.</summary>
@@ -86,6 +110,9 @@ public static class Given
     /// <inheritdoc cref="Fact.Many"/>
     public static When Many { get; } = Of(Fact.Many);
 
+    /// <inheritdoc cref="Fact.AnyJoint"/>
+    public static When AnyJoint { get; } = Of(Fact.AnyJoint);
+
     /// <inheritdoc cref="Fact.AnyControls"/>
     public static When AnyControls { get; } = Of(Fact.AnyControls);
 
@@ -100,6 +127,39 @@ public static class Given
 
     /// <inheritdoc cref="Fact.Named"/>
     public static When Named { get; } = Of(Fact.Named);
+
+    /// <inheritdoc cref="Fact.Joint"/>
+    public static When Joint { get; } = Of(Fact.Joint);
+
+    /// <inheritdoc cref="Fact.HasAway"/>
+    public static When HasAway { get; } = Of(Fact.HasAway);
+
+    /// <inheritdoc cref="Fact.HasLimit"/>
+    public static When HasLimit { get; } = Of(Fact.HasLimit);
+
+    /// <inheritdoc cref="Fact.Expanded"/>
+    public static When Expanded { get; } = Of(Fact.Expanded);
+
+    /// <inheritdoc cref="Fact.Forced"/>
+    public static When Forced { get; } = Of(Fact.Forced);
+
+    /// <inheritdoc cref="Fact.EndsControl"/>
+    public static When EndsControl { get; } = Of(Fact.EndsControl);
+
+    /// <inheritdoc cref="Fact.EndsViewing"/>
+    public static When EndsViewing { get; } = Of(Fact.EndsViewing);
+
+    /// <inheritdoc cref="Fact.Unused"/>
+    public static When Unused { get; } = Of(Fact.Unused);
+
+    /// <inheritdoc cref="Fact.Away"/>
+    public static When Away { get; } = Of(Fact.Away);
+
+    /// <inheritdoc cref="Fact.Limit"/>
+    public static When Limit { get; } = Of(Fact.Limit);
+
+    /// <inheritdoc cref="Fact.Extendable"/>
+    public static When Extendable { get; } = Of(Fact.Extendable);
 
     private static When Of(Fact fact) => new([new Term(fact, true)]);
 }

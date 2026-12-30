@@ -10,6 +10,7 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 
 use super::{InputState, Origin, State, TOUCH, physical_mods, run, users_own};
 use crate::app::agent::{Cue, Decision};
+use crate::app::agent_ui::PresentedButton;
 use crate::app::focus::Hit;
 use crate::input::binding::{Action, ModKey, Mods};
 use crate::input::{InputEvent, KeyInput, KeySource, OutputId, emergency};
@@ -34,8 +35,26 @@ pub(super) struct Control {
     /// The physical press belongs to the compositor through release, even after reclaim.
     pub(super) moving: Option<WindowId>,
     confirm: Option<Button>,
+    reentry: PointerReentry,
     buttons: HashSet<(Option<u64>, u32)>,
     keys: HashSet<(KeySource, Keycode)>,
+}
+
+/// A granting action that replaced another button under a resting pointer.
+#[derive(Default)]
+struct PointerReentry {
+    held: Option<PresentedButton>,
+}
+
+impl PointerReentry {
+    fn presented(&mut self, before: Option<PresentedButton>, after: Option<PresentedButton>) {
+        if before.is_some()
+            && before != after
+            && matches!(after, Some((_, Decision::Allow | Decision::Extend(_), _)))
+        {
+            self.held = after;
+        }
+    }
 }
 
 impl Control {
@@ -172,12 +191,52 @@ impl State {
             && self.input.control.physical == Some(self.pointer_location())
     }
 
-    fn control_button(&self) -> Option<Button> {
+    pub(in crate::app) fn agent_present_controls(
+        &mut self,
+        id: OutputId,
+        frame: crate::output::FrameId,
+    ) -> bool {
+        let at = self
+            .input
+            .control
+            .physical
+            .filter(|_| self.input.pointer_inside && !self.input.touches.pointer_rests());
+        let before = at.and_then(|p| self.agent_presented_button(p));
+        let confirms = self.agent_ui.shown(id, frame);
+        let after = at.and_then(|p| self.agent_presented_button(p));
+        self.input.control.reentry.presented(before, after);
+        confirms
+    }
+
+    pub(super) fn agent_pointer_motion(&mut self, to: Point<f64, GlobalLogical>) {
+        let Some(held) = self.input.control.reentry.held else {
+            return;
+        };
+        if !self.agent_controls()
+            || self.agent_presented_button(to) != Some(held)
+            || self
+                .input
+                .control
+                .physical
+                .and_then(|at| self.agent_presented_button(at))
+                != Some(held)
+        {
+            self.input.control.reentry.held = None;
+        }
+    }
+
+    fn control_button(&self, touch: bool) -> Option<Button> {
         if !self.physical_pointer_here() || self.session_locked() {
             return None;
         }
         let output = self.pointer_output()?;
         let (revision, decision) = self.agent_button_at(self.pointer_location())?;
+        if !touch
+            && let Some(held) = self.input.control.reentry.held
+            && self.agent_presented_button(self.pointer_location()) == Some(held)
+        {
+            return None;
+        }
         let answers = || {
             revision == self.agent_revision()
                 && self.agent_visible(output)
@@ -185,7 +244,8 @@ impl State {
         };
         let live = match decision {
             // A grant's number is never reused: an older frame can still end it.
-            Decision::Take(_) | Decision::TakeAll => true,
+            Decision::Take(_) | Decision::TakeAll | Decision::Extend(_) => true,
+            Decision::ToggleList => revision == self.agent_revision(),
             Decision::Deny => answers(),
             Decision::Allow => answers() && self.agent_allow_armed(),
         };
@@ -194,7 +254,7 @@ impl State {
 
     /// The control the physical pointer is on, and its output.
     pub(in crate::app) fn agent_cued(&self) -> Option<(OutputId, Cue)> {
-        let button = self.control_button()?;
+        let button = self.control_button(false)?;
         let (output, _, decision) = button;
         let pressed = self.input.control.confirm == Some(button);
         Some((output, Cue { decision, pressed }))
@@ -463,7 +523,7 @@ fn button(state: &mut State, source: Option<u64>, code: u32, pressed: bool, stag
         return false;
     }
     if stage == Stage::Arrival && users_left {
-        let hit = state.control_button();
+        let hit = state.control_button(source == TOUCH);
         if let Some((revision, decision)) = state.input.control.click(pressed, hit) {
             state.agent_decide(revision, decision);
         }
@@ -584,6 +644,21 @@ mod tests {
             let expected = (end == Some(allow)).then_some((9, Decision::Allow));
             assert_eq!(control.click(false, end), expected);
             assert_eq!(control.click(false, end), None);
+        }
+    }
+
+    #[test]
+    fn extending_and_toggling_require_a_matching_release() {
+        for decision in [Decision::Extend(42), Decision::ToggleList] {
+            let mut control = Control::default();
+            let hit = Some((OutputId(1), 9, decision));
+            assert_eq!(control.click(true, hit), None);
+            assert_eq!(
+                control.click(false, Some((OutputId(1), 9, Decision::Extend(43)))),
+                None
+            );
+            assert_eq!(control.click(true, hit), None);
+            assert_eq!(control.click(false, hit), Some((9, decision)));
         }
     }
 

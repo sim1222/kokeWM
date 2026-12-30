@@ -230,11 +230,22 @@ fn a_prompt_with_a_part_missing_is_not_shown() {
 
 #[test]
 fn a_list_without_a_way_back_from_each_grant_is_not_shown() {
-    let several = sample("several", Language::English);
+    let several = sample("open", Language::English);
     let with = |active| PanelDefinition { active, ..*PANEL };
     const EACH: Part = Part::Each(&TAKE);
-    assert!(shows(&with(card(&[EACH])), &several));
-    assert!(shows(&with(card(&[TAKE_ALL, EACH])), &several));
+    const TOGGLE: Part = button(Act::ToggleList);
+    let compact = sample("several", Language::English);
+    assert!(shows(&with(card(&[TAKE_ALL, TOGGLE])), &compact));
+    assert!(!shows(&with(card(&[TOGGLE])), &compact));
+    assert!(!shows(&with(card(&[TAKE_ALL, TOGGLE])), &several));
+    assert!(shows(&with(card(&[TAKE_ALL, TOGGLE, EACH])), &several));
+    let closing = sample("closing-limit", Language::English);
+    assert!(!shows(&with(card(&[EACH])), &closing));
+    assert!(!shows(&with(card(&[EACH])), &several));
+    assert!(
+        !shows(&with(card(&[TAKE_ALL, EACH])), &several),
+        "no list toggle"
+    );
     assert!(!shows(&with(card(&[TAKE_ALL])), &several));
     assert!(!shows(&with(card(&[EACH, EACH])), &several));
     assert!(!shows(&with(card(&[APP])), &several));

@@ -89,7 +89,7 @@ fn picture(
     let mut grants = Grants::new(connection, Vec::new());
     grants.asked.push(Asked {
         access: "screen",
-        grant: 3.into(),
+        grant: 3,
     });
     let seen = json!({"observation":"o-1","image":{"format":"png","bytes":PICTURE.len()}});
     let picture = grants.picture(&7.into(), &seen);

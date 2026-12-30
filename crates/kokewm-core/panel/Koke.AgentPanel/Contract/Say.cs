@@ -12,7 +12,7 @@ public abstract record Say
 
     /// <summary>
     /// Ours, in Japanese and in English; the English, all ASCII, is also what the built-in
-    /// font shows. {Controls} and {Views} are the numbers of grants in effect, {Peer} is the
+    /// font shows. {Joint}, {Controls} and {Views} count distinct rows, {Peer} is the
     /// agent's and {Pid} its process's. An empty text takes its room.
     /// </summary>
     public sealed record Words(string Ja, string En) : Say;

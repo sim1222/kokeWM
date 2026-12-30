@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The C# SDK and kokectl, as built, against the State behind its real agent socket. Each asks
-//! for a grant, clicks, turns the wheel and returns it; and each gives itself a name, falls back
-//! to the user's seat and reads why the user ended its grant. kokectl looks at its window too.
+//! once for viewing and control, clicks, turns the wheel and returns both. Each also gives
+//! itself a name, falls back to the user's seat and reads why the user ended its grant.
 //! A fixture stands for the outputs and fakes what is drawn, so nothing here needs a GPU, a
 //! desktop or this process's environment.
 //!
@@ -40,7 +40,7 @@ fn repository() -> PathBuf {
 }
 
 /// Shows the panels there are, and answers a request that is on every output with Allow.
-fn present_and_allow(f: &mut Fixture, frame: &mut u64) {
+fn present_and_allow(f: &mut Fixture, frame: &mut u64) -> bool {
     let outputs = f.output_ids();
     let s = f.state_mut();
     s.agent_tick();
@@ -53,16 +53,18 @@ fn present_and_allow(f: &mut Fixture, frame: &mut u64) {
     }
     if s.agent.pending.is_some() {
         s.agent_decide(s.agent_revision(), Decision::Allow);
+        return s.agent.pending.is_none();
     }
+    false
 }
 
 /// Runs the client `client` makes of a private directory and a window's identifier, which must
 /// succeed and leave neither a grant nor a connection. `user` sees what the window's app got
-/// since the last call. Everything it got is returned.
+/// since the last call. Returns the events and the number of approvals.
 fn serve(
     client: impl FnOnce(&Path, &str) -> Command,
     mut user: impl FnMut(&mut State, &[SeatEvent]),
-) -> Vec<SeatEvent> {
+) -> (Vec<SeatEvent>, usize) {
     let dir = tempfile::tempdir_in(repository().join("target")).unwrap();
     let mut f = Fixture::new().unwrap();
     let mut app = f.connect().unwrap();
@@ -90,10 +92,11 @@ fn serve(
 
     let start = f.state().clock.now();
     let (mut frame, mut seen) = (0, Vec::new());
+    let mut approvals = 0;
     let mut late = false;
     while !late && (child.try_wait().unwrap().is_none() || !f.state().agent.peers.is_empty()) {
         events.dispatch(Some(PUMP), &mut f).unwrap();
-        present_and_allow(&mut f, &mut frame);
+        approvals += usize::from(present_and_allow(&mut f, &mut frame));
         v2::draw_windows(&mut f);
         f.state_mut().refresh_published();
         f.roundtrip(&mut app).unwrap();
@@ -109,7 +112,7 @@ fn serve(
     let output = child.wait_with_output().unwrap();
     assert!(!late && output.status.success(), "late: {late}, {output:?}");
     assert!(f.state().agent.active.is_empty());
-    seen
+    (seen, approvals)
 }
 
 fn clicks(seen: &[SeatEvent]) -> Vec<(u32, bool)> {
@@ -128,7 +131,8 @@ fn clicks_and_scrolls_once(
     client: impl FnOnce(&Path, &str) -> Command,
     mut watch: impl FnMut(&State),
 ) {
-    let seen = serve(client, |s, _| watch(s));
+    let (seen, approvals) = serve(client, |s, _| watch(s));
+    assert_eq!(approvals, 1, "one approval for viewing and control");
     assert_eq!(clicks(&seen), CLICK);
     let notch = SeatEvent::AxisDiscrete(Axis::VerticalScroll, 1);
     assert_eq!(seen.iter().filter(|e| **e == notch).count(), 2, "{seen:?}");
@@ -138,7 +142,7 @@ fn clicks_and_scrolls_once(
 /// take. The user takes the window back once it was clicked, and it is not clicked again.
 fn falls_back_and_loses_its_grant(client: impl FnOnce(&Path, &str) -> Command) {
     let mut named = false;
-    let seen = serve(client, |s, new| {
+    let (seen, _) = serve(client, |s, new| {
         named |= (s.agent_panel().agents.values())
             .any(|agent| agent.name.as_ref().map(AgentName::as_str) == Some("Test agent"));
         if clicks(new).contains(&CLICK[1]) {
@@ -190,7 +194,13 @@ fn the_sdk_uses_a_window_once_allowed() {
     const PROGRAM: &str = r#"
 using Koke.Agent;
 await using var agent = await KokeAgent.ConnectAsync(AgentEndpoint.Host());
-await using (var input = await agent.RequestInputAsync(AgentTarget.Window(args[0])))
+var (screen, input) = await agent.RequestScreenAndInputAsync(AgentTarget.Window(args[0]));
+var grants = (await agent.GetStatusAsync()).Grants;
+if (grants.Count != 2 || grants.Any(g => g.EndsBy != GrantDeadline.Unused)) return 5;
+if (screen.Number == input.Number) return 6;
+await screen.ObserveAsync();
+await screen.DisposeAsync();
+await using (input)
 {
     if (input is not { Seat: SeatMode.Existing, SeatFallback: false }) return 2;
     await input.ClickAsync(new LogicalPoint(5, 5));
@@ -247,13 +257,16 @@ fn kokectl_uses_a_window_through_a_handle_once_allowed() {
 set -eu
 h=$("$1" agent open --window "$2" --screen --input)
 "$1" agent wait "$h" --for active
-"$1" agent status "$h" | grep -q active
+trap '"$1" agent close "$h"' EXIT
+"$1" agent status "$h" >status
+test "$(grep -c 'active.*unused$' status)" = 2
 "$1" agent observe "$h" --json -o window.png >seen
 grep -q "\"bytes\":$(wc -c <window.png)[,}]" seen
 head -c 4 window.png | grep -q PNG
 "$1" agent click "$h" 5 5
 "$1" agent scroll "$h" 6 6 0 2 --notches
 "$1" agent close "$h"
+trap - EXIT
 ! "$1" agent status "$h"
 "#;
     let mut files = 0;

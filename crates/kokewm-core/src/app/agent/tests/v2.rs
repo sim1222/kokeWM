@@ -10,6 +10,7 @@ use smithay::utils::{Physical, Rectangle};
 use super::*;
 use crate::app::clock::pinned::Pin;
 use crate::app::screenshot::{Due, ShotLook};
+use crate::app::wake::SuspendWatch;
 use crate::elements::layer::layer_geometry;
 use crate::output::capture::HostImage;
 use crate::testkit::client::{ClientToplevel, SeatEvent, TestClient};
@@ -1161,4 +1162,78 @@ fn a_rename_that_ends_the_last_request_leaves_no_panel() {
     assert!(rig.state().agent_panels(output).is_empty());
     assert!(!rig.state().agent_controls());
     assert!(!rig.state().agent_ui_present());
+}
+
+#[test]
+fn lease_terms_are_fixed_at_request_even_across_reload() {
+    use crate::config::{CONFIG_FILE, ModContext};
+    let dir = tempfile::tempdir().unwrap();
+    let write = |text: &str| std::fs::write(dir.path().join(CONFIG_FILE), text).unwrap();
+    let mut rig = Rig::new();
+    write("[agent.window]\naway_minutes=0\n[agent.desktop]\nunused_minutes=120\n");
+    rig.state()
+        .start_config(Some(dir.path().to_owned()), ModContext::Tty);
+    let (_client, _, _, name) = rig.window();
+    let (a, b) = (rig.agent(), rig.agent());
+    rig.done(a, json!({"op":"request","window":name,"access":"screen"}));
+    rig.done(b, json!({"op":"request","desktop":true,"access":"screen"}));
+    let minutes = |n: u64| Duration::from_secs(n * 60);
+    let window = Terms {
+        unused: minutes(10),
+        away: None,
+        limit: None,
+    };
+    let desktop = Terms {
+        unused: minutes(120),
+        away: Some(minutes(10)),
+        limit: Some(minutes(30)),
+    };
+    assert_eq!(rig.state().agent_panel().pending.unwrap().terms, window);
+    write("[agent.desktop]\nlimit_minutes=0\n");
+    rig.state().reload_config().unwrap();
+    rig.allow();
+    rig.state().agent_tick();
+    let panel = rig.state().agent_panel();
+    assert_eq!(panel.active[0].terms, window);
+    assert_eq!(panel.pending.unwrap().terms, desktop);
+    rig.allow();
+    assert_eq!(rig.state().agent_panel().active[1].terms, desktop);
+    rig.done(a, json!({"op":"request","desktop":true,"access":"screen"}));
+    let new = rig.state().agent_panel().pending.unwrap().terms;
+    assert_eq!(new.limit, None);
+    assert_eq!(new.unused, minutes(5));
+}
+
+#[test]
+fn a_completed_observation_cannot_cross_suspend_in_the_reply_queue() {
+    let mut rig = Rig::new();
+    let sleep = crate::testkit::fake_sleep::FakeSleep::default();
+    rig.state().agent.suspend = SuspendWatch::new(Box::new(sleep.clone()));
+    let (_app, _, _, name) = rig.window();
+    let peer = rig.agent();
+    let epoch = rig.granted(
+        peer,
+        json!({"op":"request","window":name,"access":"screen"}),
+    );
+    assert!(
+        rig.send(peer, json!({"op":"observe","epoch":epoch}))
+            .is_none()
+    );
+    rig.draw_window();
+    for _ in 0..10_000 {
+        rig.state().refresh_published();
+        if rig.state().agent.waits.is_idle() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(rig.state().agent.waits.is_idle());
+    sleep.sleep(Duration::from_secs(60));
+    let replies = rig.state().agent_replies();
+    assert_eq!(replies.len(), 1);
+    let (owner, reply) = &replies[0];
+    assert_eq!(*owner, peer);
+    assert_eq!(reply["id"], rig.request);
+    assert_eq!(reply["code"], "inactive_grant");
+    assert!(reply.get("observation").is_none());
 }

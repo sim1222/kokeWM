@@ -76,3 +76,4 @@ v2 の `hello` で受け取った名前を、パネルとカーソルの番号�
 - [委任と理由の記録](../../crates/kokewm-core/src/app/agent/ledger.rs)
 - [名前の検証](../../crates/kokewm-core/src/app/agent/name.rs)
 - [ソケットの開閉](../../crates/kokewm-core/src/app/runtime/sockets.rs)
+- [ADR-052 エージェントの許可の期限と閲覧・操作の一括申請](0052-agent-grant-lifetime.md)

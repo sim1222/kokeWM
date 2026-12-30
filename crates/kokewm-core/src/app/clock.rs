@@ -8,7 +8,7 @@ use std::time::Duration;
 use koke_time::{Clock, MonoTime};
 use rustix::time::{ClockId, clock_gettime};
 
-use super::wake::SleepClock;
+use super::wake::{SleepClock, SuspendWatch};
 
 /// Reads CLOCK_MONOTONIC with `rustix::time::clock_gettime`.
 #[derive(Copy, Clone, Debug, Default)]
@@ -84,6 +84,12 @@ pub(crate) struct BootClock;
 
 /// The widest gap between the two reads of CLOCK_MONOTONIC of a look that tells.
 const PRECISE: Duration = Duration::from_millis(1);
+
+impl Default for SuspendWatch {
+    fn default() -> Self {
+        Self::new(Box::new(BootClock))
+    }
+}
 
 impl SleepClock for BootClock {
     fn slept(&self) -> Option<Duration> {

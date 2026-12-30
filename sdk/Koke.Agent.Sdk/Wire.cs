@@ -45,7 +45,8 @@ internal static class Wire
         ulong? Epoch = null,
         string? Seat = null,
         bool SeatFallback = false,
-        long? ExpiresMs = null)
+        long? ExpiresMs = null,
+        string? EndsBy = null)
     {
         public SeatMode? SeatMode => Seat switch
         {
@@ -63,7 +64,8 @@ internal static class Wire
         public EndedGrant? EndOf(ulong grant) => Ended?.FirstOrDefault(e => e.Grant == grant) is { } ended ? EndedGrant.Of(ended) : null;
     }
 
-    internal sealed record Requested(ulong Grant, ulong Revision, IReadOnlyList<Grant> Grants, IReadOnlyList<Ended>? Ended = null);
+    internal sealed record Requested(
+        ulong Grant, ulong Revision, IReadOnlyList<Grant> Grants, IReadOnlyList<Ended>? Ended = null, ulong? ScreenGrant = null);
 
     internal sealed record Wait(string Reason, ulong? Revision = null);
 

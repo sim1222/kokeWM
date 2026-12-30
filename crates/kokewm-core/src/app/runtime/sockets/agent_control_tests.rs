@@ -213,7 +213,10 @@ fn turning_control_off_ends_everything_and_says_so_for_three_seconds() {
             rig.follow(false);
             assert!(!rig.path().exists());
             let panel = rig.state().agent_panel();
-            assert_eq!(panel.notice.as_deref(), Some("Agent control turned off"));
+            assert_eq!(
+                panel.notice.map(|n| n.text),
+                Some("Agent control turned off")
+            );
             assert!(panel.active.is_empty() && panel.pending.is_none());
             assert!(!rig.state().agent_desktop());
             for stream in [&holder, &waiting] {
@@ -325,6 +328,13 @@ fn a_reload_changes_control_and_a_bad_one_does_not() {
     for bad in [
         "[agent]\ncontrol = \"yes\"\n",
         "[agent]\ncontrols = false\n",
+        "[agent.window]\nunused_minutes = 0",
+        "[agent.desktop]\nunused_minutes = 121",
+        "[agent.window]\naway_minutes = 481",
+        "[agent.desktop]\nlimit_minutes = 1441",
+        "[agent.desktop]\nlimit_minutes = -1",
+        "[agent.window]\ntypo = 1",
+        "[agent]\nwindow = [1, 2, 3]",
     ] {
         write(bad);
         assert!(state.reload_config().is_err(), "{bad}");

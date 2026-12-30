@@ -45,7 +45,7 @@ pub(crate) mod fake_policy;
 #[cfg(test)]
 pub(crate) mod fake_scanout;
 pub mod fake_scene;
-#[cfg(all(test, feature = "gpu-tests"))]
+#[cfg(test)]
 pub(crate) mod fake_sleep;
 #[cfg(test)]
 pub(crate) mod fake_tty;

@@ -2116,7 +2116,8 @@ fn agent_consent_needs_a_physical_click_and_take_consumes_both_edges() {
     app.take_seat_events();
     f.key(KEY_A, true);
     f.button(BTN_RIGHT, true);
-    let take = control_at(&f, Decision::TakeAll);
+    let grant = f.state().agent_panel().active[0].id;
+    let take = control_at(&f, Decision::Take(grant));
     f.pointer_at(take.x(), take.y());
     f.button(BTN_LEFT, true);
     assert!(!f.state().agent_desktop());
@@ -2518,7 +2519,8 @@ fn control_can_be_taken_back_from_a_frame_the_panel_outgrew() {
     let revision = f.state().agent_revision();
     f.state_mut().agent_decide(revision, Decision::Allow);
     show_controls(&mut f);
-    let take = control_at(&f, Decision::TakeAll);
+    let grant = f.state().agent_panel().active[0].id;
+    let take = control_at(&f, Decision::Take(grant));
     let output = f.output_id();
     let s = f.state_mut();
     let next = s.agent_connect(201).unwrap();
@@ -2724,6 +2726,7 @@ fn native_input_drains_captured_edges_after_controls_disappear() {
     );
 }
 
+pub(super) mod extension;
 mod native_bench;
 
 #[test]

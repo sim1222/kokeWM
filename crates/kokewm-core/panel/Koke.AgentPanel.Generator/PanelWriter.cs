@@ -14,7 +14,7 @@ internal static partial class PanelWriter
 {
     private static readonly TimeSpan LongestMotion = TimeSpan.FromMilliseconds(200);
 
-    private static readonly HashSet<string> Holes = ["{Controls}", "{Views}", "{Peer}", "{Pid}"];
+    private static readonly HashSet<string> Holes = ["{Joint}", "{Controls}", "{Views}", "{Peer}", "{Pid}", "{Unused}", "{Away}", "{Limit}", "{Minutes}"];
 
     /// <summary>Where a part is, as far as it matters to what it may be.</summary>
     private readonly record struct Place(bool MayRepeat = false, bool InCard = false);

@@ -13,9 +13,13 @@ const A: OutputId = OutputId(1);
 const B: OutputId = OutputId(2);
 
 #[test]
-fn a_grant_lasts_as_long_as_the_prompt_says() {
-    // `Words.Lasts` in panel/Koke.AgentPanel/Consent/Words.cs: change both together.
-    assert_eq!(LEASE_TTL, Duration::from_secs(5 * 60));
+fn default_terms_distinguish_desktop_from_window() {
+    let settings = Default::default();
+    assert_eq!(Terms::for_scope(&settings, window(1), false).limit, None);
+    assert_eq!(
+        Terms::for_scope(&settings, Scope::Desktop, false).limit,
+        Some(Duration::from_secs(1800))
+    );
 }
 
 fn window(slot: u32) -> Scope {
@@ -127,7 +131,7 @@ fn approval_and_presentation_have_separate_deadlines() {
     c.visible.insert(A);
     c.activate([A]);
     assert!(c.authorized(2, epoch));
-    c.expire(NOW.checked_add(LEASE_TTL).unwrap());
+    c.expire(NOW.checked_add(Duration::from_secs(300)).unwrap());
     assert!(c.active.is_empty());
 }
 

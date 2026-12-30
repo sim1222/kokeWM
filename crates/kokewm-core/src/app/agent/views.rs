@@ -45,7 +45,9 @@ impl State {
         if self.agent.waits.observing.contains_key(&grant.id) {
             return Err("busy".into());
         }
-        match self.agent_observe(grant.viewer())? {
+        let observed = self.agent_observe(grant.viewer())?;
+        self.agent.used(grant.id, self.clock.now());
+        match observed {
             Observed::Ready(seen) => Ok(Some(self.agent_describe(&grant, &seen))),
             Observed::Pending => {
                 self.agent.waits.observing.insert(grant.id, (peer, request));
@@ -104,6 +106,7 @@ impl State {
         for viewer in self.agent_viewers(peer, epoch)? {
             match self.agent_image_read(viewer, observation, offset) {
                 Ok(chunk) => {
+                    self.agent.used(viewer.grant, self.clock.now());
                     return Ok(json!({"data":BASE64_STANDARD.encode(chunk.data),
                                      "next":chunk.next}));
                 }
@@ -127,6 +130,7 @@ impl State {
         for viewer in self.agent_viewers(peer, epoch)? {
             match self.agent_image_fd(viewer, observation) {
                 Ok((fd, bytes)) => {
+                    self.agent.used(viewer.grant, self.clock.now());
                     return Ok(AgentReply {
                         body: json!({"bytes":bytes,"fd":true}),
                         fd: Some(fd),
@@ -221,6 +225,9 @@ impl State {
             started: now,
             deadline: deadline(now, Duration::from_millis(timeout)),
         };
+        if let Until::Change { grant, .. } | Until::Quiet { grant, .. } = until {
+            self.agent.used(grant, now);
+        }
         let over = self.agent_wait_over(peer, &wait);
         if over.is_none() {
             self.agent.waits.waiting.insert(peer, wait);
@@ -242,11 +249,23 @@ impl State {
             }
         };
         let reason: Reason = wait.over(change, now)?;
+        if reason != Reason::Ended
+            && let Until::Change { grant, .. } | Until::Quiet { grant, .. } = wait.until
+        {
+            self.agent.used(grant, now);
+        }
         Some(json!({"reason":reason.name(),"revision":change.map(|c| c.revision)}))
     }
 
+    /// Capture can settle before the next timer tick. Recheck grants before sending replies.
+    pub(in crate::app) fn agent_settle_waits(&mut self) {
+        if !self.agent.waits.is_idle() {
+            self.agent_tick();
+        }
+    }
+
     /// Replies to the observations that settled and the waits that are over.
-    pub(crate) fn agent_follow_waits(&mut self) {
+    pub(super) fn agent_follow_waits(&mut self) {
         if self.agent.waits.is_idle() {
             return;
         }
@@ -268,13 +287,15 @@ impl State {
                     continue;
                 }
             };
-            self.agent.waits.reply(peer, reply(request, outcome));
+            self.agent
+                .waits
+                .reply(peer, Some(id), reply(request, outcome));
         }
         for (peer, wait) in std::mem::take(&mut self.agent.waits.waiting) {
             match self.agent_wait_over(peer, &wait) {
                 Some(fields) => {
                     let reply = reply(wait.request, Ok(fields));
-                    self.agent.waits.reply(peer, reply);
+                    self.agent.waits.reply(peer, None, reply);
                 }
                 None => {
                     self.agent.waits.waiting.insert(peer, wait);
